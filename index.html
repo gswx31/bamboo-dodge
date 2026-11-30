@@ -1225,7 +1225,7 @@ sdk.initializeAsync()
   // nineteen together come about twice as thick as one), and never closing past a floor that eases down from 120 s to 540 s
   // (so the run keeps getting harder after the shared waits bottom out); two steady throws never on one beat (11-23 "서로
   // 다른 두 패턴이 한 박자에 같이 떨어지지 않게"): one coming due within BEAT_GAP of the last waits for it
-  const KIT_GAP = 1.4, KIT_CROWD = 0.5, BEAT_GAP = 0.35;
+  const KIT_GAP = 1.2, KIT_CROWD = 0.5, BEAT_GAP = 0.35; // (KIT_GAP 1.4 → 1.2 the same evening, 제작자: "무한모드 살짝 더 어려워졌으면")
   const kitPaceMin = () => 0.42 - 0.12 * clamp((G.t - 120) / 420, 0, 1);
   // 아수라: bamboo and every red attack at full rate, the 段 clock half again as fast, warnings shorter,
   // half the attacks landing anywhere on the screen rather than on you, and nasty follow-ups
@@ -2768,8 +2768,10 @@ sdk.initializeAsync()
       G.t = sd.diff[0] + (sd.diff[1] - sd.diff[0]) * Math.min(1, G.ct / sd.dur); // how hard things are, for the shared attacks
       G.timers.bamboo -= dt;
       // (11-10 제작자: "1스테이지 빼고 대나무 다 빼 주고… 보스보다 일반 스테이지가 어려운데") the unannounced bamboo only in 1장;
-      // from 2장 on a stage's master's backdrop still drifts in, as often as before, and nothing else comes unlit
-      if (G.timers.bamboo <= 0) fixed("bamboo", () => { if (sd.drift && Math.random() < 0.5) spawnDrift(sd.drift); else if (sd.w === 0) spawnBamboo(); G.timers.bamboo = sd.bamboo * Math.max(0.22, pace()); }); // (it stops thickening past a point: far down the endless road only)
+      // from 2장 on a stage's master's backdrop still drifts in, as often as before, and nothing else comes unlit.
+      // (11-30 제작자: "1-1 스테이지에 여전히 대나무 보이던데 이거 그냥 뺴줄래? 1스테이지에서?") and none in 1장 either now: no
+      // stage throws bamboo (1-5's and 6-5's fights keep theirs as a backdrop; 무한 모드 keeps its own)
+      if (G.timers.bamboo <= 0) fixed("bamboo", () => { if (sd.drift && Math.random() < 0.5) spawnDrift(sd.drift); G.timers.bamboo = sd.bamboo * Math.max(0.22, pace()); }); // (it stops thickening past a point: far down the endless road only)
       if (sd.foe && (G.timers.foe -= dt) <= 0 && sd.dur - G.ct > 3) fixed("foe", () => {
         const w0 = G.warns.length, h0 = G.hazards.length; // (what the move puts up: its man strikes as that goes off)
         foreshadow(sd.foe); G.timers.foe = rnd(sd.foeEvery[0], sd.foeEvery[1]);
