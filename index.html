@@ -1165,7 +1165,9 @@ sdk.initializeAsync()
   // 무명) comes in with its stage moves (its kit); the ones before keep throwing theirs, so the kinds pile up as the run goes
   // on. Once all nineteen are in, the 段 climb the old ladder of mastery every 30 s. G.stage is still the 段 index (the 명부
   // stores it); STAGES stays for the hidden kinds and the tools
-  const MASTER_SEG = 30, MASTERS = 19;
+  // (11-30 밤 제작자: "좀 템포 빠르게 20초마다 신규 스테이지 추가되는 형식으로") a 段 every 20 s now, not 30: all nineteen are in
+  // by 380 s. Each master is rarer the more are in (KIT_CROWD), so what quickens is the variety, the thickness only a little
+  const MASTER_SEG = 20, MASTERS = 19;
   const endlessRun = () => !G.story && G.kind === "normal";
   const masterAt = (i) => BOSS_SET[G.masters[i]];
   function endlessInfo(i) {
@@ -1815,7 +1817,7 @@ sdk.initializeAsync()
     // (11-30, 앱인토스 추천 기준) a boss felled, for the logs and the review (reviewMoment). As with the clothes: not in ?dev's
     // unkillable stage runs, and not while 개발자 모드 only watches. Its stage is the one played, as stage_clear has it (on
     // the 끝없는 길 the masters of 6장 to 19장 come back, and b.def.stage would put one felled at 21-5 at 6-5); 보스전 its own
-    if ((G.stageRun && !G.stageInv) || (G.dev && G.dev.play)) { if (G.stageRun) G.felled = (G.felled || 0) + 1; logRun("boss_down", { stage: G.stageRun ? stageDef(G.sg).label : b.def.stage }); }
+    if ((G.stageRun && !G.stageInv) || (G.dev && G.dev.play)) { if (G.stageRun) G.felled = (G.felled || 0) + 1; logRun("boss_down", { stage: G.stageRun ? stageDef(G.sg).label : b.def.stage, boss: b.def.stage }); } // (11-30 review: on 끝없는 길 the 칸 is 21-5 and on, while the master is one of 6~19장's again: boss says which)
     say(b.def.down(), G.dev ? devBack : G.stageRun ? stageClear : nextChapter);
   }
   function nextChapter() {
@@ -13275,6 +13277,10 @@ sdk.initializeAsync()
     ctx.fillStyle = "#3f7f8f"; ctx.beginPath(); ctx.arc(x, ay + hr * 0.04, hr * 0.13, 0, Math.PI * 2); ctx.fill();
   }
   function bossFigure(def, x, y, u, time, o = {}) {
+    // (11-30 밤 제작자: "무한모드 패턴들에 보스 실루엣 보이는거 있던데 보스 실루엣 빼주고") 무한 모드 has no boss on the field, so
+    // every figure a master's move would draw there is its ghost at the end of a cut: none of them now. The warning and the
+    // cut itself are drawn by the move, not here, so what is to be read and dodged is as it was
+    if (o.ghost && endlessRun()) return;
     const look = def.look, ink = o.hurt ? "#f7f0de" : "#1d1a17", side = o.side || 1;
     const sl = o.pose ? o.pose.slump : 0; // (11-08: spent, its hovering all but stops and its halo dims; the heavy ones hardly hover at all)
     ctx.save(); ctx.translate(x, y + (o.close ? 0 : Math.sin(time * 2.2 + side) * u * 0.08 * (BOB[look] ?? 1) * (1 - 0.7 * sl))); // breathing, hovering (a close-up, o.close, holds still)
@@ -15781,7 +15787,12 @@ sdk.initializeAsync()
     const ad = runsSinceAd >= AD_EVERY && !noAds && !!platform().breakReady?.();
     for (const id of ["again", "home"]) $(id).toggleAttribute("data-ad", ad);
   }
+  // (11-30 review) a second tap on 공유 or 토스 랭킹 while the first is still opening its sheet or screen: once, not twice,
+  // and one share_tap / ranking_tap in the 핵심 지표
+  let growthTapAt = -1e9;
+  const tapOnce = () => { const t = performance.now(); if (t - growthTapAt < 1500) return false; growthTapAt = t; return true; };
   $("shareRun").addEventListener("click", () => {
+    if (!tapOnce()) return;
     const text = G.stageRun ? `강호 피하기 스테이지모드 ${stageDef(G.sg).label}까지 갔다`
       : `강호 피하기 ${MODE_NAME[G.kind] || "무한 모드"}에서 ${$("score").textContent}초 버텼다`;
     logRun("share_tap", {}); reviewAway = true;
@@ -15789,6 +15800,7 @@ sdk.initializeAsync()
     else if (shareHere()) webShare(text).catch(() => { /* closed without sharing */ });
   });
   for (const id of ["tossRank", "tossRankOver"]) $(id).addEventListener("click", () => {
+    if (!tapOnce()) return;
     tell("log", "ranking_tap", { where: id === "tossRank" ? "start" : "result" }); reviewAway = true;
     tell("openRanking");
   });
