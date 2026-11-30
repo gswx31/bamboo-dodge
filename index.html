@@ -254,6 +254,11 @@
   .result__coin { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mark); font-weight: 700; font-size: 15px; }
   .btn--double { width: 100%; background: #8a6c34; border-color: #8a6c34; }
   .shop-purse { margin: -4px 0 0; }
+  .over-more .shop-open { flex: 1; } /* 공유 and 토스 랭킹 under 다시 / 처음으로: half the row each, or all of it alone */
+  /* (11-30, 앱인토스 UX 원칙 2 "전면광고가 나오기 전에 문구나 광고 아이콘으로 미리 알려주세요") the way out a break ad stands in: marked */
+  .btn[data-ad]::after { content: "광고"; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; font-size: 11px; letter-spacing: 0; vertical-align: 2px; opacity: .75; }
+  /* the first run's one line on how to move, low over the field (moveHint), gone once the swordsman has moved */
+  .move-hint { position: fixed; left: 16px; right: 16px; bottom: calc(24px + var(--sa-bottom)); margin: 0; text-align: center; font-size: 15px; color: var(--ink); text-shadow: 0 0 6px var(--paper), 0 0 3px var(--paper); }
 
   @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
 </style>
@@ -274,6 +279,7 @@
         <button class="mute" id="mute" aria-label="소리 켜고 끄기">♪</button>
       </div>
     </div>
+    <p class="move-hint" id="moveHint" hidden>화면을 누른 채 끌면 검객이 따라 움직여요</p>
   </div>
 
   <div class="screen" id="start">
@@ -297,6 +303,7 @@
       <label class="dev-inv dev-inv--start" id="stagePickRow" hidden>시작할 칸 <select id="stagePick"><option value="">이어서</option></select></label>
       <div class="purse">
         <button class="shop-open" id="shopOpen">상점</button>
+        <button class="shop-open" id="tossRank" hidden>토스 랭킹</button>
         <span class="coins" aria-label="가진 엽전"><i class="coin" aria-hidden="true"></i><span id="coins">0</span></span>
       </div>
       <div class="rank" id="rankStart" hidden>
@@ -391,6 +398,10 @@
       <div class="row">
         <button class="btn" id="again">다 시</button>
         <button class="btn btn--ghost" id="home">처음으로</button>
+      </div>
+      <div class="row over-more" id="overMore" hidden>
+        <button class="shop-open" id="shareRun" hidden>공유</button>
+        <button class="shop-open" id="tossRankOver" hidden>토스 랭킹</button>
       </div>
       <div class="rank" id="rankOver" hidden>
         <h2>죽림 명부</h2>
@@ -988,7 +999,8 @@ sdk.initializeAsync()
       return Math.min(3, Math.min(2, Math.floor(sd.w / 4) + 1) + (sd.s >= 2 ? 1 : 0) + end);
     }
     if (G.story) return Math.min(2, Math.floor(G.ch / 2) + (G.boss ? 1 : 0));
-    const l = G.stage < 3 ? 0 : G.stage < 7 ? 1 : G.t < FRENZY ? 2 : 3;
+    const l = endlessRun() ? (G.t < 16 ? 0 : G.t < 48 ? 1 : G.t < FRENZY ? 2 : 3) // (11-30: its 段 are 30 s masters now; the drums build on the old times)
+      : G.stage < 3 ? 0 : G.stage < 7 ? 1 : G.t < FRENZY ? 2 : 3;
     return G.kind === "hard" ? Math.min(3, l + 1) : l;
   }
   function bgmTick() {
@@ -1147,6 +1159,21 @@ sdk.initializeAsync()
   }
   // past 120 s everything keeps getting quicker, without end
   const endless = () => Math.max(0, G.t - ENDLESS_FROM) / ENDLESS_EVERY;
+  // (11-30 제작자: "무한모드 좀 지루해보이는데", "무한모드에서는 스테이지 모든 난이도에서 나오는 패턴 나오면 어떨까 … 20 스테이지는
+  // 안넣는게", "30초 단위로 해서 무작위 스테이지 0~30 무작위 스테이지 + 무작위 스테이지 30~60", "보스는 그냥 뺴버리자"):
+  // 무한 모드's 段 are 장 masters now. Every 30 s a 段 opens and the master of a 장 drawn at random (1장–19장, never 20장's
+  // 무명) comes in with its stage moves (its kit); the ones before keep throwing theirs, so the kinds pile up as the run goes
+  // on. Once all nineteen are in, the 段 climb the old ladder of mastery every 30 s. G.stage is still the 段 index (the 명부
+  // stores it); STAGES stays for the hidden kinds and the tools
+  const MASTER_SEG = 30, MASTERS = 19;
+  const endlessRun = () => !G.story && G.kind === "normal";
+  const masterAt = (i) => BOSS_SET[G.masters[i]];
+  function endlessInfo(i) {
+    const num = i + 1 < 100 ? han(i + 1) : String(i + 1); // (han() has no 百)
+    if (i < MASTERS) return { name: `${num}段 · ${masterAt(i).name}` };
+    const REALMS = ["절정", "초절정", "화경", "현경", "생사경", "자연경"];
+    return { name: `${num}段 · ${REALMS[i - MASTERS] || "무한"}` };
+  }
   const P = { x: 0, y: 0, dx: 0, dy: -1, inv: 0 };
   const G = {
     mode: "menu", t: 0, bonus: 0, near: 0, combo: 0, comboT: 0, stage: 0, slow: 1, slowT: 0, shake: 0,
@@ -1178,6 +1205,7 @@ sdk.initializeAsync()
       phase: "", pt: 0, ct: 0, st: 0, boss: null, lines: [], lineI: 0, lineT: 0, onLines: null, card: null, safe: false, cleared: false, banner: null,
       timeK: 1, bossK: 1, freezeT: 0, fight: null, // (a boss's fight is set after this, when it comes)
       mons: [], seen: new Set(), monT: 1, msg: null, pat: null,
+      masters: [], joined: 0, beat: 0, // 무한 모드: this run's order of 장 masters, how many are in, the gap left after a steady throw
     });
     Object.assign(P, { x: W / 2, y: H * 0.58, dx: 0, dy: -1, inv: 0, push: null });
     for (const k of Object.keys(PATTERNS)) G.timers[k] = PATTERNS[k].first * (G.kind === "normal" ? 3 : 1);
@@ -1188,6 +1216,17 @@ sdk.initializeAsync()
   const RARE = 2;
   // every wait between attacks in the three modes, two fifths longer (on a phone the finger is all you have to dodge with)
   const EASE = 1.4;
+  // (11-30 제작자: "칼터지는칼 칼바람, 칼비 이런건 게임에 빼고 싶은데", and 탄지신통 and 던지는 칼 with them) gone from 무한 모드,
+  // the last place they came: the entries stay for the hidden kinds, the dev lists and the tools. The rest of 죽림 수련's own
+  // (발도, 십자 발도, 죽순, 도죽, 그림자, 삼연참, 일섬, the bamboo) stays, a little rarer now the masters come too ("같이 두고 조금 덜기")
+  const ENDLESS_GONE = new Set(["line", "burst", "spiral", "rain", "flick"]);
+  const SHARED_THIN = 1.3;
+  // a master's three, at a stage's own rates but further apart (KIT_GAP), each master rarer the more are in (KIT_CROWD: all
+  // nineteen together come about twice as thick as one), and never closing past a floor that eases down from 120 s to 540 s
+  // (so the run keeps getting harder after the shared waits bottom out); two steady throws never on one beat (11-23 "서로
+  // 다른 두 패턴이 한 박자에 같이 떨어지지 않게"): one coming due within BEAT_GAP of the last waits for it
+  const KIT_GAP = 1.4, KIT_CROWD = 0.5, BEAT_GAP = 0.35;
+  const kitPaceMin = () => 0.42 - 0.12 * clamp((G.t - 120) / 420, 0, 1);
   // 아수라: bamboo and every red attack at full rate, the 段 clock half again as fast, warnings shorter,
   // half the attacks landing anywhere on the screen rather than on you, and nasty follow-ups
   const HARD = { clock: 1.5, start: 16, warn: 1.3, twice: 0.4, follow: 0.35 };
@@ -1203,7 +1242,8 @@ sdk.initializeAsync()
   // chance on the same slope (frenzyRamp), so no 장 jumps. 죽림 수련, 아수라 and the rest keep their steps (and the banner).
   const rampedClock = () => G.stageRun || !!G.dev;
   const frenzyRamp = () => clamp((G.t - 88) / 16, 0, 1);
-  const pace = () => Math.max(0.34, 1 - G.t / 170) * (rampedClock() ? 1 - 0.28 * frenzyRamp() : G.t >= FRENZY ? 0.72 : 1) * Math.max(0.45, 1 - endless() * 0.06); // 170: the waits shrink gently
+  // (11-30: 무한 모드 takes the slope too, "시간 지나면 점점 더 어려워지는 느낌": no wall at 96 s)
+  const pace = () => Math.max(0.34, 1 - G.t / 170) * (rampedClock() || endlessRun() ? 1 - 0.28 * frenzyRamp() : G.t >= FRENZY ? 0.72 : 1) * Math.max(0.45, 1 - endless() * 0.06); // 170: the waits shrink gently
   const PATTERNS = {
     line: { from: 0, first: 0.8, every: () => rnd(2.6, 3.4) * pace(), spawn: spawnLine },
     draw: { from: 8, first: 0.8, every: () => rnd(3.6, 4.6) * pace(), spawn: () => spawnSlash(false) },
@@ -1772,6 +1812,10 @@ sdk.initializeAsync()
     if (G.dev) G.dev.won = true;
     G.newSkin = G.stageRun && G.stageInv ? null : bossSkinWon(); // told on the next card (스테이지 모드) or the 보스전 list
     if (G.dev && G.newSkin) G.dev.newSkin = G.newSkin;
+    // (11-30, 앱인토스 추천 기준) a boss felled, for the logs and the review (reviewMoment). As with the clothes: not in ?dev's
+    // unkillable stage runs, and not while 개발자 모드 only watches. Its stage is the one played, as stage_clear has it (on
+    // the 끝없는 길 the masters of 6장 to 19장 come back, and b.def.stage would put one felled at 21-5 at 6-5); 보스전 its own
+    if ((G.stageRun && !G.stageInv) || (G.dev && G.dev.play)) { if (G.stageRun) G.felled = (G.felled || 0) + 1; logRun("boss_down", { stage: G.stageRun ? stageDef(G.sg).label : b.def.stage }); }
     say(b.def.down(), G.dev ? devBack : G.stageRun ? stageClear : nextChapter);
   }
   function nextChapter() {
@@ -2695,6 +2739,7 @@ sdk.initializeAsync()
     const sd = stageDef(G.sg), pay = Math.round((sd.boss ? ECON.chapter : ECON.stage) * (1 + ECON.streak * (G.stageStreak || 0))); // (11-25: more for each cleared in a row)
     clearField(); G.boss = null;
     if (!G.stageInv) { addCoins(pay); G.chapCoins = (G.chapCoins || 0) + pay; G.stageStreak = (G.stageStreak || 0) + 1; drillProgress("stage", 1, true); }
+    if (!G.stageInv) logRun("stage_clear", { stage: sd.label, boss: !!sd.boss }); // (the logs: one of the 전환 지표, 앱인토스 추천 기준)
     G.sg++; reachStage(G.sg);
     const next = stageDef(G.sg);
     if (next.s === 0) { setTheme(next.theme, true); sfx.taiko(); } // a new 장, a new place
@@ -2783,6 +2828,7 @@ sdk.initializeAsync()
     syncRevive(); showGain(payRun()); syncDouble();
     renderRank();
     $("again").focus({ preventScroll: true });
+    runEnd({ stage: sd.label, seconds: time, cleared: G.stageStreak || 0 }, G.felled > 0); // (a run that felled a boss may ask for a review)
   }
 
   // ------------------------------------------------------------------ 보스 비기 (20장까지의 보스, 개발자 모드에서 하나씩)
@@ -2904,7 +2950,7 @@ sdk.initializeAsync()
   // NO_MORE: its own moves no level ever adds to — small blades (r ≤ 0.02 S: knives, stars, kunai, pellets, icicles,
   // needles; 11-17 "작은 표창이 너무 과하게 화면에 있으면 너무 어렵다") and what bursts out of one point many ways (물결,
   // 독 날개, 소용돌이, a ring of stars)
-  const LA = () => (G.stageRun || G.dev ? SL() : STAGE_LEVELS.normal);
+  const LA = () => (G.stageRun || G.dev || (endlessRun() && G.t >= 60) ? SL() : STAGE_LEVELS.normal); // (11-30: 무한 모드's masters throw their 어려움 forms from its third 段 on, "점점 더 어려워지는")
   const moreN = (n) => Math.max(1, n + (LA().more || 0));
   const moreS = (n) => (G.phase === "boss" ? n : moreN(n)); // (a light move: in a fight it is what `over` lays again and again, so there it stays as it is)
   const sigStep = () => LA().sigStep || 0;
@@ -11796,6 +11842,13 @@ sdk.initializeAsync()
   // ------------------------------------------------------------------ input (drag anywhere, or keys)
   const keys = new Set();
   let drag = null;
+  // (11-30, 앱인토스 UX 원칙 4 "앱을 열자마자 뭘 해야 할지") nothing in the game said how to move. A run says it in one line
+  // low on the screen (#moveHint, inside the HUD so it goes with it) until the swordsman has moved once, by finger or key,
+  // which this device then keeps: in practice the first run's first second. MOVE_HINT false and it never shows.
+  const MOVE_HINT = true;
+  let hintOn = false;
+  function moveHint() { hintOn = MOVE_HINT && store.get("moved", "") !== "1"; $("moveHint").hidden = !hintOn; } // (runStart)
+  function moved() { if (!hintOn) return; hintOn = false; $("moveHint").hidden = true; store.set("moved", "1"); }
   addEventListener("keydown", (e) => {
     if (e.target === $("nick")) { if (e.key === "Enter") $("nickOk").click(); return; }
     const k = e.key.toLowerCase();
@@ -11805,6 +11858,7 @@ sdk.initializeAsync()
     if ((k === " " || k === "enter") && G.mode === "play" && G.lines.length) { nextLine(); return; }
     if (k === "enter" && G.mode === "menu") startEndless();
     keys.add(k);
+    if (G.mode === "play" && /^arrow|^[wasd]$/.test(k)) moved();
   });
   addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
   cv.addEventListener("pointerdown", (e) => {
@@ -11818,6 +11872,7 @@ sdk.initializeAsync()
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY;
     P.x += dx * 1.15; P.y += dy * 1.15;
+    if (dx || dy) moved();
     if (Math.hypot(dx, dy) > 0.5) { const d = Math.hypot(dx, dy); P.dx = dx / d; P.dy = dy / d; }
   });
   const endDrag = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
@@ -11876,27 +11931,39 @@ sdk.initializeAsync()
     G.rt += dt;
     G.t += dt * (hard() ? HARD.clock : 1);
     const rare = G.kind === "normal" ? RARE : 1;
-    const st = stageIndex(G.t);
+    const er = endlessRun(), thin = er ? SHARED_THIN : 1; // (무한 모드: masters in the 段, its own attacks a little rarer)
+    const st = er ? Math.floor(G.t / MASTER_SEG) : stageIndex(G.t);
     if (st !== G.stage) {
-      G.stage = st; showBanner(stageInfo(st)); sfx.stage();
-      const b = BIG.find((x) => x.from === STAGES[st]?.at);
-      if (b) { runBig(b); G.bigT = rnd(5.5, 7) * rare; }
+      G.stage = st; showBanner(er ? endlessInfo(st) : stageInfo(st)); sfx.stage();
+      if (er) joinMasters(); // (its big moves come in by turns below, each first when its time comes: no 段 of their own now)
+      else { const b = BIG.find((x) => x.from === STAGES[st]?.at); if (b) { runBig(b); G.bigT = rnd(5.5, 7) * rare; } }
     }
+    if (er) G.beat -= adt;
+    // a steady throw due while the last one is still within BEAT_GAP waits for it (a little jitter, so no two wait in step)
+    const onBeat = (k) => { if (!er || G.beat <= 0) return true; G.timers[k] = G.beat + rnd(0, 0.15); return false; };
     if (G.kind !== "red") { // the bamboo never stops
       G.timers.bamboo -= adt;
       if (G.timers.bamboo <= 0) { spawnBamboo(); G.timers.bamboo = (hard() ? 0.4 : 0.5) * pace(); }
     }
     // the steady attacks (in 아수라 some come twice at once, the second somewhere else)
     for (const [k, p] of Object.entries(PATTERNS)) {
-      if (G.t < p.from || (p.only && !p.only.includes(G.kind))) continue;
+      if (G.t < p.from || (p.only && !p.only.includes(G.kind)) || (er && ENDLESS_GONE.has(k))) continue;
       G.timers[k] -= adt;
-      if (G.timers[k] <= 0) { p.spawn(); if (hard() && Math.random() < HARD.twice) p.spawn(); G.timers[k] = p.every() * rare; }
+      if (G.timers[k] <= 0 && onBeat(k)) { p.spawn(); if (hard() && Math.random() < HARD.twice) p.spawn(); G.timers[k] = p.every() * rare * thin; if (er) G.beat = BEAT_GAP; }
+    }
+    // 무한 모드: every master in so far throws its three, by turns (no second foreshadow, no men, no backdrop: its own moves only)
+    if (er) for (let i = 0; i < G.joined; i++) for (const k of KITS[masterAt(i).sig]) {
+      G.timers[k] -= adt;
+      if (G.timers[k] <= 0 && onBeat(k)) {
+        PAT(k).spawn(); G.beat = BEAT_GAP;
+        G.timers[k] = PAT(k).every() * KIT_GAP * Math.max(1, kitPaceMin() / pace()) * (1 + KIT_CROWD * (G.joined - 1));
+      }
     }
     // the big moves take turns; in 광란 two can come at once
     if (G.t >= BIG[0].from) {
       G.bigT -= adt;
       if (G.bigT <= 0) {
-        const open = BIG.filter((b) => b.from <= G.t), fresh = open.find((b) => !G.bigSeen.has(b.key)); // a newly opened one comes first
+        const open = BIG.filter((b) => b.from <= G.t && !(er && ENDLESS_GONE.has(b.key))), fresh = open.find((b) => !G.bigSeen.has(b.key)); // a newly opened one comes first
         const pool = open.length > 1 ? open.filter((b) => b.key !== G.lastBig) : open;
         const b = fresh || pool[Math.floor(Math.random() * pool.length)];
         runBig(b);
@@ -11904,9 +11971,21 @@ sdk.initializeAsync()
           const others = pool.filter((x) => x !== b);
           runBig(others[Math.floor(Math.random() * others.length)]);
         }
-        G.bigT = rnd(6, 8.5) * clamp(pace() * 1.4, 0.6, 1) * rare;
+        G.bigT = rnd(6, 8.5) * clamp(pace() * 1.4, 0.6, 1) * rare * thin;
       }
     }
+  }
+  // 무한 모드: every master due by now comes in (more than one at once only after ?dev&from), its three seeded so the first
+  // comes a moment after its 段 opens; the screen takes the colours of the newest one's 장
+  function joinMasters(fade = true) {
+    const due = Math.min(MASTERS, G.stage + 1);
+    if (G.joined >= due) return;
+    while (G.joined < due) {
+      const first = G.joined === 0 ? [1.2, 3.0, 5.5] : [0.6, 2.0, 4.0];
+      KITS[masterAt(G.joined).sig].forEach((k, j) => { G.timers[k] = first[j]; });
+      G.joined++;
+    }
+    setTheme(masterAt(G.joined - 1).theme, fade);
   }
 
   function stepWorld(dt) {
@@ -15362,7 +15441,9 @@ sdk.initializeAsync()
   // (11-25 제작자: "스테이지 모드, 무한 모드 이렇게 2가지로"): the menu has 스테이지모드 and 무한 모드 (the old 일반모드,
   // kind "normal", its 명부 and best kept). 특수 효과만, 하드모드, 요괴전 and 보스전 are off the menu; their code is left.
   const MODE_NAME = { normal: "무한 모드", red: "특수 효과만", hard: "하드모드", mon: "요괴전" };
-  const bestKey = (kind) => ({ red: "bestRed", hard: "bestHard", mon: "bestMon" })[kind] || "best"; // 죽림 수련 keeps the old key, so earlier records carry over
+  // (11-30 제작자, 명부 "새로 시작하기": 무한 모드 changed, so the personal best starts over with it under a new key; the old
+  // "best" is left where it was)
+  const bestKey = (kind) => ({ red: "bestRed", hard: "bestHard", mon: "bestMon" })[kind] || "best1130";
   function begin() { // what every run needs first: the name kept, the sound woken
     const nick = me();
     $("nick").value = nick; store.set("nick", nick);
@@ -15375,11 +15456,23 @@ sdk.initializeAsync()
     reset(); G.mode = "play"; runStart();
     if (kind === "mon") showBanner({ name: "一段 · 요괴전" });
     if (hard()) { G.t = HARD.start; G.stage = stageIndex(G.t); showBanner(stageInfo(G.stage)); G.bigT = 3; } // 아수라 starts a few 段 in
+    if (kind === "normal") { // (11-30) 무한 모드: the nineteen masters in an order of this run's own, the first in at once
+      const order = Array.from({ length: MASTERS }, (_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      G.masters = order;
+      // (?dev&from=N: its 段 clock starts at N s, every master due by then already in, to see the later 段 at once; the
+      // time you last, and so the score and the 엽전, still count from 0)
+      const from = DEV ? Number(new URLSearchParams(location.search).get("from")) || 0 : 0;
+      if (from > 0) G.t = from;
+      G.phase = "fight"; // (the masters' cuts and footsteps go off only in a fight, as in 패턴 보기: 14 of their 57 moves did nothing without it)
+      G.stage = Math.floor(G.t / MASTER_SEG); joinMasters(false); showBanner(endlessInfo(G.stage));
+    }
     $("start").hidden = true; $("over").hidden = true; $("hud").hidden = false;
   }
   function over() {
     if (G.pat) return patBack(); // watching one pattern: straight back to the list, nothing paid
     if (G.dev) return devBack(); // watching a 비기: straight back to the list
+    G.quit = G.mode === "play"; // 그만하기 comes here still in play, a blade by way of "dying" (for the run_end log)
     G.mode = "over";
     $("scoreUnit").hidden = false;
     if (G.story) return G.stageRun ? overStage() : overStory(false);
@@ -15388,7 +15481,7 @@ sdk.initializeAsync()
     $("score").textContent = score.toFixed(2);
     $("meta").textContent = G.kind === "mon"
       ? `요괴 ${G.seen.size}종을 만났다. 간발 ${G.near}번${G.bonus > 0 ? ` (+${G.bonus.toFixed(2)}초)` : ""}`
-      : `${stageInfo(G.stage).name}에서 쓰러졌다. 간발 ${G.near}번${G.bonus > 0 ? ` (+${G.bonus.toFixed(2)}초)` : ""}`;
+      : `${(endlessRun() ? endlessInfo : stageInfo)(G.stage).name}에서 쓰러졌다. 간발 ${G.near}번${G.bonus > 0 ? ` (+${G.bonus.toFixed(2)}초)` : ""}`;
     const myBest = Number(store.get(bestKey(G.kind), "0")) || 0, isBest = score > myBest;
     if (isBest) store.set(bestKey(G.kind), score);
     $("best").textContent = isBest ? "새 최고 기록" : `최고 기록 ${myBest.toFixed(2)}초`;
@@ -15397,6 +15490,11 @@ sdk.initializeAsync()
     shown = G.kind; renderRank();
     $("again").focus({ preventScroll: true });
     submit(G.kind, score);
+    if (G.kind === "normal") { // 무한 모드: its seconds to Toss's ranking too, beside the 명부's
+      if (isBest) logRun("new_best", { seconds: score });
+      tell("submitScore", score);
+    }
+    runEnd({ seconds: score }, score >= REVIEW_SECONDS); // (a minute in 무한 모드 may ask for a review)
   }
   function overStory(cleared) {
     const ch = CHAPTERS[G.ch], score = Math.round((G.st + G.bonus) * 100) / 100;
@@ -15408,7 +15506,7 @@ sdk.initializeAsync()
     $("again").textContent = cleared ? "처음부터" : "이 장 다시";
     $("hud").hidden = true; $("over").hidden = false; $("revive").hidden = true; // the story gives a chapter back for free
     showGain(payRun()); syncDouble();
-    renderRank();
+    renderRank(); syncGrowth(); // (no 공유 or 토스 랭킹 for the story)
     $("again").focus({ preventScroll: true });
   }
   function storyLabels() { // the story button says where you left off
@@ -15492,6 +15590,7 @@ sdk.initializeAsync()
       const ns = dv.newSkin && HERO_SKINS[dv.newSkin];
       $("bossNote").textContent = `${d.name}${josa(d.name, "을", "를")} 베었다.` + (ns ? ` ${ns.name}${josa(ns.name, "을", "를")} 얻었다.` : "") + ` 엽전 +${pay}`;
     } else $("bossNote").textContent = dv.quit ? BOSS_NOTE : `${d.name}에게 베였다. ${lasted.toFixed(2)}초 버텼다.`;
+    reviewMoment(dv.won); // (a 보스전 won may ask for a review, here on the list)
   }
   const bossLabels = () => lvlButtons("bossLvl", bossLevel);
   for (const b of document.querySelectorAll("#bossLvl button")) b.addEventListener("click", () => {
@@ -15584,8 +15683,14 @@ sdk.initializeAsync()
   // The game never touches an ad or a payment itself. It asks window.JUKLIM_PLATFORM, which toss/platform.js sets
   // inside the Toss bundle (it may arrive after this script runs, so it is looked up every time).
   // On the plain web there's neither: no ads, nothing to buy, and the buttons for them stay hidden or say so.
+  // (11-30) A platform may also have the 앱인토스 추천 기준 members (log, askReview, submitScore, openRanking, share: tell()).
+  // The web has share, the browser's own sheet where there is one, and nothing to do for the rest; no openRanking, as its
+  // only ranking is the 명부.
+  const webShare = typeof navigator.share === "function"
+    ? (text) => navigator.share({ text, url: location.origin + location.pathname }) : undefined; // (the address without ?dev)
   const WEB_PLATFORM = { name: "web", showBreakAd: async () => false, rewardReady: () => false, showRewardAd: async () => false,
-    products: async () => null, buy: async () => false, restore: async () => null };
+    products: async () => null, buy: async () => false, restore: async () => null,
+    log() {}, askReview() {}, submitScore() {}, share: webShare };
   const platform = () => window.JUKLIM_PLATFORM || WEB_PLATFORM;
   // How long an ad may keep the game waiting. 원스토어's SDK always answers by itself (a long playable ad included), and
   // says so in adWaitMs; Toss doesn't always, so without that word the game stops waiting on its own.
@@ -15618,6 +15723,76 @@ sdk.initializeAsync()
     }
     then();
   }
+
+  // ------------------------------------------------------------------ 앱인토스 추천 기준: logs, the review, Toss's ranking, 공유
+  // (11-30 제작자, the Toss launch just approved, on the 추천 미니앱 guide: "이거대로 해서 좀 가능할까?") Toss picks its 추천
+  // 미니앱 by four things together: UX, how many come back and finish what they came for (the console's 핵심 지표, counted
+  // from logs), reviews, and speed. The game's part is five members a platform may add beside the ads and the shop, each
+  // optional (toss/platform.js has all five, the web only share, Google Play none):
+  //   log(name, params)  an event for the 핵심 지표: run_start, run_end, stage_clear, boss_down, new_best, share_tap, ranking_tap
+  //   askReview()        Toss's star sheet, when reviewMoment says
+  //   submitScore(s)     무한 모드's seconds to Toss's game-center ranking (over)
+  //   openRanking()      that ranking, in Toss's own screen; the 토스 랭킹 buttons show only while the platform has it
+  //   share(text)        a share sheet: the result in a line, and the game's link
+  // tell() calls them: whatever one throws is caught, nothing waits on it, and nothing in play turns on its answer.
+  function tell(name, ...args) {
+    try { const r = platform()[name]?.(...args); if (r && typeof r.then === "function") r.then(null, () => {}); }
+    catch { /* the host's trouble, never the game's */ }
+  }
+  const modeTag = () => (G.dev ? "boss_fight" : G.stageRun ? "stage" : G.story ? "story" : G.kind === "normal" ? "endless" : G.kind);
+  const logRun = (name, extra) => tell("log", name, { mode: modeTag(), ...extra }); // (ASCII names, flat values: what the console takes)
+  // ---- 리뷰 (추천 기준 3). Toss's rules: ask right after a success, never twice in a session, hang nothing on it. A success
+  // here is a run that felled a boss (스테이지모드), a 보스전 won, or a minute in 무한 모드 (the mark the 설산 clothes stand
+  // for). It is asked a moment after the result shows, never in a run, where the sheet would sit over the blades, and Toss
+  // still decides whether it shows (not to a player who has rated already, nor to one asked lately).
+  const REVIEW_SECONDS = 60;
+  let reviewAsked = false, reviewAway = false; // (reviewAway: 공유 or 토스 랭킹 tapped since the moment came)
+  function reviewMoment(wentWell) {
+    if (!wentWell || reviewAsked || !platform().askReview) return;
+    reviewAsked = true; reviewAway = false;
+    // The moment has passed if by then a run has begun, the page is away, the result (or the 보스전 list) is no longer in
+    // front, a break ad or a Toss screen holds the game (paused: an ad, its leaderboard), or the player went to 공유 or
+    // 토스 랭킹. Then nothing is asked, and the next success asks instead: never a sheet over another screen.
+    setTimeout(() => {
+      const front = !document.hidden && (!$("over").hidden || !$("boss").hidden);
+      if (G.mode === "play" || !front || paused || adBusy || reviewAway) reviewAsked = false;
+      else tell("askReview");
+    }, 1200);
+  }
+  function runEnd(extra, wentWell) { // a run over, by a blade or by 그만하기 (G.quit): its log, the buttons under the result, the review
+    logRun("run_end", { quit: !!G.quit, ...extra });
+    syncGrowth();
+    reviewMoment(wentWell);
+  }
+  // ---- 공유 under the result, 토스 랭킹 there (무한 모드) and beside 상점: only where they work. Toss shares its own link to
+  // the game, the web the browser's sheet with this page's address. github.io runs the 원스토어 page, whose platform has
+  // no share, so the web's stands in there; Google Play's WebView has none at all (its platform is "android").
+  const shareHere = () => typeof platform().share === "function" || (platform().name === "onestore" && !!webShare);
+  function syncGrowth() {
+    const rank = typeof platform().openRanking === "function";
+    $("tossRank").hidden = !rank;
+    $("shareRun").hidden = !shareHere() || (G.story && !G.stageRun);
+    $("tossRankOver").hidden = !rank || G.story || G.kind !== "normal"; // (Toss has 무한 모드's seconds only)
+    $("overMore").hidden = $("shareRun").hidden && $("tossRankOver").hidden;
+    // (11-30, 앱인토스 UX 원칙 2) 다시 and 처음으로 say so when leaving this result shows a break ad (adBreak): only when one is
+    // loaded and due, so the mark is never a promise the ad can't keep
+    const ad = runsSinceAd >= AD_EVERY && !noAds && !!platform().breakReady?.();
+    for (const id of ["again", "home"]) $(id).toggleAttribute("data-ad", ad);
+  }
+  $("shareRun").addEventListener("click", () => {
+    const text = G.stageRun ? `강호 피하기 스테이지모드 ${stageDef(G.sg).label}까지 갔다`
+      : `강호 피하기 ${MODE_NAME[G.kind] || "무한 모드"}에서 ${$("score").textContent}초 버텼다`;
+    logRun("share_tap", {}); reviewAway = true;
+    if (typeof platform().share === "function") tell("share", text);
+    else if (shareHere()) webShare(text).catch(() => { /* closed without sharing */ });
+  });
+  for (const id of ["tossRank", "tossRankOver"]) $(id).addEventListener("click", () => {
+    tell("log", "ranking_tap", { where: id === "tossRank" ? "start" : "result" }); reviewAway = true;
+    tell("openRanking");
+  });
+  window.addEventListener("juklim:platform", syncGrowth);
+  window.addEventListener("juklim:growth", syncGrowth); // (Toss: its ranking there, and the first moments past: platform.js)
+  syncGrowth();
 
   // 이어하기: once a run, for an ad watched to the end. Endless modes only; the story already gives a chapter back for free.
   // The run goes on only when the player taps again after the ad, because some Toss versions never say the ad has closed.
@@ -15914,6 +16089,9 @@ sdk.initializeAsync()
   function runStart() {
     Object.assign(G, { revived: false, maxCombo: 0, paidT: 0, paidN: 0, doubled: false, chapCoins: 0, lastPay: 0, stageStreak: 0 });
     countRun();
+    G.felled = 0; // bosses felled in this run (one felled, and the run may ask for a review: reviewMoment)
+    logRun("run_start", G.stageRun ? { stage: stageDef(G.sg).label } : {});
+    moveHint();
   }
   // a run ends, or one stretch of it when it's carried on with an ad: pay only what wasn't paid already
   function payRun() {
