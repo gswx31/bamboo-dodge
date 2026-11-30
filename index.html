@@ -2841,7 +2841,7 @@ sdk.initializeAsync()
   const BOSS_SET = [
     { stage: "1-5", name: "쌍영", title: "雙影 · 흑월교 척후", look: "twins", accent: "#c8321f", theme: "grove", sig: "twin", sigName: ["雙影斬", "쌍영참"],
       what: "그림자 둘이 거울처럼 마주 보며 달려든다. 양쪽 벽에서, 위아래에서 번갈아 일곱 번 넘게, 갈수록 촘촘하게. 마지막엔 두 쌍이 한꺼번에 열십자로.",
-      intro: ["흑월교 척후, 쌍영. 마지막 목을 거두러 왔다.", "그 밤 청죽문의 목은 우리가 셌다. 하나가 모자랐다."], sigLine: "칼은 두 번 온다. 어느 쪽을 막을 테냐.", down: ["그 늙은이가 불 속에서 그러더군. 대나무는 타도 뿌리가 남는다고. …너였나.", "형… 이번엔 우리 쪽이 하나 모자라."] },
+      intro: ["흑월교 척후, 쌍영. 마지막 목을 거두러 왔다.", "그 밤 청죽문의 목은 우리가 셌다. 하나가 모자랐다."], sigLine: "칼은 두 번 온다. 어느 쪽을 막을 테냐.", down: ["그 늙은이가 불 속에서 그러더군. 대나무는 타도 뿌리가 남는다고. …너였나."] },
     // (11-24 재설계 §4 안 A, 제작자 "발도를 좀 더 생동감있게", "표창을 좀 줄이고 고유한 패턴으로만 피하게": was 연화 蓮華 · 수류검, 蓮華歸;
     // sig and look "lotus" kept as keys)
     { stage: "2-5", name: "탁랑", title: "濁浪 · 흑월교 뱃길의 수적", look: "lotus", accent: "#4d6b73", theme: "gorge", sig: "lotus", sigName: ["逆浪斬", "역랑참"],
@@ -15500,6 +15500,7 @@ sdk.initializeAsync()
     submit(G.kind, score);
     if (G.kind === "normal") { // 무한 모드: its seconds to Toss's ranking too, beside the 명부's
       if (isBest) logRun("new_best", { seconds: score });
+      G.bestNow = isBest; // (11-30 밤 제작자 "인앱 활성화 … 돈 안쓰고 최적화 먼저": 공유 says 신기록 on this result, syncGrowth)
       tell("submitScore", score);
     }
     runEnd({ seconds: score }, score >= REVIEW_SECONDS); // (a minute in 무한 모드 may ask for a review)
@@ -15780,6 +15781,7 @@ sdk.initializeAsync()
     const rank = typeof platform().openRanking === "function";
     $("tossRank").hidden = !rank;
     $("shareRun").hidden = !shareHere() || (G.story && !G.stageRun);
+    $("shareRun").textContent = G.bestNow ? "신기록 공유" : "공유";
     $("tossRankOver").hidden = !rank || G.story || G.kind !== "normal"; // (Toss has 무한 모드's seconds only)
     $("overMore").hidden = $("shareRun").hidden && $("tossRankOver").hidden;
     // (11-30, 앱인토스 UX 원칙 2) 다시 and 처음으로 say so when leaving this result shows a break ad (adBreak): only when one is
@@ -15793,7 +15795,8 @@ sdk.initializeAsync()
   const tapOnce = () => { const t = performance.now(); if (t - growthTapAt < 1500) return false; growthTapAt = t; return true; };
   $("shareRun").addEventListener("click", () => {
     if (!tapOnce()) return;
-    const text = G.stageRun ? `강호 피하기 스테이지모드 ${stageDef(G.sg).label}까지 갔다`
+    const text = G.bestNow ? `강호 피하기 무한 모드 신기록 ${$("score").textContent}초! 너도 도전해 봐`
+      : G.stageRun ? `강호 피하기 스테이지모드 ${stageDef(G.sg).label}까지 갔다`
       : `강호 피하기 ${MODE_NAME[G.kind] || "무한 모드"}에서 ${$("score").textContent}초 버텼다`;
     logRun("share_tap", {}); reviewAway = true;
     if (typeof platform().share === "function") tell("share", text);
@@ -16101,7 +16104,7 @@ sdk.initializeAsync()
 
   // a run begins: fresh counts for what it will earn (and the ad count goes on)
   function runStart() {
-    Object.assign(G, { revived: false, maxCombo: 0, paidT: 0, paidN: 0, doubled: false, chapCoins: 0, lastPay: 0, stageStreak: 0 });
+    Object.assign(G, { revived: false, maxCombo: 0, paidT: 0, paidN: 0, doubled: false, chapCoins: 0, lastPay: 0, stageStreak: 0, bestNow: false });
     countRun();
     G.felled = 0; // bosses felled in this run (one felled, and the run may ask for a review: reviewMoment)
     logRun("run_start", G.stageRun ? { stage: stageDef(G.sg).label } : {});
