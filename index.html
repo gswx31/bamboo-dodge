@@ -5297,6 +5297,11 @@ sdk.initializeAsync()
     ctx.globalAlpha = comeA(k) + (gold ? 0.1 : 0);
     bambooStalk(bx, by, ang, len * Math.sin(fall), half, gold, 1 + 0.7 * Math.cos(fall));
   }
+  // where a thing from a side comes in from: off the nearer side, high, and (e 0 → 1) down onto (x, y), a hop up on the way
+  // (11-30: back from the old 화륜, which took them along when 지륜 replaced it (bf8fc54); 도끼질 still needs them, and
+  // without them its picture threw every frame, so the rest of the field — the warnings, you, the bar — went undrawn)
+  const fromSide = (x, y, sd, e) => { const sx = sd < 0 ? -S * 0.7 : W + S * 0.7, sy = y - H * 0.28; return [sx + (x - sx) * e, sy + (y - sy) * e - H * 0.1 * Math.sin(Math.PI * e)]; };
+  const sideE = (k) => { const q = clamp(k, 0, 1); return 0.35 * q + 0.65 * q * q; }; // (it comes in at the end)
   // 도끼질: half a round of ground (radius R) in front of him, you in it, turned his way (else 45°, 90° off, or round), lit dur.
   // o.man: he comes himself, leaping in from a side (drawn), out of sight meanwhile
   function axeParts(cx, cy, a, R) { const pts = [[cx, cy]]; for (let i = 0; i <= 8; i++) { const q = a - Math.PI / 2 + (i / 8) * Math.PI; pts.push([cx + Math.cos(q) * R, cy + Math.sin(q) * R]); } const p = [{ p: pts }]; p.axe = [cx, cy, a, R]; return p; }
