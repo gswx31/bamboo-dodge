@@ -23,7 +23,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='8' fill='%23efe6d2' stroke='%23b8322a' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23b8322a' font-family='serif' font-weight='900'%3E%E7%AB%B9%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700;900&display=swap">
+<!-- (12-01) the fonts' stylesheet no longer holds up the first paint: fetched at once (preload), applied when it arrives
+     (media print → all), the page drawn meanwhile in the fallback fonts, as display=swap already does for the font files.
+     The 원스토어 boot below still waits for it before it says the game is ready (fontsCss) -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700;900&display=swap">
+<link rel="stylesheet" id="fontsCss" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Gowun+Dodum&family=Noto+Serif+KR:wght@700;900&display=swap"></noscript>
 <style>
   :root { color-scheme: light; }
   body { margin: 0; }
@@ -254,7 +259,13 @@
   .result__coin { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mark); font-weight: 700; font-size: 15px; }
   .btn--double { width: 100%; background: #8a6c34; border-color: #8a6c34; }
   .shop-purse { margin: -4px 0 0; }
-  .over-more .shop-open { flex: 1; } /* 공유 and 토스 랭킹 under 다시 / 처음으로: half the row each, or all of it alone */
+  /* (12-01 제작자: "죽고 나서 화면에 다시 처음으로 공유 토스 랭킹 이렇게 있는데 다시 처음으로 버튼 크기가 달라서 실수로 게속
+     토스랭킹이나 공유를 실수로 누르는데") 다시 and 처음으로 are the big ones: the whole row between them, 다시 the wider, and
+     taller than any other button there. 공유 and 토스 랭킹 are small, side by side in the middle, a clear gap below them */
+  .over-main .btn { flex: 1; min-height: 56px; }
+  .over-main #again { flex: 1.5; }
+  .over-more { justify-content: center; gap: 16px; margin-top: 6px; }
+  .over-more .shop-open { flex: none; font-size: 13px; letter-spacing: .08em; padding: 6px 12px; border-width: 1px; color: var(--ink-soft); }
   /* (11-30, 앱인토스 UX 원칙 2 "전면광고가 나오기 전에 문구나 광고 아이콘으로 미리 알려주세요") the way out a break ad stands in: marked */
   .btn[data-ad]::after { content: "광고"; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; font-size: 11px; letter-spacing: 0; vertical-align: 2px; opacity: .75; }
   /* the first run's one line on how to move, low over the field (moveHint), gone once the swordsman has moved */
@@ -395,7 +406,7 @@
       </div>
       <button class="btn btn--revive" id="revive" hidden>광고 보고 이어하기</button>
       <button class="btn btn--double" id="double" hidden>광고 보고 엽전 두 배</button>
-      <div class="row">
+      <div class="row over-main">
         <button class="btn" id="again">다 시</button>
         <button class="btn btn--ghost" id="home">처음으로</button>
       </div>
@@ -552,8 +563,11 @@ sdk.initializeAsync()
     if (info.safeArea) g.setInsets(info.safeArea); // inside the frame the browser's own insets read 0
     g.silent(!!info.ringerSilent);
     sdk.setLoadingProgress(20); bar(20);
-    // the brush and body fonts are the only thing the first screen waits on
-    await Promise.race([document.fonts?.ready, wait(4000)]);
+    // the brush and body fonts are the only thing the first screen waits on (12-01: their stylesheet comes in on its own now,
+    // so first it, then the fonts it names; still never more than 4 s)
+    const css = document.getElementById("fontsCss");
+    const cssIn = new Promise((r) => { if (!css || css.media === "all") r(); else { css.addEventListener("load", r); css.addEventListener("error", r); } });
+    await Promise.race([cssIn.then(() => document.fonts?.ready), wait(4000)]);
     sdk.setLoadingProgress(80); bar(80);
     await wait(0);
     sdk.setLoadingProgress(100); bar(100);
@@ -15613,6 +15627,13 @@ sdk.initializeAsync()
     renderBoss(); $("start").hidden = true; $("boss").hidden = false;
   });
   $("bossClose").addEventListener("click", () => { $("boss").hidden = true; $("start").hidden = false; stageLabels(); });
+  // (12-01, the same complaint) a run ends while the finger is still down, dodging: the result comes up under it, and the
+  // finger lifting there would press whatever is now beneath it. For OVER_ARM after the result shows, a tap on it does
+  // nothing (다시, 처음으로, 공유, 토스 랭킹 and the ad buttons alike); the result is read in that time anyway
+  const OVER_ARM = 450;
+  let overShownAt = -1e9;
+  new MutationObserver(() => { if (!$("over").hidden) overShownAt = performance.now(); }).observe($("over"), { attributes: true, attributeFilter: ["hidden"] });
+  $("over").addEventListener("click", (e) => { if (performance.now() - overShownAt < OVER_ARM) { e.stopPropagation(); e.preventDefault(); } }, true);
   $("again").addEventListener("click", () => adBreak(() => {
     if (G.stageRun) { begin(); return startStage(G.sg, G.stagePicked); } // the stage you fell in, from its start
     if (!G.story) return startEndless(G.kind);
