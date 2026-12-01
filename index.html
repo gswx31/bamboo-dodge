@@ -15,9 +15,9 @@
   (() => { const q = new URLSearchParams(location.search); if (!q.has("dev") || Date.now() - (Number(q.get("v")) || 0) < 60000) return; q.set("v", Date.now()); location.replace(location.pathname + "?" + q + location.hash); })();
 </script>
 <title>강호 피하기</title>
-<meta name="description" content="날아오는 칼을 피해 오래 버티는 게임. 한 대라도 맞으면 끝.">
+<meta name="description" content="날아오는 칼을 피해 오래 버티는 무협 게임이에요.">
 <meta property="og:title" content="강호 피하기">
-<meta property="og:description" content="한 대라도 맞으면 끝. 몇 초나 버틸 수 있을까?">
+<meta property="og:description" content="날아오는 칼을 피해 오래 버티는 무협 게임이에요.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#efe6d2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='8' fill='%23efe6d2' stroke='%23b8322a' stroke-width='5'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23b8322a' font-family='serif' font-weight='900'%3E%E7%AB%B9%3C/text%3E%3C/svg%3E">
@@ -112,14 +112,14 @@
   }
   .title { font-family: var(--font-brush); font-size: clamp(64px, 19vw, 92px); line-height: .82; margin: 0; text-wrap: balance; }
   .title small { display: block; font-family: var(--font-mark); font-size: 15px; letter-spacing: .5em; color: var(--ink-soft); margin-top: 10px; }
-  .lead { margin: 0; color: var(--ink-soft); line-height: 1.6; font-size: 15px; }
+  .lead { margin: 0; color: var(--ink-soft); line-height: 1.6; font-size: 15px; word-break: keep-all; text-wrap: balance; } /* (12-01: under 330 px wide it broke "…제자는 너 / 하나": balanced, it breaks after the comma, and 너 하나 is held together) */
   .row { display: flex; gap: 8px; align-items: center; }
   .nick {
     flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 11px 12px;
     border: 1.5px solid var(--ink); background: #fffaf0; color: var(--ink); border-radius: 0;
   }
   .btn {
-    font-family: var(--font-mark); font-weight: 900; font-size: 18px; letter-spacing: .12em;
+    font-family: var(--font-mark); font-weight: 900; font-size: 18px; letter-spacing: .04em;
     border: 1.5px solid var(--ink); background: var(--ink); color: var(--slip);
     padding: 12px 18px; cursor: pointer; border-radius: 0;
   }
@@ -157,15 +157,18 @@
   .lvl button:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
   .mode:focus-visible, .link:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
   .link { justify-self: start; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--ink-soft); text-decoration: underline; cursor: pointer; }
+  /* (12-01: as 보스전, one short word, it was a 35 × 19 px target, the smallest on the screen for a whole mode: more to press,
+     out into the gaps around it (the slip's are 14 px), and it looks the same) */
+  #bossAgain { padding: 13px 16px 13px 12px; margin: -13px 0 -13px -12px; }
 
   .result { display: grid; gap: 2px; }
-  .result__label { font-family: var(--font-mark); font-weight: 700; font-size: 14px; letter-spacing: .3em; color: var(--ink-soft); }
+  .result__label { font-family: var(--font-mark); font-weight: 700; font-size: 14px; letter-spacing: .04em; color: var(--ink-soft); }
   .result__time { font-family: var(--font-brush); font-size: 84px; line-height: .9; font-variant-numeric: tabular-nums; }
   .result__time small { font-size: .4em; color: var(--ink-soft); }
-  .result__meta { font-size: 14px; color: var(--ink-soft); word-break: keep-all; }
-  .result__best { color: var(--seal); font-family: var(--font-mark); font-weight: 900; }
+  .result__meta { font-size: 14px; color: var(--ink-soft); word-break: keep-all; text-wrap: pretty; }
+  .result__best { color: var(--ink); font-family: var(--font-mark); font-weight: 900; } .result__best.is-new { color: var(--seal); }
 
-  .rank h2 { margin: 0 0 6px; font-family: var(--font-mark); font-weight: 900; font-size: 15px; letter-spacing: .2em; }
+  .rank h2 { margin: 0 0 6px; font-family: var(--font-mark); font-weight: 900; font-size: 15px; letter-spacing: .04em; } .rank h2 small { margin-left: 2px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
   .rank ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
   .rank li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: baseline; padding: 4px 2px; border-bottom: 1px dotted color-mix(in srgb, var(--ink) 30%, transparent); font-size: 15px; }
   .rank li.is-me { color: var(--seal); }
@@ -176,7 +179,7 @@
 
   .btn--revive { width: 100%; background: var(--seal); border-color: var(--seal); }
   .btn:disabled { opacity: .55; cursor: default; }
-  .shop-open { font: inherit; font-family: var(--font-mark); font-weight: 700; font-size: 15px; letter-spacing: .12em; padding: 10px 12px; cursor: pointer; border-radius: 0; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
+  .shop-open { font: inherit; font-family: var(--font-mark); font-weight: 700; font-size: 15px; letter-spacing: .04em; padding: 10px 12px; cursor: pointer; border-radius: 0; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); }
   .shop-open:active { transform: translate(2px, 2px); }
   .shop-open.has-new::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--seal); vertical-align: 2px; } /* a new set of clothes waiting */
   .shop-title { font-family: var(--font-brush); font-weight: 400; font-size: 56px; line-height: .9; margin: 0; }
@@ -193,6 +196,9 @@
   .boss-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
   .boss-list li { border: 1.5px solid var(--ink); padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; row-gap: 2px; }
   .boss-list b { font-family: var(--font-mark); font-weight: 900; font-size: 16px; letter-spacing: .04em; }
+  /* (12-01) a boss beaten: a small 斬 seal by its name, framed and tilted as the slip's own. Bare, red beside 쌍영 over its
+     move 쌍영참, it read as one more syllable of the name */
+  .boss-list b i { font-style: normal; display: inline-block; margin-left: 2px; padding: 0 3px; border: 1.5px solid var(--seal); border-radius: 3px; color: var(--seal); font-size: 12px; line-height: 1.35; letter-spacing: 0; vertical-align: 2px; transform: rotate(-8deg); }
   .boss-list small { grid-column: 1; font-size: 12px; color: var(--ink-soft); }
   .boss-list button { grid-column: 2; grid-row: 1 / span 2; font: inherit; font-size: 13px; min-width: 64px; padding: 8px 10px; cursor: pointer; border-radius: 0; border: 1.5px solid var(--ink); background: var(--ink); color: var(--slip); }
   .boss-list li.is-locked { border-style: dashed; color: var(--ink-soft); }
@@ -222,7 +228,7 @@
   .shop-tabs button small { display: block; font-size: 10px; font-weight: 700; color: var(--ink-soft); }
   .shop-tabs button[aria-selected="true"] { background: var(--ink); color: var(--slip); }
   .shop-tabs button[aria-selected="true"] small { color: var(--slip); }
-  .shop-tabs--sub { margin-top: -4px; }
+  .shop-tabs--sub { margin-top: -4px; } #shopCats button { flex: auto; white-space: nowrap; }
   .shop-tabs--sub button { font-size: 12px; padding: 4px 2px; border-width: 1px; }
   .skin__desc { font-size: 11px; line-height: 1.3; color: var(--ink-soft); text-align: center; word-break: keep-all; }
   .shop-pager { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 14px; color: var(--ink-soft); }
@@ -249,25 +255,34 @@
   .shop-ask__row .btn { flex: 1; font-size: 16px; padding: 10px; }
   .skin--epic { border-color: #6a3fae; } .skin--myth { border-color: #b8902e; box-shadow: inset 0 0 0 1px #e8c66a; }
   .skin button { font: inherit; font-size: 13px; width: 100%; padding: 6px 4px; cursor: pointer; border-radius: 0; border: 1.5px solid var(--ink); background: var(--ink); color: var(--slip); }
-  .skin button:disabled { background: transparent; color: var(--ink-soft); border-color: var(--ink-soft); cursor: default; }
-  .shop-note { margin: 0; font-size: 13px; color: var(--ink-soft); word-break: keep-all; }
+  .skin button:disabled { background: transparent; color: var(--ink-soft); border-color: var(--ink-soft); cursor: default; } .skin button.is-earn { border-color: transparent; word-break: keep-all; }
+  /* (12-01: 없음 has no words under its name now, and the card's spare height went into its button, 4 to 7 px taller than
+     the 엽전 ones beside it: every card's button its own height, at the card's foot) */
+  .skin:not(.skin--wide) > button { align-self: end; }
+  .shop-note { margin: 0; font-size: 13px; color: var(--ink-soft); word-break: keep-all; text-wrap: pretty; }
+  /* (12-01) a note with nothing to say takes no room (the shop's and 보스전's are empty till something happens: the slip's
+     gap stood there for them). A line of two sentences keeps each whole, says(): on a narrow phone it broke inside the
+     second, its verb alone below, "…450개를 / 받았어요." */
+  .shop-note:empty { display: none; }
+  .result__meta > span, .shop-note > span { display: inline-block; }
   .shop-open:focus-visible, .skin button:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
   .purse { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .coins { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mark); font-weight: 900; font-size: 16px; font-variant-numeric: tabular-nums; }
   .coin { display: inline-block; flex: none; width: 15px; height: 15px; border-radius: 50%; background: #b08d4a; box-shadow: inset 0 0 0 1.5px #8a6c34; position: relative; }
   .coin::after { content: ""; position: absolute; left: 5px; top: 5px; width: 5px; height: 5px; background: var(--slip); box-shadow: 0 0 0 1px #8a6c34; } /* 葉錢: the square hole */
   .result__coin { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mark); font-weight: 700; font-size: 15px; }
-  .btn--double { width: 100%; background: #8a6c34; border-color: #8a6c34; }
+  .btn--double { width: 100%; background: #8a6c34; border-color: #8a6c34; word-break: keep-all; text-wrap: balance; } /* (12-01: "광고 보고 엽전 3,240개 더 받기" takes two lines at 320 px: whole words, halves alike) */
   .shop-purse { margin: -4px 0 0; }
   /* (12-01 제작자: "죽고 나서 화면에 다시 처음으로 공유 토스 랭킹 이렇게 있는데 다시 처음으로 버튼 크기가 달라서 실수로 게속
-     토스랭킹이나 공유를 실수로 누르는데") 다시 and 처음으로 are the big ones: the whole row between them, 다시 the wider, and
-     taller than any other button there. 공유 and 토스 랭킹 are small, side by side in the middle, a clear gap below them */
-  .over-main .btn { flex: 1; min-height: 56px; }
-  .over-main #again { flex: 1.5; }
+     토스랭킹이나 공유를 실수로 누르는데") 다시 and 처음으로 are the big ones: the whole row between them, half each (that
+     morning 다시 was made half again as wide: two sizes still, "크기가 달라서"), and taller than any other button there. 공유 and 토스
+     랭킹 are small, side by side in the middle, a clear gap below them. 잠시 멈춤's two take half their row alike (they sat
+     at half width on its left), and a break ad's 광고 mark goes under the words: beside them Toss broke it "광 / 고" */
+  .over-main .btn, #pauseScreen .row .btn { flex: 1; min-height: 56px; padding-inline: 8px; word-break: keep-all; }
   .over-more { justify-content: center; gap: 16px; margin-top: 6px; }
-  .over-more .shop-open { flex: none; font-size: 13px; letter-spacing: .08em; padding: 6px 12px; border-width: 1px; color: var(--ink-soft); }
+  .over-more .shop-open { flex: none; font-size: 13px; letter-spacing: .04em; padding: 6px 12px; border-width: 1px; color: var(--ink-soft); }
   /* (11-30, 앱인토스 UX 원칙 2 "전면광고가 나오기 전에 문구나 광고 아이콘으로 미리 알려주세요") the way out a break ad stands in: marked */
-  .btn[data-ad]::after { content: "광고"; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; font-size: 11px; letter-spacing: 0; vertical-align: 2px; opacity: .75; }
+  .btn[data-ad]::after { content: "광고"; margin-left: 6px; padding: 0 4px; border: 1px solid currentColor; font-size: 11px; letter-spacing: 0; vertical-align: 2px; opacity: .75; } .over-main .btn[data-ad]::after { display: block; width: max-content; margin: 3px auto 0; }
   /* the first run's one line on how to move, low over the field (moveHint), gone once the swordsman has moved */
   .move-hint { position: fixed; left: 16px; right: 16px; bottom: calc(24px + var(--sa-bottom)); margin: 0; text-align: center; font-size: 15px; color: var(--ink); text-shadow: 0 0 6px var(--paper), 0 0 3px var(--paper); }
 
@@ -296,18 +311,17 @@
   <div class="screen" id="start">
     <section class="slip" data-seal="竹">
       <h1 class="title">강호 피하기<small>江湖</small></h1>
-      <p class="lead">청죽문이 불탄 어느 밤, 살아남은 제자는 너 하나</p>
+      <p class="lead">청죽문이 불탄 어느 밤, 살아남은 제자는 너&nbsp;하나</p>
       <p class="who"><span>검객</span><b id="whoName"></b><button type="button" class="link" id="nickEdit">이름 바꾸기</button></p>
       <div class="modes">
         <button class="mode mode--story" id="story" hidden><b>스토리모드</b><small id="storySub" hidden></small></button>
-        <button class="mode mode--main" id="goStage"><b>스테이지모드</b><small id="stageSub" hidden></small></button>
+        <button class="mode mode--main" id="goStage"><b>스테이지 모드</b><small id="stageSub" hidden></small></button>
         <button class="mode" id="goNormal"><b>무한 모드</b></button>
       </div>
       <button class="link" id="storyNew" hidden>스토리모드 처음부터</button>
-      <div class="lvl" id="stageLvl" style="display:none" role="group" aria-label="스테이지 난이도">
-        <span>스테이지 난이도</span><button type="button" data-lvl="easy" aria-pressed="false">쉬움</button><button type="button" data-lvl="normal" aria-pressed="true">보통</button><button type="button" data-lvl="master" aria-pressed="false">어려움</button>
+      <div class="lvl" id="stageLvl" hidden>
       </div>
-      <button class="link" id="bossAgain" hidden>지난 보스 다시하기</button>
+      <button class="link" id="bossAgain" hidden>보스전</button>
       <button class="link" id="devOpen" hidden>개발자 모드: 보스 비기 보기</button>
       <button class="link" id="devPatOpen" hidden>개발자 모드: 패턴 보기</button>
       <label class="dev-inv dev-inv--start" id="stageInvRow" hidden><input type="checkbox" id="stageInv" checked> 스테이지모드 무적 (보상 없음)</label>
@@ -329,7 +343,7 @@
     <section class="slip" data-seal="衣">
       <h2 class="shop-title">상점</h2>
       <span class="coins shop-purse" aria-label="가진 엽전"><i class="coin" aria-hidden="true"></i><span id="shopCoins">0</span></span>
-      <div class="shop-tabs" id="shopCats" role="tablist" aria-label="상점 칸"></div>
+      <div class="shop-tabs" id="shopCats" role="tablist" aria-label="상점 종류"></div>
       <div class="shop-tabs shop-tabs--sub" id="shopTabs" role="tablist" aria-label="옷 등급"></div>
       <div class="shop-grid" id="shopGrid"></div>
       <div class="shop-pager" id="shopPager"><button type="button" id="shopPrev" aria-label="이전 쪽">‹</button><span id="shopPageNo">1 / 1</span><button type="button" id="shopNext" aria-label="다음 쪽">›</button></div>
@@ -341,7 +355,7 @@
         <canvas id="shopAskPv"></canvas>
         <p id="shopAskQ"></p>
         <p class="shop-ask__sub" id="shopAskSub"></p>
-        <div class="shop-ask__row"><button type="button" class="btn btn--ghost" id="shopAskNo">그만두기</button><button type="button" class="btn" id="shopAskYes">구매하기</button></div>
+        <div class="shop-ask__row"><button type="button" class="btn btn--ghost" id="shopAskNo">취소</button><button type="button" class="btn" id="shopAskYes">구매하기</button></div>
       </div>
     </div>
   </div>
@@ -365,17 +379,16 @@
   <div class="screen" id="nickScreen" hidden>
     <section class="slip" data-seal="名">
       <h2 class="shop-title">검객 이름</h2>
-      <p class="shop-note">강호에서 불릴 이름을 정해 주세요. 열 글자까지 되고, 나중에 바꿀 수 있어요.</p>
-      <input class="nick" id="nick" maxlength="10" placeholder="검객 이름" autocomplete="off" enterkeyhint="done">
+      <p class="shop-note">강호에서 불릴 이름을 정해 주세요.</p>
+      <input class="nick" id="nick" maxlength="10" placeholder="열 글자까지" aria-label="검객 이름" autocomplete="off" enterkeyhint="done">
       <p class="nick-err" id="nickErr" hidden></p>
-      <button type="button" class="btn" id="nickOk">이 이름으로 하기</button>
+      <button type="button" class="btn" id="nickOk">확인</button>
     </section>
   </div>
 
   <div class="screen" id="pauseScreen" hidden>
     <section class="slip" data-seal="止">
       <h2 class="shop-title">잠시 멈춤</h2>
-      <p class="shop-note">그만하면 이번 판은 여기서 끝나요.</p>
       <div class="row">
         <button class="btn" id="pauseGo">계속하기</button>
         <button class="btn btn--ghost" id="pauseQuit">그만하기</button>
@@ -385,9 +398,8 @@
   <div class="screen" id="boss" hidden>
     <section class="slip" data-seal="戰">
       <h2 class="shop-title">보스전</h2>
-      <p class="shop-note" id="bossNote">스테이지에서 만난 보스와 다시 겨룬다. 베면 엽전을 받는다.</p>
-      <div class="lvl" id="bossLvl" style="display:none" role="group" aria-label="보스전 난이도">
-        <span>난이도</span><button type="button" data-lvl="easy" aria-pressed="false">쉬움</button><button type="button" data-lvl="normal" aria-pressed="true">보통</button><button type="button" data-lvl="master" aria-pressed="false">어려움</button>
+      <p class="shop-note" id="bossNote"></p>
+      <div class="lvl" id="bossLvl" hidden>
       </div>
       <ol class="boss-list" id="bossList"></ol>
       <button class="btn btn--ghost" id="bossClose">돌아가기</button>
@@ -405,9 +417,9 @@
         <span class="result__coin" id="coinGain"></span>
       </div>
       <button class="btn btn--revive" id="revive" hidden>광고 보고 이어하기</button>
-      <button class="btn btn--double" id="double" hidden>광고 보고 엽전 두 배</button>
+      <button class="btn btn--double" id="double" hidden>광고 보고 엽전 더 받기</button>
       <div class="row over-main">
-        <button class="btn" id="again">다 시</button>
+        <button class="btn" id="again">다시</button>
         <button class="btn btn--ghost" id="home">처음으로</button>
       </div>
       <div class="row over-more" id="overMore" hidden>
@@ -472,16 +484,16 @@ async function showRewardAd() {
   sdk.ads.loadRewarded({ placementId: AD.rewarded });
   if (r.status !== "rewarded") { // closed early, or no ad to show: nothing is owed
     if (r.reason === "timeout") rewardRestUntil = Date.now() + 60_000;
-    missNote = r.status === "dismissed" ? "광고를 끝까지 봐야 받는다"
-      : r.reason === "no_fill" ? "지금은 볼 수 있는 광고가 없다"
-      : r.reason === "already_showing" ? null : "광고를 불러오지 못했다";
+    missNote = r.status === "dismissed" ? "광고를 끝까지 봐야 받아요"
+      : r.reason === "no_fill" ? "지금은 광고가 없어요"
+      : r.reason === "already_showing" ? null : "광고를 불러오지 못했어요";
     return false;
   }
   for (let i = 0; i < 20; i++) {
     try { if ((await server(`/onestore/reward/${requestId}`)).body.ok) return true; } catch { /* the network blinked: ask again */ }
     await wait(600);
   }
-  missNote = "보상을 확인하지 못했다";
+  missNote = "보상을 확인하지 못했어요";
   return false;
 }
 
@@ -1785,6 +1797,9 @@ sdk.initializeAsync()
     for (const k of ch.pats) G.timers[k] = PATTERNS[k].first + 0.4;
     G.bigT = rnd(4, 5.5);
   }
+  // (12-01 제작자, on the 끝없는 길 past 20장 bringing back the masters of 6장 to 19장 with their first-meeting words: "대사 없이
+  // 싸우기") there a master fights without a word: no greeting, no line before its last move, none as it falls
+  const onRoad = () => G.stageRun && stageDef(G.sg).w >= WORLDS.length;
   function enterBoss() {
     const sd = G.stageRun ? stageDef(G.sg) : null, def = sd ? sd.bossDef : BOSSES[CHAPTERS[G.ch].boss];
     clearField();
@@ -1793,7 +1808,7 @@ sdk.initializeAsync()
     if (sd) G.fight = { wait: 0, sigT: 1.0, n: 0, said: false }; // 스테이지 모드: its 비기 on a clock (bossFight)
     G.card = { boss: def, at: performance.now() };
     sfx.taiko(); setTimeout(() => sfx.taiko(), 220); G.dark = 1;
-    if (sd && bossSeen.has(G.sg)) { // again: straight into it, its words were heard the first time ("just once more" stays quick)
+    if (sd && (bossSeen.has(G.sg) || onRoad())) { // again (or on the 끝없는 길): straight into it, its words were heard the first time ("just once more" stays quick)
       G.fight.said = true; G.fight.retry = true; G.card.life = 1.0; G.phase = "boss"; G.timers.drift = 1.6; return;
     }
     if (sd) bossSeen.add(G.sg);
@@ -1832,7 +1847,9 @@ sdk.initializeAsync()
     // unkillable stage runs, and not while 개발자 모드 only watches. Its stage is the one played, as stage_clear has it (on
     // the 끝없는 길 the masters of 6장 to 19장 come back, and b.def.stage would put one felled at 21-5 at 6-5); 보스전 its own
     if ((G.stageRun && !G.stageInv) || (G.dev && G.dev.play)) { if (G.stageRun) G.felled = (G.felled || 0) + 1; logRun("boss_down", { stage: G.stageRun ? stageDef(G.sg).label : b.def.stage, boss: b.def.stage }); } // (11-30 review: on 끝없는 길 the 칸 is 21-5 and on, while the master is one of 6~19장's again: boss says which)
-    say(b.def.down(), G.dev ? devBack : G.stageRun ? stageClear : nextChapter);
+    const next = G.dev ? devBack : G.stageRun ? stageClear : nextChapter;
+    if (onRoad()) later(2.4, next); // (끝없는 길: no word as it falls, only as long as its fall takes)
+    else say(b.def.down(), next);
   }
   function nextChapter() {
     G.boss = null;
@@ -2478,32 +2495,35 @@ sdk.initializeAsync()
   const BOSS_SECONDS = 20; // (11-10 제작자: "맹호는 무슨 60초 동안 하냐, 종전이 너무 늦게 나온다": 26 → 20; its 종전 and the rest as ever)
   // The line on each stage's card. X-1 is something the 사부 once said, about the attack that comes in now (in quotes);
   // X-2 to X-4 are what the 강호 says about the 장's master, nearer the truth each time; X-5 is the hush before it.
+  // (12-01 제작자: "격언 같은 줄만 고치기") the ones that read as maxims (nine of the 사부's), as two halves set against each
+  // other (1-3, 20-4 and a ROAD_LINES one) or as grand words (two more of ROAD_LINES) said now as someone would say them,
+  // and 4-2 out of the passive; the rest as they were
   const STAGE_LINES = [
-    ["“대나무는 타도 뿌리가 남는다”", "숲에서 쓰러진 자들은 상처가 꼭 둘이었다", "발소리는 하나인데 칼은 두 번 온다", "흑월교 척후 쌍영, 그 밤 대숲에 맨 먼저 들어온 형제", "대숲이 갑자기 조용해졌다"],
-    ["“흐르는 물은 앞을 다투지 않는다”", "달 뜨는 밤엔 물소리가 칼 소리로 들린다", "검은 돛을 단 배 한 척이 밤에만 강을 건넌다고 한다", "탁랑, 그 밤 흑월교를 건네준 수적", "물안개 너머에서 노 젓는 소리가 난다"], // (11-24 재설계: 연화 → 탁랑)
+    ["“대나무는 타도 뿌리가 남는다”", "숲에서 쓰러진 자들은 상처가 꼭 둘이었다", "발을 맞춰 걷는 칼잡이 둘이 있다고 한다", "흑월교 척후 쌍영, 그 밤 대숲에 맨 먼저 들어온 형제", "대숲이 갑자기 조용해졌다"],
+    ["“뱃삯은 내리고 나서 줘라”", "달 뜨는 밤엔 물소리가 칼 소리로 들린다", "검은 돛을 단 배 한 척이 밤에만 강을 건넌다고 한다", "탁랑, 그 밤 흑월교를 건네준 수적", "물안개 너머에서 노 젓는 소리가 난다"], // (11-24 재설계: 연화 → 탁랑)
     ["“불 끄러 들어갈 땐 소매부터 적셔라”", "불탄 절의 종이 밤마다 혼자 운다", "파계한 중 하나가 아직 절을 지킨다고 한다", "적염 대사, 제 손으로 절에 불을 지른 자", "염불 소리가 들린다"],
-    ["“칼이 오래 기다리면 사람이 먼저 늙는다”", "고개를 넘던 상인들은 봄이 되어서야 발견됐다", "아무도 없는 눈 위로 발자국이 걸어온다고 한다", "머리가 하얗게 센 검귀가 산다고 한다", "눈보라가 멎었다"],
-    ["“원수를 베는 날, 네 칼이 무엇이 될지 생각해라”", "교주는 칼을 두 번 휘두른 적이 없다고 한다", "청죽문이 불탄 밤에도 교주가 앞장서 있었다", "사부의 원수가 저 봉우리 위에 있다", "검은 달이 떴다"],
+    ["“사람 하나 기다리다 다 늙었다”", "고개를 넘던 상인들이 봄에 눈 밑에서 나왔다", "아무도 없는 눈 위로 발자국이 걸어온다고 한다", "머리가 하얗게 센 검귀가 산다고 한다", "눈보라가 멎었다"],
+    ["“원수 갚으러 가는 칼은 안 갈아 준다”", "교주는 칼을 두 번 휘두른 적이 없다고 한다", "청죽문이 불탄 밤에도 교주가 앞장서 있었다", "사부의 원수가 저 봉우리 위에 있다", "검은 달이 떴다"],
     ["“힘으로 오는 사람은 받아 줘라”", "타다 남은 대숲이 한 줄로 길게 쓰러져 있다", "범을 맨손으로 때려잡았다는 사내가 있다고 한다", "맹호, 대숲을 몸으로 뚫고 다니는 자", "바람에 짐승 냄새가 실려 온다"],
     ["“밤길 나설 땐 돌아올 길부터 봐 둬라”", "안개가 걷히지 않는 계곡이 생겼다", "베인 자들은 칼을 보지 못했다고 한다", "무영, 그림자도 소리도 없는 자객", "안개 속에서 칼끝이 반짝였다"],
-    ["“버려진 것을 지키는 자가 가장 질기다”", "중들은 다 떠났는데 새벽마다 사물 소리가 난다", "북소리를 들은 나그네는 다시 깨어나지 못했다고 한다", "뇌음, 새벽마다 북으로 산을 깨우던 승려", "목탁 소리가 멎고 북소리가 시작됐다"], // (11-24 사물: X-2 was "버려진 절에서 밤마다 북소리가 난다")
+    ["“젊을 땐 중이 치는 북에 맞춰 밤새 칼춤도 췄다”", "중들은 다 떠났는데 새벽마다 사물 소리가 난다", "북소리를 들은 나그네는 다시 깨어나지 못했다고 한다", "뇌음, 새벽마다 북으로 산을 깨우던 승려", "목탁 소리가 멎고 북소리가 시작됐다"], // (11-24 사물: X-2 was "버려진 절에서 밤마다 북소리가 난다")
     ["“상대 칼만 보지 말고 얼굴을 봐라”","고개 위의 눈이 한여름에도 녹지 않는다", "얼음 거울에 비친 칼이 진짜 칼보다 빠르다고 한다", "빙경, 받은 칼을 그대로 돌려보내는 여인", "얼음 벽마다 네 얼굴이 비친다"],
-    ["“문을 닫는 사람이 먼저 갇힌다”", "그 고개엔 비가 그친 날이 없다고 한다", "스무 해 전 비 오던 밤, 관문지기 하나가 그 고개에서 죽었다고 한다", "관창, 그 밤 문을 연 검객을 스무 해째 기다리는 사내", "빗소리 너머로 빗장 걸리는 소리가 났다"], // (11-20: 관창; 11-22 X-4 '사부의 발자취')
-    ["“주인 잃은 칼도 울 줄 안다”", "주인을 잃은 칼들이 묻힌 골짜기가 있다", "밤이면 칼무덤에서 쇠 우는 소리가 난다", "검총주, 만 자루 칼을 거느린 자", "하늘에 칼이 걸렸다"],
+    ["“우리 대문엔 빗장이 없다”", "그 고개엔 비가 그친 날이 없다고 한다", "스무 해 전 비 오던 밤, 관문지기 하나가 그 고개에서 죽었다고 한다", "관창, 그 밤 문을 연 검객을 스무 해째 기다리는 사내", "빗소리 너머로 빗장 걸리는 소리가 났다"], // (11-20: 관창; 11-22 X-4 '사부의 발자취')
+    ["“죽은 사람 칼은 함부로 줍지 마라”", "주인을 잃은 칼들이 묻힌 골짜기가 있다", "밤이면 칼무덤에서 쇠 우는 소리가 난다", "검총주, 만 자루 칼을 거느린 자", "하늘에 칼이 걸렸다"],
     ["“피할 괘라면 점은 왜 치겠느냐”", "골짜기 어귀에 산가지가 흩어져 있다", "괘를 받은 나그네는 그 괘대로 죽었다고 한다", "천기, 지팡이에 칼을 숨긴 늙은 점쟁이", "산가지 흔드는 소리가 들린다"],
     ["“벼락 치는 날엔 고개 숙이고 걸어라”", "맑은 날에도 봉우리 위로 천둥이 운다", "봉우리 꼭대기에서 날마다 벼락을 맞는 검객이 있다고 한다", "뇌정, 벼락을 칼로 받는 검객", "발밑에 그을린 자국이 번진다"],
     ["“그 이름은 묻지 마라”", "이 길을 걸으면 발소리가 하나 더 들린다", "명부에 이름이 오른 자는 사흘을 넘기지 못했다고 한다", "추혼, 명부를 들고 다니는 저승의 사자", "뒤에서 누가 따라온다"],
-    ["“꿈이 길면 깨는 날이 아프다”","골짜기의 꽃이 사철 내내 지지 않는다", "나비를 쫓아간 아이들이 돌아오지 않았다", "호접, 나비 떼를 부리는 여인", "보랏빛 가루가 날린다"],
+    ["“나비 꿈에서 깨서 한나절 울던 게 누구더라”","골짜기의 꽃이 사철 내내 지지 않는다", "나비를 쫓아간 아이들이 돌아오지 않았다", "호접, 나비 떼를 부리는 여인", "보랏빛 가루가 날린다"],
     ["“어린 칼은 멈출 줄을 모른다. 너도 그랬다”", "들판 곳곳에 둥글게 탄 자국이 있다", "해 질 녘마다 들판 한가운데서 쇠 부딪는 소리가 난다고 한다", "지륜, 쌍륜을 멈추지 못하는 사내", "해가 진다. 쇠고리 우는 소리가 다가온다"], // (11-23 새 인물 지륜; was 화륜, the boy on a wheel of fire)
-    ["“든 것이 무거울수록 내려놓기 어렵다”", "광산 마을에서 쇠 부딪는 소리가 끊이지 않는다", "그 대장간을 거친 칼에는 주인 이름이 새겨진다고 한다", "명장, 칼에 이름을 새기는 대장장이", "모루 치는 소리가 멎었다"], // (11-23 재설계 2차: 철추 → 명장)
+    ["“물동이는 내려놓지 말고 손만 바꿔 들어라”", "광산 마을에서 쇠 부딪는 소리가 끊이지 않는다", "그 대장간을 거친 칼에는 주인 이름이 새겨진다고 한다", "명장, 칼에 이름을 새기는 대장장이", "모루 치는 소리가 멎었다"], // (11-23 재설계 2차: 철추 → 명장)
     ["“대나무는 타도 뿌리가 남는다”", "골짜기 대숲에서 밤낮으로 도끼 소리가 난다", "큰 대가 넘어와 길이 막혔다는 나그네가 많다", "노근, 쉰 해 동안 대를 벤 늙은 나무꾼", "대숲 너머에서 딱, 딱, 딱 소리가 난다"], // (11-23 재설계: 18장 사부 말은 1-5 쌍영이 들은 말의 출처)
-    ["“산은 오를 때보다 내려올 때 무겁다”", "봉우리 밑 눈처마가 하룻밤 새 무너졌다", "눈사태를 칼로 벤다는 은자가 있다고 한다", "설붕, 봉우리 밑 눈처마에 사는 은자", "머리 위에서 눈 갈라지는 소리가 난다"], // (11-23 재설계: was 천수의 손바닥)
-    ["“여기서부터는 네 검으로 가라”", "천하제일을 가린다는 봉우리가 있다", "스무 해 전 청죽문의 두 검객이 그 봉우리에 올랐다. 하나만 내려왔다", "무명, 이름을 버리고 천하를 얻은 자", "바람도 숨을 죽였다"],
+    ["“그 산은 내려올 때 발이 더 무겁더라”", "봉우리 밑 눈처마가 하룻밤 새 무너졌다", "눈사태를 칼로 벤다는 은자가 있다고 한다", "설붕, 봉우리 밑 눈처마에 사는 은자", "머리 위에서 눈 갈라지는 소리가 난다"], // (11-23 재설계: was 천수의 손바닥)
+    ["“여기서부터는 네 검으로 가라”", "천하제일을 가린다는 봉우리가 있다", "스무 해 전 청죽문의 두 검객이 그 봉우리에 올랐다. 하나만 내려왔다", "무명, 이름을 버린 청죽문 검객", "바람도 숨을 죽였다"],
   ];
   // past the last 장 the 강호 talks about you
   const ROAD_LINES = ["객잔마다 네 이야기를 한다", "너를 찾아 산을 오르는 자들이 생겼다", "어떤 이는 네가 사람이 아니라고 한다", "아이들이 대나무 막대로 네 흉내를 낸다",
-    "또 한 명의 고수가 길을 막는다", "네 이름을 걸고 내기를 하는 자들이 있다", "강호에 너보다 오래 버틴 자는 없다", "누가 네 앞에서 칼을 뽑겠는가",
-    "길이 끝나지 않는다. 너도 멈추지 않는다", "네 칼을 받아 보겠다는 자가 끊이지 않는다", "이제 네가 소문이 되었다", "천하봉에는 이제 아무도 앉아 있지 않다"];
+    "또 한 명의 고수가 길을 막는다", "네 이름을 걸고 내기를 하는 자들이 있다", "강호에 너보다 오래 버틴 자는 없다", "너를 본 고수가 칼을 뽑다 말고 돌아섰다",
+    "너는 밤에도 걷는다고 한다", "네 칼을 받아 보겠다는 자가 끊이지 않는다", "같은 날 세 고을에서 너를 봤다는 말이 나왔다", "천하봉에는 이제 아무도 앉아 있지 않다"];
   // what the 강호 calls you once a 장 is behind you (the n-th 장's), then the road's own names, the last one for good
   const TITLES = ["죽림의 생존자", "월하의 객", "불을 건넌 자", "설령의 칼", "흑월을 벤 검객", "범을 넘은 자", "보이지 않는 칼을 본 자", "장단을 빼앗은 자", "얼음 거울을 깬 자", "관문을 연 자",
     "만검의 주인", "괘를 거스른 자", "번개를 피한 자", "명부에서 지워진 자", "나비 꿈에서 깬 자", "쌍륜을 멈춘 자", "메를 내려놓게 한 자", "어미대를 넘은 자", "눈사태를 건넌 자", "천하제일"]; // (11-21: 19장 was 「하늘의 눈을 속인 자」, 천안's; 천수 and its 사부 말 「부처님 손바닥」. Kept as an index, stageTitle)
@@ -2722,7 +2742,12 @@ sdk.initializeAsync()
   function enterStage() { // its card, a breath with nothing in the air
     const sd = stageDef(G.sg);
     G.phase = "title"; G.pt = 0; G.seedN = {}; G.boss = null; G.titleLen = 1.7; G.next = null;
-    $("stage").textContent = `${sd.label} · ${sd.world.name}`;
+    // (12-01 제작자: "3-2 깨고 3-3 넘어가도 시간도 같이 넘어간다? 초기화 되면서 그냥 깨고 자연스럽게 넘어가는데 시간 초기화되고")
+    // each stage's own clock starts here: the HUD and the result count this stage from 0 (hud, overStage), and play still
+    // runs straight on. G.st goes on for the whole run: what payRun pays and run_end's seconds. (Its 간발 were counted from
+    // here too, G.near0, till the result stopped naming them the same day: overStage)
+    G.st0 = G.st;
+    $("stage").textContent = sd.boss ? sd.label : `${sd.label} · ${sd.world.name}`; // (12-01: a boss's stage its number alone, 3-5: its name is on the boss's bar)
     if (sd.boss) { enterStageFight(); return enterBoss(); } // the boss straight away, its own card for the stage's (11-06: "처음에 바로")
     G.card = { ch: { num: sd.label, name: sd.world.name, sub: sd.sub }, at: performance.now(), life: 1.7 };
     sfx.stage();
@@ -2752,7 +2777,10 @@ sdk.initializeAsync()
     sfx.slash(); sfx.release(); buzz(25);
   }
   function stageClear() {
-    const sd = stageDef(G.sg), pay = Math.round((sd.boss ? ECON.chapter : ECON.stage) * (1 + ECON.streak * (G.stageStreak || 0))); // (11-25: more for each cleared in a row)
+    // (12-01 제작자: "보상은 스테이지 하나당 1000코인이면 될꺼같은데? 1스테이지 다 꺠면 5000코인인거지") every stage cleared pays
+    // the same, its X-5 too, so a 장 is 5,000; nothing more for a run of them (11-25 to 12-01 each paid a tenth more for every
+    // one before it in the run, and an X-5 paid ECON.chapter). The run's seconds and 간발 still pay at its end (payRun)
+    const sd = stageDef(G.sg), pay = ECON.stage;
     clearField(); G.boss = null;
     if (!G.stageInv) { addCoins(pay); G.chapCoins = (G.chapCoins || 0) + pay; G.stageStreak = (G.stageStreak || 0) + 1; drillProgress("stage", 1, true); }
     if (!G.stageInv) logRun("stage_clear", { stage: sd.label, boss: !!sd.boss }); // (the logs: one of the 전환 지표, 앱인토스 추천 기준)
@@ -2764,7 +2792,7 @@ sdk.initializeAsync()
     store.set("stageTitle", Math.max(Number(store.get("stageTitle", "-1")), sd.w));
     G.phase = "title"; G.pt = 0; G.titleLen = 2.4; G.next = enterStage;
     const won = G.newSkin && HERO_SKINS[G.newSkin]; G.newSkin = null; // its clothes, the first time it fell
-    G.card = { ch: { num: "별호", name: titleOf(sd.w), sub: won ? `${won.name}${josa(won.name, "을", "를")} 얻었다. 상점에서 입을 수 있다` : "강호가 너를 이렇게 부르기 시작했다" }, at: performance.now(), life: won ? 3 : 2.4 };
+    G.card = { ch: { num: "별호", name: titleOf(sd.w), sub: won ? `${won.name}도 얻었다` : "이제 강호가 너를 이렇게 부른다" }, at: performance.now(), life: won ? 3 : 2.4 };
     if (won) G.titleLen = 3;
     sfx.stage();
   }
@@ -2835,12 +2863,17 @@ sdk.initializeAsync()
   }
   function overStage() {
     if (stageLevel !== "master") { if (assist.sg === G.sg) assist.n++; else { assist.sg = G.sg; assist.n = 1; } }
-    const sd = stageDef(G.sg), time = Math.round((G.st + G.bonus) * 100) / 100, top = stageTop();
-    $("overSlip").dataset.seal = "敗"; $("overLabel").textContent = "쓰러진 곳";
+    const sd = stageDef(G.sg), time = Math.round((G.st + G.bonus) * 100) / 100, top = stageTop(); // (time: the whole run's, run_end's seconds as ever)
+    const here = Math.max(0, G.st - (G.st0 || 0)); // (12-01: the stage fallen in, as the HUD counted it from 0 — enterStage)
+    // (12-01 제작자: "난이도 통일이니까 어려움 여기도 빼야") the place's name over the stage fallen in, and under it one
+    // sentence: that stage's seconds, then by whose hand and its move's name if it had one ("몸": the boss's body, die). No
+    // 어려움, no chain of dots, no 간발 count; 止 and 그만뒀다 when 잠시 멈춤's 그만하기 ended it (G.quit, over), not a blade
+    $("overSlip").dataset.seal = G.quit ? "止" : "敗"; $("overLabel").textContent = sd.world.name;
     $("score").textContent = sd.label; $("scoreUnit").hidden = true;
-    $("meta").textContent = `${sd.world.name}${G.boss ? ` · ${G.boss.def.name}` : ""} · ${SL().name}. ${time.toFixed(2)}초 버텼다. 간발 ${G.near}번${G.killedBy ? `. ${G.killedBy}에 쓰러졌다` : ""}`;
-    const title = Number(store.get("stageTitle", "-1")), named = title >= 0 ? ` · 별호 ${titleOf(title)}` : "";
-    $("best").textContent = (G.sg > G.stageTop0 ? "새 최고 기록" : `최고 기록 ${stageDef(top).label}`) + named;
+    const foe = G.boss ? G.boss.def.name : "", by = G.killedBy;
+    $("meta").textContent = `${here.toFixed(2)}초 버티다 ` + (G.quit ? "그만뒀다." : by === "몸" ? `${foe || "보스"} 몸에 닿아 쓰러졌다.` : by ? `${foe ? `${foe}의 ` : ""}${by}에 쓰러졌다.` : foe ? `${foe}의 손에 쓰러졌다.` : "쓰러졌다.");
+    // (the furthest stage alone, red only when it is new; the 별호 that went with it has its own card, stageClear)
+    $("best").textContent = G.sg > G.stageTop0 ? "신기록" : `최고 기록 ${stageDef(top).label}`; $("best").classList.toggle("is-new", G.sg > G.stageTop0);
     $("again").textContent = `${sd.label} 다시`; // the stage you fell in, from its start
     $("hud").hidden = true; $("over").hidden = false;
     syncRevive(); showGain(payRun()); syncDouble();
@@ -2852,38 +2885,43 @@ sdk.initializeAsync()
   // ------------------------------------------------------------------ 보스 비기 (20장까지의 보스, 개발자 모드에서 하나씩)
   // Each 장's boss has one technique of its own, foretold by what it says. They're tried out first in 개발자 모드
   // (open the page with ?dev): pick a boss, and it does nothing but its 비기, three times over.
+  // (12-01 제작자: "너무 쓸대없는 대사가 많은느낌이야 간결하게 인사 한문장 마지막패턴 전에 한문장 죽고나서 한문장") in a fight
+  // each says three lines, one sentence each: `intro` as it appears, its FINALE_LINES as it gathers for its last struggle,
+  // `down` as it falls, a master owning the one who beat it. Its second greeting, its line before its first 비기
+  // (sigLine), its shouts (PATTERN_LINES), its 종전 line (LAST_LINES) and its second fall line are gone. 20-5 keeps that
+  // night and its ending as they were (12-01 제작자: "엔딩은 그대로"): its two fall lines, "…사제." (SHADE), "눈을 뜨마"
   const BOSS_SET = [
     { stage: "1-5", name: "쌍영", title: "雙影 · 흑월교 척후", look: "twins", accent: "#c8321f", theme: "grove", sig: "twin", sigName: ["雙影斬", "쌍영참"],
       what: "그림자 둘이 거울처럼 마주 보며 달려든다. 양쪽 벽에서, 위아래에서 번갈아 일곱 번 넘게, 갈수록 촘촘하게. 마지막엔 두 쌍이 한꺼번에 열십자로.",
-      intro: ["흑월교 척후, 쌍영. 마지막 목을 거두러 왔다.", "그 밤 청죽문의 목은 우리가 셌다. 하나가 모자랐다."], sigLine: "칼은 두 번 온다. 어느 쪽을 막을 테냐.", down: ["그 늙은이가 불 속에서 그러더군. 대나무는 타도 뿌리가 남는다고. …너였나."] },
+      intro: "청죽문 마지막 목을 거두러 왔다.", down: "둘이 덤벼도 안 되다니, 그 칼 제법이다." },
     // (11-24 재설계 §4 안 A, 제작자 "발도를 좀 더 생동감있게", "표창을 좀 줄이고 고유한 패턴으로만 피하게": was 연화 蓮華 · 수류검, 蓮華歸;
     // sig and look "lotus" kept as keys)
     { stage: "2-5", name: "탁랑", title: "濁浪 · 흑월교 뱃길의 수적", look: "lotus", accent: "#4d6b73", theme: "gorge", sig: "lotus", sigName: ["逆浪斬", "역랑참"],
       what: "세 박자로 온다. 탁랑이 잔상을 남기며 뛰어 자리를 옮겨 언월도를 뽑는다. 첫 칼은 나를, 다음 칼부터는 각도를 바꿔 내가 가는 쪽을 벤다. 이어서 손으로 닻을 던져 내 자리에 꽂고, 닻이 박히는 순간 그 닻을 되잡아 선 자리에서 두 번 더 벤다. 둘째 비기 약선참은 높이 뛰어올라 내 자리에 내려앉고, 내려앉는 순간 그 자리에서 내가 피한 쪽으로 한 칼이 더 온다.",
-      intro: ["그 밤 흑월교를 건네준 배가 이 배다. 삯은 넉넉히 받았지.", "강을 건너려면 삯을 내야지. 너는 목으로 내라."], sigLine: "뱃전 잡지 마라. 손부터 자른다.", down: ["노 젓다 봤다. 웬 사내가 갈대밭에 애를 눕혀 두고 불붙은 대숲으로 도로 들어가더라. …그 애, 울지도 않았다.", "그 밤 삯은… 아직 한 푼도 못 썼다."] },
+      intro: "강을 건너려면 삯부터 내라.", down: "삯은 안 받을 테니 건너가라." },
     { stage: "3-5", name: "적염 대사", title: "赤炎 · 파계승", look: "monk", accent: "#d0651e", theme: "temple", sig: "fire", sigName: ["業火陣", "업화진"],
       what: "땅이 칸으로 나뉘고 박자마다 다른 무늬로 불기둥이 솟는다. 바둑판, 줄, 대각선, 내 둘레의 고리, X자, 보스에서 퍼지는 물결이 번갈아 나오고 박자가 점점 빨라진다. 무늬가 나올 때는 내가 선 칸이 늘 타고 옆 칸 하나는 늘 비어 있다. 네 박마다 한 번은 무늬 대신 내 칸과 둘레 여덟 칸이 한 덩어리로 타오르니, 그 밖으로 크게 비켜야 한다. 종전에는 이 큰 불이 없다.",
-      intro: ["제 손으로 절을 태운 중이다. 종소리가 아직도 들리느냐.", "대숲에 불을 놓은 것도 이 손이다. 업이 하나 더 늘었지."], sigLine: "공양 올릴 시간이다. 칸마다 불을 하나씩 올리마.", down: ["네 사부를 태운 불이 여기까지 따라왔구나. 이번엔 피하지 않으마.", "종이… 멎었구나. 이제야… 조용하다."] },
+      intro: "청죽문 대숲에 불을 놓은 것도 이 손이다.", down: "네 사부가 그 밤 나한테 그랬듯이 합장하마." },
     // (11-24, 제작자 "4-5도 좀 표창 비중 줄이고 눈으로만 공격하는 컨셉으로": was 氷花亂舞, ice flowers breaking into needles)
     { stage: "4-5", name: "설귀", title: "雪鬼 · 백발 검귀", look: "snow", accent: "#5f8fb4", theme: "snow", sig: "frost", sigName: ["無人足跡", "무인족적"],
       what: "세 박자로 온다. 설귀가 눈 속으로 사라지면 아무도 없는 발자국이 눈 위를 걸어 다가오다 멈추고, 멈춘 자리에 그가 잠깐 나타나 나를 지나는 선으로 칼을 뽑는다. 첫 칼 다음부터는 내가 가는 쪽을 벤다. 이어서 양쪽에서 걸어온 발자국 두 줄이 한꺼번에 엇갈려 베고, 끝에는 발밑 눈이 부풀었다가 터진다. 둘째 비기 설총은 발밑 눈이 내 자리마다 연달아 터지고, 마지막이 터질 때 걸어온 발자국 끝에서 칼이 온다.",
-      intro: ["백 년째 이 고개에 있다. 넘겠다는 놈은 오랜만이군.", "흑월교? 이 고개를 못 넘어 뒷길로 숨어든 것들이다."], sigLine: "발소리는 없다. 발자국이 다가오거든 그게 나다.", down: ["백 년을 기다린 칼이… 너였구나. 오래도 걸렸다.", "녹는구나… 봄이란 게… 이런 것이었나."] },
+      intro: "이 고개를 넘겠다는 놈은 오랜만이군.", down: "백 년을 기다린 칼이… 너였구나." },
     { stage: "5-5", name: "흑월교주", title: "黑月 · 검은 달의 교주", look: "lord", accent: "#8b1a12", theme: "moon", sig: "void", sigName: ["黑月墜", "흑월추"],
       what: "내가 선 자리에 검은 달의 그림자가 드리우고, 1초 뒤 달이 내려앉아 잠시 땅에 박혀 있다. 달은 쉬지 않고 나를 따라 떨어져 설 곳이 점점 줄고, 그 사이 교주가 나를 가로질러 칼을 긋는다.",
-      intro: ["{me}. 그 늙은이가 남긴 마지막 검이 네놈이냐.", "청죽문을 태우면 내려올 줄 알았던 놈이 있다. 온 건 네놈이군."], sigLine: "나는 칼을 두 번 휘두른 적이 없다. 오늘도 마찬가지다.", down: ["그자는 천하봉에 있다. 이름도, 문파도 버린 놈이.", "처음 져 보는군. …이 꼴을 그자가 봤어야 했는데."] }, // (11-24 스토리 종합 4절 8·5절: the third telling of 「그자는 내려오지 않았다」 dropped here)
+      intro: "그 늙은이가 남긴 마지막 검이 네놈이냐.", down: "네놈이면 천하봉의 그자도 끌어내리겠군." },
     { stage: "6-5", name: "맹호", title: "猛虎 · 대숲을 뚫는 사내", look: "tiger", accent: "#c7782a", theme: "grove", sig: "charge", sigName: ["猛虎衝", "맹호충"],
       what: "두 가지를 섞어 쓴다. 붉은 길을 깔고 몸째 돌진하고, 발톱으로 나란한 세 줄을 긋는다. 셀수록 벽에서 되돌아오고, 두 발이 엇갈려 긋는다.",
-      intro: ["범을 맨손으로 잡은 사내, 맹호다. 길은 내가 낸다.", "그 발놀림… 청죽문이냐! 크하하, 스무 해 만이군!"], sigLine: "피하지만 말고 좀 받아 봐라!", down: ["앞선 놈은 칼도 안 뽑고 갔지. 범을 받아 준 건 네 사부뿐이었다.", "범도… 넘어질 날이 있군. 오래 살아라, 애송이."] },
+      intro: "크하하, 청죽문 칼을 스무 해 만에 보는군.", down: "범도 너한테는 못 당하겠다." },
     { stage: "7-5", name: "무영", title: "無影 · 그림자 없는 자", look: "veil", accent: "#55525c", theme: "gorge", sig: "veil", sigName: ["無影劍", "무영검"],
       what: "무영이 사라졌다가 가장자리 곳곳에서 나타나며 나를 가로질러 벤다. 나타날 자리와 벨 길은 먹물 잔상으로 먼저 보인다. 마지막엔 잔상 넷이 한꺼번에 엇갈려 벤다.",
-      intro: ["얼굴도 그림자도 버렸다. 이름은 묻지 마라.", "…그 검은 안다. 버리지 못하는 자의 검이다."], sigLine: "…움직이지 마.", down: ["다 버리면 앞서 간 자처럼 될 줄 알았다. 네 사부는… 돌아갈 곳만 없어진다 했지.", "아프군… 버리지 못한 게… 아직 남아 있었나."] },
+      intro: "…내가 보이느냐.", down: "…내 그림자를 처음 밟은 자다." }, // (12-01 제작자: down changed, "~도 너한테는 못 ~" twice running with 6-5)
     // (11-24 재설계 §5 (가)-2 「사물」: the same monk, now striking all four of the temple's instruments himself — nmBlow, nmBell)
     { stage: "8-5", name: "뇌음", title: "雷音 · 북 치는 승려", look: "drum", accent: "#a33b26", theme: "temple", sig: "drum", sigName: ["法鼓", "법고"],
       what: "다들 떠난 절에서 절의 네 소리, 사물을 혼자 친다. 한달음에 내 곁으로 와서 치고, 친 악기가 제 모양 그대로 내 자리에 내려앉는다. 법고는 북채가 나를 지나 둥근 채 머리까지 길게 내리꽂히고, 두 채면 내 자리에서 엇갈린다. 둘째 비기 목어는 길쭉한 나무 물고기가 배를 깔고 떨어진 뒤 꼬리를 한 번 더 치고, 마지막엔 두 마리가 엇갈려 떨어진다. 종전에는 구름 모양 운판 석 장이 한 줄로 차례차례 울리는데 판 사이는 비어 있다. 마지막 발악 끝에는 범종이 하늘에서 내 자리로 내려온다.",
-      intro: ["새벽마다 산을 깨우던 북이다. 오늘은 너를 재워 주마.", "발소리가 장단을 타는구나. 스무 해 전에도 하나가 내 북에 칼춤을 췄지."], sigLine: "장단은 내가 친다. 너는 춤이나 춰라!", down: ["버려진 걸 지키는 놈이 제일 질기다며 그 젊은이가 웃었지. 네가 그 웃음을 닮았다.", "마지막 한 박은… 네 것이었구나. 좋은 장단이었다."] },
+      intro: "발소리가 장단을 타니 어디 한번 춰 보거라.", down: "마지막 한 박은 네 것이었다." },
     { stage: "9-5", name: "빙경", title: "氷鏡 · 얼음 거울", look: "mirror", accent: "#7fb6d4", theme: "snow", sig: "mirror", sigName: ["氷鏡", "빙경"],
       what: "얼음 거울 넉 장이 땅에 선다. 거울 한 장에 빙경의 모습이 비치고, 거울이 나를 향해 돌아서면 비친 그녀가 거울에서 나를 지나는 선으로 칼을 뽑는다. 첫 칼 다음부터는 다른 거울에서 내가 가는 쪽을 벤다. 갈수록 두 장이 한꺼번에 비쳐 두 칼이 내 자리에서 엇갈린다. 둘째 비기 삼면경은 세 장이 한꺼번에 비쳐 세 칼이 내 자리에서 만난다.", // (11-24, 작은 탄 정리: was her icicles thrown at a pane and bent off it at me)
-      intro: ["얼음 거울, 빙경. 받은 칼은 그대로 돌려주지.", "그 칼이네. 내가 끝내 못 돌려준 칼."], sigLine: "어느 거울에 내가 있을까. 맞혀 봐.", down: ["네 사부는 칼을 안 뽑고 묻기만 했어. 네 얼굴은 어디 있느냐고.", "깨지니까 보이네… 이게, 내 얼굴이었구나."] },
+      intro: "네 칼도 그대로 돌려줄게.", down: "네 덕에 내 얼굴을 처음 봤어." },
     // (11-20 제작자: "그 우산쓴애 가 너무 마음에 안들어" → 1120-청우-천안-전체리메이크안 10-5 안 A, "추천대로 해줘": a new man, 관창.
     // The keys stay "rain" — his music, motes, colours, kit names and the tools' tables all hang on them)
     { stage: "10-5", name: "관창", title: "關槍 · 고개를 지키는 창객", look: "rain", accent: "#3f7f8f", theme: "gorge", sig: "rain", sigName: ["梨花槍", "이화창"],
@@ -2891,42 +2929,41 @@ sdk.initializeAsync()
       // (11-22 '사부의 발자취': the swordsman who opened his gate twenty years ago was your 사부, chasing ‘the nameless one’ — 20-5)
       // (11-24 제작자 결정 1: the one ahead, 사형, cut his 사부 down; your 사부 came after and only buried him — 관창 waited
       // twenty years for the wrong man, and knows it as he falls)
-      intro: ["관문지기 관창이다. …그 검, 낯이 익군.", "스무 해 전 비 오던 밤, 이 문을 열고 지나간 검이다."], sigLine: "사부님은 그 밤, 한 걸음도 물러서지 않으셨다. 나도 그렇다.",
-      down: ["사부님을 벤 칼은 이런 칼이 아니었다. 그 검객은 이름 없는 자를 쫓다가 사부님을 묻어 주고 갔을 뿐이다.", "문을 닫는 놈이 먼저 갇힌다더니… 갇힌 건 나였군. 지나가라."] },
+      intro: "스무 해를 기다린 그 검이 왔군.", down: "이렇게 곧은 칼이 사부님을 벴을 리 없지." },
     { stage: "11-5", name: "검총주", title: "劍塚主 · 칼 무덤의 주인", look: "swords", accent: "#7a7f86", theme: "field", sig: "swords", sigName: ["飛劍決鬪", "비검결투"],
       what: "큰 칼을 하나씩 던져 땅에 꽂는다. 꽂힐 자리가 먼저 빛나고, 내 곁에는 꽂지 않는다. 다 꽂으면 사라졌다가 나에게서 가장 먼 칼 곁에 나타나, 칼을 뽑아 그 자리에서 나를 가로질러 벤다. 칼마다 한 번씩, 다음 베기는 앞의 것이 떨어지기 전에 빛난다. 셀수록 칼이 많고, 마지막 두 칼은 한꺼번에 엇갈려 벤다.",
-      intro: ["여기 묻힌 만 자루. 주인은 모두 내가 죽였다.", "이 무덤에 없는 칼이 둘이다. 그중 하나를 네가 찼군."], sigLine: "깨어나라. 너희 주인을 벤 자가 여기 있다.", down: ["아무 칼이나 뽑아 나를 이긴 자가 있었다. 네 사부는 칼이 우는 소리에 걸음을 멈췄다.", "칼들이 운다… 새 주인을 만났다고."] },
+      intro: "여기 묻힌 칼 주인은 다 내가 죽였다.", down: "만 자루가 너를 새 주인으로 고르는군." },
     { stage: "12-5", name: "천기", title: "天機 · 괘를 뽑는 늙은 점쟁이", look: "time", accent: "#b08d4a", theme: "gorge", sig: "time", sigName: ["六爻", "육효"],
       what: "산가지로 괘를 뽑고, 그 괘의 효를 아래에서부터 하나씩 벤다. 지팡이 속 칼을 뽑아 화면 끝에서 끝까지 긋는데, 양효는 한 줄로 통째로 베고 음효는 두 토막으로 베어 그 사이에 틈을 남긴다. 틈은 내 자리에서 한 걸음 넘게 떨어져 있다. 아래 세 효는 가로로, 위 세 효는 세로로 오고, 다음 효는 앞의 것이 닿기 전에 내가 가는 쪽에 그어진다. 둘째 비기 삼재는 하늘·땅·사람 세 줄을 나란히 한꺼번에 긋고, 다음 세 줄은 방향을 돌려 내가 간 쪽으로 온다.",
-      intro: ["자네 괘는 벌써 뽑아 두었네. 보고 싶은가?", "자네 사부 괘도 내가 뽑았지. 불이 두 겹으로 나오데."], sigLine: "괘는 나왔네. 이제 칼로 읽어 주지.", down: ["피할 괘면 점을 왜 치느냐며 웃고 가데. 그 친구 말이 맞았네.", "내 괘가… 처음으로 틀렸구먼."] },
+      intro: "자네 괘는 벌써 뽑아 두었는데 보겠나?", down: "허허, 내 괘가 자네 앞에서 처음 틀렸구먼." },
     { stage: "13-5", name: "뇌정", title: "雷霆 · 벼락을 칼로 받는 검객", look: "thunder", accent: "#d9b23a", theme: "moon", sig: "thunder", sigName: ["雷步斬", "뇌보참"],
       what: "벼락이 되어 사라졌다가 화면 가장자리에 웅크린 채 나타난다. 그에게서 나를 지나 반대편 끝까지 가는 선이 먼저 그어지고, 칼을 뽑는 순간 반대편으로 건너가며 그 선을 통째로 벤다. 다음 베기는 앞의 것이 닿기 전에 내가 가는 쪽으로 그어지니, 한 번 피한 자리에서 다음 줄을 바로 읽어야 한다. 둘째 비기 뇌광십자는 그와 그의 잔상이 내 자리에서 엇갈려 베고, 그것이 닿기 직전 내가 피한 쪽으로 한 줄이 더 온다.",
-      intro: ["스무 해 전, 이 봉우리에서 벼락을 벤 칼을 봤다. 그 뒤로 날마다 벼락을 맞았지.", "절하던 놈의 칼이군. 하늘에 고개 숙이는 칼로 뭘 베겠다고."], sigLine: "스무 해를 맞았더니 이젠 벼락이 내 칼을 따라온다.", down: ["벤 놈은 하늘을 이겼다 했고, 절한 놈은 그냥 고개를 숙였지. …숙인 쪽이 맞았나 보다.", "비가… 오는군."] },
+      intro: "고개 숙이고 다니라고 배웠느냐.", down: "지고 보니 숙인 쪽이 맞았나 보다." },
     { stage: "14-5", name: "추혼", title: "追魂 · 혼을 쫓는 저승사자", look: "ghost", accent: "#4a6b6f", theme: "temple", sig: "shadow", sigName: ["追魂", "추혼"],
       what: "조금 전의 내가 그림자가 되어 내가 지나온 길을 그대로 따라온다. 멈춰 서면 따라잡히고, 닿으면 죽는다. 둘째 비기 쇄혼은 화면 밖 어둠에서 혼 사슬을 뻗어 내 자리 위에 활처럼 느슨하게 걸쳐 두었다가 단번에 팽팽하게 당긴다. 사슬이 휘어 있던 자리가 통째로 베이니, 사슬이 펴질 곧은 줄을 넘어가거나 휜 사슬 바깥으로 나가야 한다. 사슬은 올 때마다 다른 쪽 어둠에서 나와 좌우로 번갈아 휘고, 두 번 잇달아 온 뒤에는 두 가닥이 양쪽으로 휘어 한꺼번에 조여 든다.",
-      intro: ["{me}. 명부에 네 이름이 올랐다. 사흘을 기다렸다.", "네 사부의 이름은 내가 거뒀다. 불 속에서도 조용히 갔다."], sigLine: "거둔 혼은 셀 수 없다. 놓친 혼은… 없었다.", down: ["그자가 버린 이름을 네 사부가 지고 다녔다. 이제 그 둘을… 네가 지는군.", "{me}… 명부를 고쳐 써야겠군. 처음 있는 일이다."] },
+      intro: "{me}, 명부에 네 이름이 올랐다.", down: "명부를 고쳐서라도 네 이름은 빼 주마." },
     { stage: "15-5", name: "호접", title: "胡蝶 · 독나비의 여인", look: "butterfly", accent: "#7b4a9e", theme: "field", sig: "swarm", sigName: ["胡蝶陣", "호접진"],
       what: "나비 떼가 나를 멀찍이 둘러싸고 따라 돈다. 한 마리씩 나를 겨누면 붉은 선이 그어지고, 곧 그 선을 따라 쏜살같이 날아든다. 맴도는 나비는 닿아도 괜찮다.",
-      intro: ["아이들이 내 나비를 따라왔어. 너도 따라올래?", "나비들이 먼저 알아보네… 나도 옛날에 따라가려던 칼인데."], sigLine: "예쁘지? 이 아이들, 내 피를 먹고 컸어.", down: ["돌아가라던 그 사람이 그랬어. 꿈이 길면 깨는 날이 아프다고. …정말이네.", "나비는 하룻밤이면 족한데… 너무, 오래 날았네."] },
+      intro: "너도 내 나비 따라올래?", down: "나비들이 이제 너를 따라가고 싶대." },
     // (11-23 새 인물, docs/설계/1123-16-새인물.md: was 화륜 火輪 · 불바퀴를 탄 소년, 踏火輪; sig "wheel" and look "wheel" kept as keys)
     { stage: "16-5", name: "지륜", title: "止輪 · 멈추지 못하는 쌍륜", look: "wheel", accent: "#e0531f", theme: "moon", sig: "wheel", sigName: ["連環輪", "연환륜"],
       what: "불티 속에 사라졌다가 내 곁에 웅크린 채 나타나 쌍륜을 돌린다. 그를 중심으로 나를 지나는 둥근 칼길이 먼저 그어지고, 고리가 돌면 그 둥근 띠가 한순간에 통째로 베인다. 둥글어서 옆으로 비키면 띠를 따라 그대로 베이니, 그에게 파고들거나 바깥으로 물러나야 한다. 두 손이 짝으로 휘둘러, 같은 자리에서 다른 손의 칼길이 내가 가는 쪽으로 다시 그어지고, 짝이 끝나면 내 둘레를 돌아 반대쪽에서 온다. 둘째 비기 천심륜은 고리를 앞세워 나를 꿰뚫고 지나간 뒤, 그 끝에서 몸을 돌려 내가 비킨 쪽을 둥글게 벤다.",
-      intro: ["지륜이다. 멈추라고 지은 이름인데, 스무 해째 못 멈추고 있다.", "그 칼… 해 질 때까지 내 칼을 받아 주던 사람 것이다."], sigLine: "해가 지기 전엔 이 칼이 안 멈춘다.", down: ["어린 칼은 멈출 줄을 모른다고 했지. 스무 해가 지나도… 나는 어렸던 거다.", "멈췄다. 이름값을… 이제야 했군."] },
+      intro: "나를 좀 멈춰 줄 수 있겠느냐.", down: "네가 기어이 내 바퀴를 세웠구나." },
     // (11-23 재설계 2차, docs/설계/1123-17-새인물.md: was 철추 鐵錘 · 만 근 쇠공의 장사, 千斤墜; sig "pendulum" and look "chain" kept as keys)
     { stage: "17-5", name: "명장", title: "名匠 · 칼에 이름을 새기는 대장장이", look: "chain", accent: "#6d6a63", theme: "temple", sig: "pendulum", sigName: ["千鈞打", "천균타"],
       what: "명장은 사라지지 않는다. 무겁게 뛰어올라 내 곁에 쿵 내려앉고, 선 자리에서 메를 휘두른다. 메가 닿는 활꼴 띠 위에 내가 있으니, 그의 품 안으로 파고들거나 메가 닿지 않는 바깥으로 나가야 한다. 탕, 탕, 그리고 쾅. 셋째는 두 손으로 내리쳐 내가 가는 쪽에 메 자국을 찍는다. 둘째 비기 화겸은 불집게로 나를 집고, 집게가 닫히는 순간 같은 자리에서 메를 돌린다. 집게를 옆으로 피하면 바로 메가 닿는 자리다.",
-      intro: ["쇠를 두드린 지 마흔 해다. 내 손을 거친 칼엔 모두 주인 이름이 새겨져 있지.", "그 칼, 낯이 익다. 같은 칼을 찬 놈이 스무 해 전 여기서 제 이름을 갈아 냈다."], sigLine: "이름은 문을 나설 때 버렸다더라. 칼에 새긴 두 글자가 남아서 여기까지 왔다고.", down: ["뒤에 온 놈은 그 쇳가루를 쓸어 담아 갔다. 쇠는 가볍고 이름이 무겁다면서.", "마흔 해 쥔 메가… 이제야 손에서 빠지는군."] }, // (11-24 스토리 종합 4절 4, sigLine: his name given up in word at the gate, on the blade till here)
+      intro: "칼 갈러 온 건 아닐 테고.", down: "그 칼엔 네 이름을 새겨야겠다." },
     // (11-23 재설계 §10 안 A, 제작자 "추천대로, 방향만 다양하게": was 장승 長丞 · 마을 어귀의 수호신, 地陷; sig "crumble" and look "totem" kept as keys)
     { stage: "18-5", name: "노근", title: "老根 · 대숲을 베는 늙은 나무꾼", look: "totem", accent: "#6f8a4a", theme: "grove", sig: "crumble", sigName: ["伐竹斬", "벌죽참"],
       what: "도끼 소리와 함께 노근이 잔상을 남기며 순식간에 자리를 옮겨, 거기서 나를 지나는 선으로 대를 쪼개듯 내려벤다. 다음 칼은 각도를 바꿔 내가 가던 쪽을 노리고, 사이사이 그의 그림자가 나를 꿰뚫고 지나간다. 끝에는 네 줄이 한꺼번에 엇갈린다. 둘째 비기 개산부는 바로 옆으로 뛰어들어 도끼를 반원으로 내리찍고, 이어서 낫으로 내가 가던 쪽을 벤다.",
-      intro: ["대를 베어 먹고산 지 쉰 해다. 사람 앞에서 도끼를 드는 건 처음이군.", "그 칼자루에 감은 대 껍질, 내 대숲 것이다."], sigLine: "도끼 소리 세 번이면 대 한 그루가 눕는다.", down: ["네 사부는 벤 자리에 다시 심는 일을 사흘 거들었다. 떠나는 날 한마디 청하길래 일러 줬지. 대나무는 타도 뿌리가 남는다고.", "뿌리가… 아직 남았나 보다."] },
+      intro: "그 칼자루에 감은 대 껍질, 내 대숲 거로군.", down: "내 도끼로는 너를 못 넘기겠다." },
     // (11-23 재설계 §11 안 A, 제작자 "추천대로, 방향만 다양하게": was 천수 千手 · 천안사의 주지, 千手印 (and before 11-20 천안 天眼); sig "glare" and look "eye" kept as keys)
     { stage: "19-5", name: "설붕", title: "雪崩 · 눈처마 밑의 은자", look: "eye", accent: "#8fa3b3", theme: "snow", sig: "glare", sigName: ["雪中拔刀", "설중발도"],
       what: "설붕이 눈 위를 미끄러지듯 순식간에 자리를 옮겨 칼을 뽑는다. 베인 선마다 눈가루가 흩날리고, 다음 칼은 내가 가던 쪽을 노린다. 사이사이 미끄러지는 그림자가 나를 꿰뚫고 지나가고, 끝에는 네 갈래로 한꺼번에 뽑는다. 둘째 비기 활설참은 밝혀진 길을 따라 몸째 미끄러져 나를 지나간 뒤, 그 끝에서 돌아서서 내가 간 쪽을 네 갈래로 벤다.",
-      intro: ["봉우리 밑 마지막 눈이다. 여기서 돌아가는 자가 열에 아홉이지.", "그 걸음, 스무 해 전에도 봤다. 칼 쥔 손까지 똑같군."], sigLine: "여기 눈은 칼 한 번이면 무너진다.", down: ["청죽문 쪽에 연기가 오르길래 봉우리의 그자에게 일렀다. 그자는 눈도 뜨지 않았다.", "눈이… 그치는구나. 올라가거라."] },
+      intro: "올라가는 까닭은 묻지 않으마.", down: "그자도 너를 보면 눈을 뜨겠지." },
     { stage: "20-5", name: "무명", title: "無名 · 이름 없는 고수", look: "final", accent: "#b8912a", theme: "grove", sig: "final", sigName: ["天下一劍", "천하일검"],
       what: "치켜든 칼을 단번에 내리긋는다. 처음엔 한 줄, 다음엔 두 줄이 엇갈리고, 그다음엔 세 줄이 별 모양으로 내 자리를 지난다. 이어서 분신들이 내 둘레에 서서 차례로 나를 꿰뚫고 지나가고, 마지막엔 하늘을 가르는 넓은 일검이 내려온다. 셀수록 분신이 많고, 보통부터는 일검이 둘 엇갈린다.",
-      intro: ["이름을 버리고 천하를 얻었다. 너는 무엇을 버리고 왔느냐.", "…대숲 스치는 소리. 사제의 검이군."], sigLine: "눈을 감은 지 오래다. 뜨게 할 수 있으면 해 봐라.", down: ["사제는 내 이름을 들고 여기까지 왔었다. 받지 않았지. …받을 걸 그랬군.", "이제 네가 천하제일이다. 이름은… 네가 지어라."] },
+      intro: "너는 무엇을 버리고 여기까지 왔느냐.", down: ["사제는 내 이름을 들고 여기까지 왔었다. 받지 않았지. …받을 걸 그랬군.", "이제 네가 천하제일이다. 이름은… 네가 지어라."] }, // (its fall is that night's ending, kept whole: 12-01 제작자 "엔딩은 그대로")
   ];
   // what drifts across each boss's fight behind its 비기, unannounced, read as it comes: the boss's own element
   // (the grove's bamboo only where the grove is; nothing at all where the 비기 should stand alone)
@@ -4704,6 +4741,22 @@ sdk.initializeAsync()
       if (n > bw) { bw = n; best = parts; }
     }
     return best || cands[0];
+  }
+  // a thing out of the sky onto where it lands, bigger as it comes (from: up off the top from there first, a fifth of its
+  // warning), then sunk: drawn only, no dice. 19-5's act 3 draws its slab with these; 5403e8c (11-23) took them out with 17-5's
+  // old moves, so every 19-5 threw a ReferenceError a frame there and drew half its field for 1.3 s (12-01: back as in 75a37eb)
+  function skyFall(w, k, from, draw) {
+    const q = 0.2;
+    if (from && k < q) { const e = k / q, [fx, fy] = from; draw(fx, fy - (fy + S * 0.3) * e * e, 1 - 0.3 * e, 0.55); return; }
+    const e = clamp((k - (from ? q : 0)) / (from ? 1 - q : 1), 0, 1) ** 2;
+    draw(w.x, w.y - (w.y + S * 0.7) * (1 - e), 2.2 - 1.2 * e, comeA(k));
+  }
+  function sunk(w, k, R, rest) { // after it lands: the dent and its cracks a moment (drawn only), and what landed springs back up
+    const up = ((k - 1) * w.dur) / (w.after || 0.4), rise = Math.max(0, up - 0.45) / 0.55;
+    if (w.cr) { ctx.globalAlpha = 0.6 * (1 - up); ctx.strokeStyle = "rgba(29,26,23,0.8)"; ctx.lineWidth = Math.max(1.5, S * 0.005); ctx.lineCap = "round"; ctx.beginPath();
+      for (const c of w.cr) { ctx.moveTo(w.x + Math.cos(c) * R * 0.7, w.y + Math.sin(c) * R * 0.7); ctx.lineTo(w.x + Math.cos(c + 0.15) * R * 1.05, w.y + Math.sin(c + 0.15) * R * 1.05); ctx.lineTo(w.x + Math.cos(c) * R * 1.35, w.y + Math.sin(c) * R * 1.35); }
+      ctx.stroke(); }
+    if (rest) { ctx.globalAlpha = 0.55 * (1 - rise); rest(w.x, w.y - rise * rise * (w.y + S * 0.4), 1 - 0.3 * rise); }
   }
   // one blow in from beyond the screen: o.lay(w) sets its parts and place as it shows; o.art(w, k, time, h) draws it coming (k 0 → 1
   // over its warning, on past 1 for o.after s as it goes); o.land(w) as it lands, o.blow(w, e, time) its finBlow's drawing
@@ -6688,7 +6741,7 @@ sdk.initializeAsync()
   // 보기 button shows. all: the fight as ever. sig / alt: its first or its second 비기 alone, over and over — no lines, nothing
   // mixed in or laid on it, no backdrop, its life never going down, DEV_REST between one's 破 and the next one's wind-up — at
   // the levels a fight throws it at, by turns (f.n: a fight's first DEV_N0 비기). sub: its 종전's own move alone every DEV_SUB
-  // seconds, at its 종전's level, form and gold bar. last: its life gone as it lands, straight into its 종전 (its last words),
+  // seconds, at its 종전's level, form and gold bar. last: its life gone as it lands, straight into its 종전 (무명's last words),
   // its finishing move's acts, the last stroke, and back to the list. Each begins once it has landed (devStep). Nothing of it
   // runs anywhere else: f.only is set only by devViewGo.
   const DEV_VIEWS = { all: "처음부터", sig: "비기1만", alt: "비기2만", sub: "종전 고유기만", last: "종전부터" };
@@ -6696,8 +6749,9 @@ sdk.initializeAsync()
   let devView = DEV_VIEWS[store.get("devView", "all")] ? store.get("devView", "all") : "all";
   function bossDefOf(d) {
     return { name: d.name, title: d.title, look: d.look, accent: d.accent, sig: d.sig, stage: d.stage, ring: d.ring, hp: 30, acts: [], // (ring: 천수's 종전 seal glyphs, 11-21; the rest have none)
-      // (11-22: a line may be a list of lines; 어려움 adds its PATTERN_LINES hard.intro as it appears)
-      intro: () => { const a = [].concat(d.intro).map((t) => ({ who: d.name, text: withName(t) })), h = ((PATTERN_LINES[d.sig] || {}).hard || {}).intro; if (h && hardLv()) a.push({ who: d.name, text: withName(h) }); return a; },
+      // (11-22: a line may be a list of lines, as 20-5's fall still is. 어려움 added its PATTERN_LINES hard.intro as it
+      // appeared, till 12-01 제작자: "간결하게 인사 한문장": one greeting at every level. Never an empty list: say() would wait for ever)
+      intro: () => [].concat(d.intro).map((t) => ({ who: d.name, text: withName(t) })),
       down: () => [].concat(d.down).map((t) => ({ who: d.name, text: withName(t) })) };
   }
   // `play`: a 보스전 picked by a player (a boss already met in 스테이지 모드), not one watched in 개발자 모드: never invulnerable,
@@ -6708,9 +6762,12 @@ sdk.initializeAsync()
     G.story = true; G.stageRun = false; G.dev = { i, lvl, play, view: play ? "all" : devView, chain: !play && chain }; G.devInv = !play && (chain || $("devInv").checked); G.ch = 0; // (view: DEV_VIEWS, 11-23)
     reset(); G.mode = "play"; G.fight = { wait: 0, sigT: 1.5, n: 0, said: false }; // (after reset, which clears it)
     setTheme(d.theme, true);
-    $("dev").hidden = true; $("boss").hidden = true; $("start").hidden = true; $("over").hidden = true; $("hud").hidden = false; $("devExit").hidden = false;
+    // (12-01) a 보스전 has no 그만하기 low on the left: it sat where the finger drags, a brush of it ended the fight, and
+    // 잠시 멈춤 has its own. 개발자 모드 keeps its 그만 보기. Top right the stage alone, 3-5: no 어려움 (12-01 제작자:
+    // "난이도 통일이니까 어려움 여기도 빼야"), and the boss's name is on its bar
+    $("dev").hidden = true; $("boss").hidden = true; $("start").hidden = true; $("over").hidden = true; $("hud").hidden = false; $("devExit").hidden = !!play;
     $("devExit").textContent = play ? "그만하기" : "그만 보기";
-    $("stage").textContent = `${d.stage} · ${d.name} · ${STAGE_LEVELS[lvl].name}` + (G.dev.view !== "all" ? ` · ${DEV_VIEWS[G.dev.view]}` : "") + (G.dev.chain ? " · 쭉" : "");
+    $("stage").textContent = d.stage + (G.dev.view !== "all" ? ` · ${DEV_VIEWS[G.dev.view]}` : "") + (G.dev.chain ? " · 쭉" : "");
     G.boss = { def, x: W / 2, y: -S * 0.3, tx: W / 2, ty: H * 0.24, wT: 1.5, hp: 1, actT: 1.4, last: "", hurtT: 0, castT: 0, downT: 0, mid: false, landed: false };
     G.phase = "bossIntro"; G.card = { boss: def, at: performance.now() }; G.dark = 1;
     sfx.taiko(); setTimeout(() => sfx.taiko(), 220);
@@ -6786,7 +6843,7 @@ sdk.initializeAsync()
     // once; its clock holds it at a sliver till then, and its 종전 is one round of them too: startLast, LAST_CASTS)
     const cycled = f.last || f.only || f.n >= 2;
     if (!talking) b.hp = Math.max(cycled ? 0 : Math.min(b.hp, 0.03), b.hp - dt / (seconds * bp));
-    // (11-22, PATTERN_LINES half: once, its life under half, when no other shout of its is up)
+    // (11-22, PATTERN_LINES half: once, its life under half, when no other shout of its is up. Silent since 12-01: none left)
     if (!f.half && !f.last && f.said && b.hp <= 0.5 && !talking && !barkUp()) { f.half = true; bark((PATTERN_LINES[d.sig] || {}).half); }
     // each 비기 in three beats: it gathers itself (the last of the breath: where it comes from, and when), it strikes,
     // and when the 비기 is spent what it threw breaks up (破); then its other attacks, and it gathers itself again
@@ -6810,7 +6867,7 @@ sdk.initializeAsync()
     const ok = SL().overK, o2 = over && ok < 1 ? (over * ok) / (1 - ok) : 0;
     if (o2 && f.busy > 0 && f.busy < 30 && !iced && !talking) { if ((f.over2 = (f.over2 ?? over * 1.5) - dt) <= 0) { f.over2 = o2; fixed("mix2", () => mixAttack(f, d, true, true, true)); } } else if (f.over2 != null && !(f.busy > 0)) f.over2 = null;
     if (b.hp <= 0 && cycled && !f.last && f.said && !(f.busy > 0) && !talking) startLast(b, f, wl, d);
-    else if (f.wait > 0) { // it has said its line: now the technique, a moment after the box has gone
+    else if (f.wait > 0) { // a beat before its first 비기, then the technique (it said a line here till 12-01: a moment after the box had gone)
       if (!talking) f.wait -= dt;
       if (f.wait <= 0) f.sigT = wl;
     } else if ((f.sigT -= dt) <= wl && (b.hp > 0 || f.last || !cycled)) {
@@ -6820,7 +6877,9 @@ sdk.initializeAsync()
       }
       if (f.sigT <= 0) fixed("sig", () => {
         f.hold = 0;
-        if (f.n === 0 && !f.said) { f.said = true; say([{ who: d.name, text: withName(d.sigLine) }], null); f.wait = 0.5; f.sigT = Infinity; return; }
+        // (12-01 제작자: "간결하게 인사 한문장 마지막패턴 전에 한문장 죽고나서 한문장": no line before its first 비기 now, its
+        // sigLine. This first call still takes the first "sig" seed (fixed) and waits its beat, so each 비기 after it throws the same dice)
+        if (f.n === 0 && !f.said) { f.said = true; f.wait = 0.5; f.sigT = Infinity; return; }
         const next = f.fin ? FINALE[d.sig] : nextSig(f, d); // its first 비기 or its second, by turns (its finishing move last of all)
         if (f.fin) callout(next.name[0], next.name[1]);
         else if (f.last) callout(...next.name); // (its 종전: its first 비기, then its second: LAST_CASTS)
@@ -7836,134 +7895,13 @@ sdk.initializeAsync()
   }
   // ---- 종전: its life is gone and it is not done. It plants itself and gathers all it has (twice the usual wind-up, 終戰
   // over it), then throws its 비기 once more at its fiercest (lvl), its other attacks coming on top every so often.
-  // (11-22 제작자: "던파 레기온 같은거 어둑섬 해방된라르고 대사처럼 패턴별로 대사"; 이야기 줄기 '사부의 발자취',
-  // docs/설계/1122-대사-사부의발자취.md) what a master shouts as each of its moves comes, as a legion boss does: one short line
-  // under its bar while the fight goes on (no box, nothing waits for it, no dice thrown). sig / alt: as its first / second 비기
-  // gathers, by turns through the list (not its very first 비기: its sigLine was just said); half: once, its life under half;
-  // sub: its 종전's own move, the first time; act: its finishing move's later acts (the first has FINALE_LINES); hard: 어려움
-  // only — intro (one more line as it appears), act (in place of act's)
-  const PATTERN_LINES = {
-    twin: { // 1-5 쌍영
-      sig: ["형은 왼쪽, 나는 오른쪽.", "형, 이번엔 위아래로 가자."], alt: ["형, 박자 맞춰.", "형, 아까처럼 늦지 마."],
-      half: "형, 이 녀석 칼이 그 늙은이를 닮았다.", sub: "엇갈린다, 형.",
-      act: { 2: "한 번 더, 형.", 3: "이번엔 하나도 안 빠뜨린다!" },
-      hard: { intro: "대숲은 새벽까지 탔다. 대나무 터지는 소리에 형 말도 안 들렸다.", act: { 3: "교주님께 바칠 목이다!" } },
-    },
-    lotus: { // 2-5 탁랑 (11-24 재설계; was 연화)
-      sig: ["물살 거슬러 간다!", "도망갈 쪽은 이미 봤다!"], alt: ["뱃전에서 뛴다!", "물 먹을 준비 해라!"],
-      half: "삯을 더 받을 걸 그랬다. 이런 놈이 남아 있을 줄 알았으면.", sub: "닻 내려라!",
-      act: { 2: "한 번 더 뛴다!", 3: "배째로 엎는다. 강바닥에서 보자!" },
-      hard: { intro: "그 밤 흑월교 놈들 칼에서 그을음 냄새가 났다. 난 노만 저었다.", act: { 3: "그 밤 뱃삯, 오늘 다 치른다!" } },
-    },
-    fire: { // 3-5 적염 대사
-      sig: ["칸칸이 불에 공양한다.", "설 자리는 하나 남겨 주마."], alt: ["용이 깼다.", "어디로 번질지는 나도 모른다!"],
-      half: "네 사부는 불 속에서 합장을 하더군. 나를 보고.", sub: "불이 걸어간다.",
-      act: { 2: "둘째 집에도 불이 붙었다.", 3: "마지막 집이다. 다 타라!" },
-      hard: { intro: "그 밤엔 타는 대나무가 종처럼 울더구나. 그 소리도 아직 들린다.", act: { 3: "이 몸까지 장작으로 넣는다!" } },
-    },
-    frost: { // 4-5 설귀
-      sig: ["발자국을 세어 보거라.", "뒤를 보거라. 아니, 옆이다."], alt: ["네 발밑 눈도 내 편이다.", "고개가 언다."], // (11-24: 氷花亂舞·氷獄·고드름 → 無人足跡·雪塚·발자국)
-      half: "벨 만한 칼을 기다리다 머리가 셌다.", sub: "뒤에 발자국이 하나 더 있다.",
-      act: { 2: "눈 무덤은 넉넉히 파 두었다.", 3: "눈 밑에서 자거라!" },
-      hard: { intro: "고개 아래 하늘이 밤새 붉던 날이 있었지. 눈이 다 녹는 줄 알았다.", act: { 3: "이 고개에 봄은 없다!" } },
-    },
-    void: { // 5-5 흑월교주
-      sig: ["달 그림자를 밟았군.", "어디까지 달아나나 보자."], alt: ["빛이 먹힌다.", "한 칼이면 된다."],
-      half: "내게 두 번 뽑게 한 놈은 하나였다. 청죽문 놈.", sub: "달빛에 베여 본 적 있느냐.",
-      act: { 2: "이경이다.", 3: "삼경. 달이 떨어진다!" },
-      hard: { intro: "네 사부는 불 속에서도 먼 봉우리 쪽은 안 보더군. 그자가 안 올 걸 알았던 게지.", act: { 3: "그자에게 떨어질 달이었다. 네가 받아라!" } },
-    },
-    charge: { // 6-5 맹호
-      sig: ["간다! 단단히 서라!", "또 비켰냐! 발 한번 빠르네!"], alt: ["발톱 세 개면 족하다!", "가죽은 남겨 주마!"],
-      half: "네 사부는 사흘을 받아 줬다. 너는 며칠이냐!", sub: "놓칠 줄 아느냐!",
-      act: { 2: "아직 안 끝났다! 또 간다!", 3: "마지막 마디다!" },
-      hard: { intro: "스무 해 전 그놈이 내려오는 걸 봤다. 술을 내밀었는데 쳐다보지도 않았다.", act: { 3: "그놈 몫까지 받아라!" } },
-    },
-    veil: { // 7-5 무영
-      sig: ["…거기.", "먹물이 마르기 전에 벤다."], alt: ["숨소리가 크다.", "등 뒤가 비었다."],
-      half: "앞서 간 자는 이름을 버렸다. 나는 더 버렸다.", sub: "그림자는 네 것만 남았다.",
-      act: { 2: "남은 하나도 버린다.", 3: "넷 중 하나다. 골라 봐라!" },
-      hard: { intro: "네 사부는 돌아가던 날 그림자가 길었다. 무언가를 지고 있었다.", act: { 3: "이번엔… 나를 보고 죽어라!" } },
-    },
-    drum: { // 8-5 뇌음 (11-24 재설계 사물: 法鼓 땅의 짐승, 木魚 물속 것, 雲板 하늘 것, 梵鐘 지옥 — what each of the four wakes)
-      sig: ["짐승들아, 일어나라!", "자진모리로 간다!"], alt: ["목어다! 졸지 마라!", "물속 것들도 들어라."],
-      half: "그 젊은이는 날이 새도록 추고도 웃더라!", sub: "하늘 것들 차례다.",
-      act: { 2: "휘모리다!", 3: "범종이다. 지옥 끝까지 울려라!" },
-      hard: { intro: "내려가던 날 그 젊은이는 북을 쳐도 안 돌아보더라. 장단 없는 걸음이었다.", act: { 3: "그날 못 친 종, 오늘 친다!" } },
-    },
-    mirror: { // 9-5 빙경
-      sig: ["이번엔 이 거울.", "잘 피하네. 다음 거울."], alt: ["세 장이 다 너를 봐.", "눈 돌리지 마."],
-      half: "먼저 온 사람은 비치지도 않았어.", sub: "네 거야. 도로 받아.",
-      act: { 2: "금 간 데가 더 잘 비쳐.", 3: "거울째로 돌려줄게!" },
-      hard: { intro: "그 사람, 돌아갈 때는 거울 앞을 눈 감고 지나갔어. 제 얼굴이 무서웠나 봐.", act: { 3: "다 깨져도 좋아. 얼굴만 남으면!" } },
-    },
-    rain: { // 10-5 관창
-      sig: ["비 맞으며 스무 해를 찔렀다!", "이 비에 꽃잎 하나 안 남는다."], alt: ["물러선 줄 알았느냐.", "고개 끝까지 따라간다!"],
-      half: "네 사부는 어디 있느냐. 왜 제자를 보냈느냐.", sub: "빗줄기마다 창이 선다.",
-      act: { 2: "사부님의 창이다!", 3: "사부님이 지키던 문이다. 못 지나간다!" },
-      hard: { intro: "돌아가던 그 검객은 내 사부님 무덤에 절을 하고 갔다. 나는… 창을 들지 못했다.", act: { 3: "이번엔… 내가 닫는다!" } },
-    },
-    swords: { // 11-5 검총주
-      sig: ["이 칼 주인은 너보다 셌다.", "이놈 주인은 왼손잡이였지."], alt: ["뽑는 소리, 들었나.", "네 발밑에도 한 자루 묻혀 있다."],
-      half: "나머지 한 자루는 봉우리에 있다.", sub: "꽂았다. 이제 뽑는다.",
-      act: { 2: "무덤이 비어 간다!", 3: "네 칼도 여기 묻는다!" },
-      hard: { intro: "네 사부가 이 골짜기를 다시 지날 때, 칼이 울더군. 뽑히지 못한 칼은 그렇게 운다.", act: { 3: "청죽문의 칼, 자리는 비워 뒀다!" } },
-    },
-    time: { // 12-5 천기
-      sig: ["초효부터 읽어 올라가네.", "음효일세. 틈은 자네가 찾게."], alt: ["삼재가 끼었구먼.", "어느 줄이 비었는지는 말 안 하네."],
-      half: "앞서 간 자는 괘가 아예 서질 않았네. 이름을 버려서.", sub: "효 하나가 움직였네!",
-      act: { 2: "불이 한 겹 더 붙었네. 뜨겁지?", 3: "이위화. 자네 사부의 괘일세!" },
-      hard: { intro: "내려오던 그 친구는 괘가 바뀌었느냐고 묻지 않았네. 다들 그것부터 묻는데 말일세.", act: { 3: "그 친구는 웃으며 받았네. 자네는 어떤가!" } },
-    },
-    thunder: { // 13-5 뇌정
-      sig: ["벼락을 타고 간다!", "숙여 봐라, 네 사부처럼!"], alt: ["하늘이 갈라진다!", "피한 쪽도 내 칼끝이다!"],
-      half: "절하던 놈의 제자가 여기까지 버티는군.", sub: "이번엔 네가 맞아라!",
-      act: { 2: "한 줄 더 간다!", 3: "봉우리째 내리꽂는다!" },
-      hard: { intro: "절하던 놈은 내려올 땐 비를 그냥 맞고 갔다. 절도 안 하고.", act: { 3: "숙이는 법은 끝내 못 배웠다!" } }, // (11-24 스토리 종합 5절: was 「스무 해 맞은 벼락, 한 번에 돌려준다!」, his 종전's line again)
-    },
-    shadow: { // 14-5 추혼
-      sig: ["네 그림자가 일어선다.", "네 발자국이 너를 데리러 온다."], alt: ["이름 석 자면 족하다.", "걸린 혼은 놓지 않는다."],
-      half: "이름을 버린 자는 나도 못 거둔다.", sub: "네 이름 위에 줄을 긋는다.",
-      act: { 2: "혼이 먼저 간다.", 3: "넋까지 거둔다!" },
-      hard: { intro: "스무 해 전 네 사부가 이 길을 내려갔다. 명부에 없는 이름을 하나 더 지고.", act: { 3: "네 이름은, 내 손으로 거둔다!" } },
-    },
-    swarm: { // 15-5 호접
-      sig: ["누가 먼저 갈래?", "다들 배고파."], alt: ["둘이 같이 가렴.", "도망가면 얘들이 더 좋아해."],
-      half: "따라가겠다니까, 그 사람은 돌아가랬어.", sub: "날개 끝은 독이야.",
-      act: { 2: "눈 감아. 금방이야.", 3: "다 같이 가자. 그 사람 간 데로." },
-      hard: { intro: "내려오는 길엔 나비가 어깨에 앉아도 모르더라. 꿈에서 다 깬 사람 같았어.", act: { 3: "깨지 마… 나 혼자 두지 마!" } },
-    },
-    wheel: { // 16-5 지륜
-      sig: ["안으로 들어오든가, 멀리 가든가.", "왼손 간다. …오른손도."], alt: ["가슴부터 꿰뚫는다.", "옆으로 비켰지? 거기다."],
-      half: "앞서 간 놈은 밤새 쫓아도 소매 하나 안 베이더군.", sub: "등 돌렸다고 끝난 줄 알았냐.",
-      act: { 2: "해가 아직 떠 있다.", 3: "해를 떨어뜨린다. 그래야 멈춘다!" },
-      hard: { intro: "내려오는 길엔 칼을 받아 주지 않았다. 아직도 도는 내 쌍륜을 한 번 보고는 그냥 지나갔지.", act: { 3: "그날처럼 해가 진다. 이번엔 네가 받아 봐라!" } },
-    },
-    pendulum: { // 17-5 명장
-      sig: ["탕, 탕. 다음은 쾅이다.", "가만있어라. 펴 주마."], alt: ["집게 피했으면, 메다.", "너무 붙지 마라. 쇳물 튄다."],
-      half: "그놈은 지우러 왔지. 넌 뭘 새기러 왔느냐.", sub: "식기 전에 한 번 더.",
-      act: { 2: "아직이냐! 아직도 안 펴졌냐!", 3: "하늘도 한 번 두드려 보자!" },
-      hard: { intro: "뒤에 온 놈은 쇳가루 한 줌을 쥐고 올라가더니, 쥔 채로 내려가더군.", act: { 3: "그놈이 갈아 낸 이름까지 얹어서 친다!" } },
-    },
-    crumble: { // 18-5 노근
-      sig: ["넘어간다!", "결대로 간다!"], alt: ["낫도 있다!", "밑동부터 친다!"],
-      half: "앞서 간 놈은 길 막은 대숲을 한 칼에 베고, 돌아보지도 않고 지나갔다.", sub: "옹이째 쪼갠다!",
-      act: { 2: "골짜기 대를 다 벤다!", 3: "어미대다. 이게 넘어가면 골짜기가 운다!" },
-      hard: { intro: "내려오던 날 그 젊은이는 죽순 하나를 캐 갔다. 문 앞에 심겠다고.", act: { 3: "문 앞에 심은 그 죽순, 잘 컸느냐!" } }, // (11-24 스토리 종합 5절: was 「쉰 해 도끼질을 이 한 번에 싣는다!」, as his 종전)
-    },
-    glare: { // 19-5 설붕
-      sig: ["눈이 운다.", "처마 밑에 서 있지 마라!"], alt: ["눈길을 탄다!", "비켜라, 내려간다!"],
-      half: "앞서 간 놈은 내가 일으킨 눈사태를 베고 올라갔다. 네 사부한테는 눈이 덜 쌓인 길을 일러 줬지.", sub: "얼기 전에 끝낸다!",
-      act: { 2: "처마가 갈라진다!", 3: "만 길 눈이다. 같이 묻히자!" },
-      hard: { intro: "내려오던 그 사람 발자국은 올라갈 때보다 깊었다. 뭘 지고 갔는지 묻지 않았다.", act: { 3: "봉우리째 무너뜨린다!" } },
-    },
-    final: { // 20-5 무명
-      sig: ["칼 무덤에서도 아무 칼이나 뽑았다.", "받아 주는 건 사제나 하던 짓이다."], alt: ["나는 없다.", "누가 베는지 묻지 마라."],
-      half: "그 밤, 눈을 뜨면 내려갈 것 같았다.", sub: "버린 나만 해도 이만큼이다.", // (11-24 스토리 종합 4절 8: was 「청죽문이 타던 밤에도 내려가지 않았다.」)
-      act: { 2: "사제의 검으로는 여기까지다.", 3: "네 검을 보여라!" },
-      hard: { intro: "스무 해 전, 사제는 내 앞에서 칼을 뽑지 못했다. 너는 뽑는구나.", act: { 3: "이름을 걸어라. 내겐 걸 것이 없다!" } },
-    },
-  };
+  // (11-22 제작자: "던파 레기온 같은거 어둑섬 해방된라르고 대사처럼 패턴별로 대사"; docs/설계/1122-대사-사부의발자취.md) what a
+  // master shouted as each of its moves came: one short line under its bar, the fight going on (its 비기 by turns, once
+  // under half its life, its 종전's own move, its finishing move's later acts, and at 어려움 one more line as it appeared).
+  // (12-01 제작자: "너무 쓸대없는 대사가 많은느낌이야 간결하게 인사 한문장 마지막패턴 전에 한문장 죽고나서 한문장") none
+  // now: the table is empty, and bark, patternBark, drawBark and their callers stay as they were, saying and drawing nothing
+  // (8-5's 법고 still books its later(): G.warns as before). The shouts are in git and the 1122 document
+  const PATTERN_LINES = {};
   const hardLv = () => (G.dev ? G.dev.lvl : stageLevel) === "master";
   const barkLife = (s) => s.text.length / CPS + 1.1;
   function bark(text) { const b = G.boss; if (b && text) G.bark = { text: withName(text), at: performance.now(), boss: b }; }
@@ -7971,39 +7909,32 @@ sdk.initializeAsync()
   function patternBark(f, d) { // its 비기 coming: at its wind-up, or at its cast when it had none
     const p = PATTERN_LINES[d.sig]; if (!p || f.last || f.fin) return;
     const kind = f.only ? (f.only === "alt" ? "alt" : "sig") : f.n % 2 === 1 ? "alt" : "sig", list = p[kind]; // (f.only: 개발자 모드 '보기', devViewGo)
-    if (!list || !list.length || (kind === "sig" && f.n === 0 && !f.retry)) return; // (its first 비기: its sigLine has just been said; on a retry it was not, so it shouts)
+    if (!list || !list.length || (kind === "sig" && f.n === 0 && !f.retry)) return; // (its first 비기: its sigLine had just been said, till 12-01; on a retry it was not, so it shouted)
     const n = (f.barkN = f.barkN || { sig: 0, alt: 0 });
     bark(list[n[kind]++ % list.length]);
   }
-  // what each says as its life runs out, before its 종전 (11-06: "종전 전에 보스 대사 추가")
-  const LAST_LINES = {
-    twin: "형, 웃지 마. 이 녀석 진짜다. 뒤에 서 줘.", lotus: "닻줄 끊었다. 강 건널 때까지 너도 나도 못 내린다.", // (lotus: 탁랑, 11-24 재설계)
-    fire: "종소리가 커진다… 너도 들리느냐!", frost: "허, 손이 떨린다. 칼이 반가운 날도 다 오는구나.",
-    void: "두 번째 칼을… 뽑게 해? 청죽문 놈들…!", charge: "크하하! 네 사부 말고 이렇게 신나게 한 놈은 없었다!",
-    veil: "앞서 간 자는 한 칼이었다. 나도 해 보마.", drum: "다들 떠난 절이다. 넷이 치던 사물, 나 혼자 친다.", // (drum: 11-24 사물, his own binding — 스토리 종합 2절)
-    mirror: "금이… 가. 깨지기 전에 너부터 깨뜨릴게.", rain: "삿갓은 벗는다. 이제 이 몸이 문이다.",
-    swords: "다들 오래 잤다. 만 자루, 일어나라.", time: "산가지가 다 떨어졌네. 마지막 괘는 칼로 뽑지.",
-    thunder: "목검이 탄다. 스무 해 맞은 벼락이 칼에 다 붙었다!", shadow: "명부에서 네 이름이 안 지워진다. 그럼 이 손으로 지운다.", // (11-24 스토리 종합 5절: swords, shadow)
-    swarm: "깨면 안 돼… 꿈은 지금부터야.", wheel: "해가… 아직 안 졌다. 그럼 이 칼도 아직이다.",
-    pendulum: "풀무는 됐다. 이제 이 몸을 달궈서 친다.", crumble: "굽은 허리 좀 펴야겠군. 쉰 해 도끼질을 한꺼번에 보여 주지.",
-    glare: "묻지는 않으마. 눈이 다 내릴 때까지 버티기만 해라.", final: "눈을 뜨마. 너는… 볼 만하다.", // (glare: 설붕, 11-23 재설계)
-  };
+  // what each said as its life ran out, before its 종전 (11-06: "종전 전에 보스 대사 추가"). (12-01 제작자: "간결하게 인사
+  // 한문장 마지막패턴 전에 한문장 죽고나서 한문장") gone: its 종전 gathers and casts wordless, as on a retry (startLast). Only
+  // 무명's stays: "눈을 뜨마" opens that night (SHADE, 11-24 결정 4), kept whole with its ending (12-01 제작자: "엔딩은
+  // 그대로"). Emptied ({}), he too would go into that night without a word, as on a retry
+  const LAST_LINES = { final: "눈을 뜨마. 너는… 볼 만하다." };
   // what each says as it gathers itself for its finishing move (11-17 제작자: "마지막 공격하기 전에 … 보스별로 어울리는
   // 대사"): in the same box as its other lines, but the fight does not stop for it — it is said while it gathers (the
   // gathering lasts till the line is out), and the box goes as the move comes. Every time, on a retry too.
+  // (12-01 제작자: "마지막패턴 전에 한문장": one sentence each, the second of its three lines; a shorter line gathers shorter)
   const FINALE_LINES = {
-    twin: "형, 마지막이다. 같이 뽑자.", lotus: "꽉 잡아라. 이 배는 내 손으로 엎는다.", // (lotus 탁랑, frost 설귀: 11-24 재설계)
-    fire: "합장하마. 그 밤 네 사부가 나를 보고 한 것처럼.", frost: "백 년 치 발자국이다. 다 너한테 간다.",
-    void: "검은 달이 진다. 네 사부가 쓰러진, 그 시각에.", charge: "사흘 치를 한 번에 간다. 받아라!",
-    veil: "칼은 벌써 뽑았다. 어디 있는지 찾아봐라.", drum: "넷을 한꺼번에 친다. 귀 막아라!", // (drum: 11-24 四物一聲)
-    mirror: "이번 건 돌려주는 거 아니야. 내 칼이야.", rain: "사부님. 이 문 앞에 한 번만 더 서겠습니다.",
-    swords: "주인 얼굴은 하나도 안 잊었다. 다 같이 간다.", time: "스무 해 전에 뽑은 괘를 다시 펴네. 이번엔 자네 몫일세.",
-    thunder: "위를 봐라. 이번엔 내가 떨어진다.", shadow: "{me}. 오늘은 빈손으로 안 간다.",
-    swarm: "한바탕 꿈이야. 깨지 말고 자.", wheel: "해 질 녘이다. 남은 바퀴를 전부 돌린다.",
-    pendulum: "이렇게 안 펴지는 쇠는 처음이다. 풀무 더 올려라!", crumble: "쉰 해 동안 안 벤 대다. 네 쪽으로 넘긴다.",
-    glare: "이걸 넘으면 봉우리다. 마지막으로 재 보마.", final: "사제는 여기서 돌아섰다. 너는 어디까지 오나 보자.", // (glare 11-21: was "…편하시라고", no 하오체 ending)
+    twin: "이번엔 안 놓친다.", lotus: "이 배는 내 손으로 엎는다.",
+    fire: "이 몸까지 장작으로 쓰마.", frost: "허, 반가워서 손이 다 떨린다.",
+    void: "네 사부가 쓰러진 그 시각에 달이 진다.", charge: "이제야 좀 놀 만하다.",
+    veil: "이번 칼은 너도 못 본다.", drum: "넷이 치던 걸 나 혼자 한꺼번에 친다.",
+    mirror: "이건 돌려주는 거 아니고 내 칼이야.", rain: "사부님이 지키던 문이니 못 지나간다.",
+    swords: "네 칼 묻을 자리는 진작 비워 뒀다.", time: "자네 사부가 받은 괘를 자네도 받아 보게.",
+    thunder: "스무 해 맞은 벼락을 너한테 다 쏟는다.", shadow: "오늘은 빈손으로 안 돌아간다.",
+    swarm: "한바탕 꿈이니까 깨지 말고 자.", wheel: "해가 지기 전에 남은 바퀴를 다 돌린다.",
+    pendulum: "이렇게 안 펴지는 쇠는 처음이다.", crumble: "평생 아껴 둔 어미대를 오늘 벤다.",
+    glare: "올려보내기 전에 한 번만 더 재 보마.", final: "사제는 여기서 돌아섰는데, 너는 어디까지 오나 보자.",
   };
-  // its life is gone: the field falls quiet for its last words (not on a retry: they were heard), then it gathers itself
+  // its life is gone: the field falls quiet (only 무명 says a word here, LAST_LINES; not on a retry), then it gathers itself
   function startLast(b, f, wl, d) {
     f.last = true; f.mix = null; f.layer = 1.2; f.sigT = Infinity; f.lastName = d.sigName;
     b.tx = b.x; b.ty = b.y; b.next = null;
@@ -10279,7 +10210,7 @@ sdk.initializeAsync()
     // cleared with the field; any boss mid-dash, mid-leap or low down is back up first, never onto you)
     if (b.dash || b.home > 0 || b.y > H * 0.33) { b.dash = null; b.home = 0; b.vanish = 0; bossBlink(clamp(b.x, W * 0.25, W * 0.75), H * 0.24); }
     // its line, said as it gathers (no box that stops the fight): the gathering lasts till the line is out
-    const line = FINALE_LINES[b.def.sig] ? withName(FINALE_LINES[b.def.sig]) : "";
+    const line = FINALE_LINES[b.def.sig] && !onRoad() ? withName(FINALE_LINES[b.def.sig]) : ""; // (끝없는 길: none, 12-01)
     G.finSay = line ? { who: b.def.name, text: line, at: performance.now(), boss: b } : null;
     const gather = Math.max(wl * 1.6, line ? (line.length / CPS + 0.45) * (G.bossK || 1) : 0);
     f.wind = { t: 0, len: gather }; f.sigT = gather; // (a longer gathering than a 비기's, as at its 종전)
@@ -11572,7 +11503,7 @@ sdk.initializeAsync()
       head.append(who, sig);
       const what = document.createElement("p"); what.textContent = d.what;
       const lines = document.createElement("dl");
-      for (const [k, t] of [["배경", BOSS_BG_KEEP.has(d.bg) ? BG_NAMES[d.bg] : "없음"], ["두 번째 비기", ALTS[d.sig].name.join(" ")], ["종전 고유기", SUBS[d.sig].name], ["마무리", FINALE[d.sig] ? FINALE[d.sig].name.join(" ") + (FINALE[d.sig].acts ? `, ${FINALE[d.sig].acts}막` : "") : "없음"], ["섞는 공격", d.mix.map((m) => ATTACK_NAMES[m]).join(", ")], ["하수인", d.minion && !minionsOff ? `${d.minion.name}, X-4는 ${d.minion.chief}. 칸 내내 위쪽에 서서 맛보기를 던지고, 칸이 끝나면 베인다` : "없음"], ["등장 대사", d.intro], ["비기 대사", d.sigLine], ["쓰러질 때", d.down]]) {
+      for (const [k, t] of [["배경", BOSS_BG_KEEP.has(d.bg) ? BG_NAMES[d.bg] : "없음"], ["두 번째 비기", ALTS[d.sig].name.join(" ")], ["종전 고유기", SUBS[d.sig].name], ["마무리", FINALE[d.sig] ? FINALE[d.sig].name.join(" ") + (FINALE[d.sig].acts ? `, ${FINALE[d.sig].acts}막` : "") : "없음"], ["섞는 공격", d.mix.map((m) => ATTACK_NAMES[m]).join(", ")], ["하수인", d.minion && !minionsOff ? `${d.minion.name}, X-4는 ${d.minion.chief}. 칸 내내 위쪽에 서서 맛보기를 던지고, 칸이 끝나면 베인다` : "없음"], ["등장 대사", d.intro], ["마무리 전 대사", FINALE_LINES[d.sig] || "없음"], ["쓰러질 때", d.down]]) { // (12-01: its three lines; 비기 대사 sigLine is gone)
         const dt = document.createElement("dt"); dt.textContent = k;
         const dd = document.createElement("dd"); dd.textContent = withName([].concat(t).join(" / ")); // (11-22: a line may be a list of lines)
         lines.append(dt, dd);
@@ -12181,7 +12112,10 @@ sdk.initializeAsync()
     // through (a stage, a boss's life), a 간발 takes that much off it; in the endless modes it adds to your time as ever
     const cut = clockCut(add);
     if (!cut) G.bonus += add;
-    G.texts.push({ text: G.combo > 1 ? `간발 ×${G.combo}` : "간발!", x: P.x, y: P.y - S * 0.06, t: 0, add, cut });
+    // (12-01: no "!", and a second 간발 within 0.15 s turns the word still up into 간발 ×2: the two had lain one on the other, unread)
+    const tx0 = G.texts[G.texts.length - 1];
+    if (tx0 && tx0.t < 0.15 && tx0.cut === cut) { tx0.text = `간발 ×${G.combo}`; tx0.add += add; }
+    else G.texts.push({ text: G.combo > 1 ? `간발 ×${G.combo}` : "간발", x: P.x, y: P.y - S * 0.06, t: 0, add, cut });
     sfx.ting(); buzz(8);
     if (!reduced) {
       // only the blade that grazed you stops, for a blink, shivering (it can't cut while it hangs: it is already past you),
@@ -12210,7 +12144,7 @@ sdk.initializeAsync()
     G.killer = cause || {}; G.killerY = y;
     // its name, if it was one with a name: a boss's 비기 under way, or a great move just called
     const c = G.callout, ago = c ? (performance.now() - c.at) / 1000 : Infinity;
-    G.killedBy = c && c.castAt && G.fight && G.fight.busy > 0 ? c.k : c && !G.boss && !c.wind && ago < 5 ? c.k : cause && cause.boss ? `${G.boss ? G.boss.def.name : "보스"}의 호신강기` : "";
+    G.killedBy = c && c.castAt && G.fight && G.fight.busy > 0 ? c.k : c && !G.boss && !c.wind && ago < 5 ? c.k : cause && cause.boss ? "몸" : ""; // (12-01: "몸", its body touched — overStage writes the sentence; it said 호신강기, which nobody saw)
   }
 
   // ---- the strokes that make it feel like a fight
@@ -13452,8 +13386,7 @@ sdk.initializeAsync()
     // its name in brush, what the 강호 calls it after
     ctx.textAlign = "left"; ctx.font = `${Math.round(Math.min(S * 0.075, 32))}px "Nanum Brush Script", cursive`; ctx.fillStyle = "#1d1a17";
     ctx.fillText(d.name, x + sz + 8, y - sz / 2 - 4);
-    ctx.textAlign = "right"; ctx.font = `700 11px "Noto Serif KR", serif`; ctx.fillStyle = "#5b5248";
-    ctx.fillText(kor || d.title, x + w, y - sz / 2 - 4);
+    // (12-01: what it is, 파계승, is told by its card alone. At the bar's right end it sat under 잠시 멈춤 and the sound button)
     // the bar: one brush stroke, round at both ends, a dry streak along its top
     ctx.lineCap = "round";
     ctx.strokeStyle = "rgba(29,26,23,0.16)"; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x + 4, y + 4); ctx.lineTo(x + w - 4, y + 4); ctx.stroke();
@@ -13508,7 +13441,9 @@ sdk.initializeAsync()
     const k = G.cine, bar = H * 0.075 * k;
     if (k > 0.01) { ctx.fillStyle = "#1d1a17"; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar); }
     const l = G.lines[G.lineI];
-    if (!l) return;
+    // (12-01) nothing said while the result is up: a boss cut off mid-line left its box showing under the slip. G.lines is
+    // kept as it is, its say() still owed: after 이어하기 the fight goes on from that line, where emptied it would stand still
+    if (!l || G.mode === "over") return;
     let left = Math.floor(G.lineT * CPS);
     const done = left >= l.text.length, pad = Math.max(16, S * 0.05);
     ctx.save(); ctx.textBaseline = "middle";
@@ -13660,7 +13595,8 @@ sdk.initializeAsync()
       ctx.save(); ctx.translate(W * 0.82, cy + S * 0.36); ctx.rotate(-0.08); ctx.scale(sc, sc); ctx.globalAlpha *= k;
       ctx.fillStyle = "#c8321f"; ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
       ctx.strokeStyle = "rgba(247,240,222,0.9)"; ctx.lineWidth = 2; ctx.strokeRect(-sz / 2 + 4, -sz / 2 + 4, sz - 8, sz - 8);
-      ctx.fillStyle = "#f7f0de"; ctx.font = `900 ${Math.round(sz * 0.3)}px "Noto Serif KR", serif`; ctx.fillText(d.stage || "決", 0, -sz * 0.1);
+      // (12-01: in 스테이지 모드 the stage it is met on. On 끝없는 길 a master came stamped with its own old stage, 6-5 at 21-5)
+      ctx.fillStyle = "#f7f0de"; ctx.font = `900 ${Math.round(sz * 0.3)}px "Noto Serif KR", serif`; ctx.fillText((G.stageRun ? stageDef(G.sg).label : d.stage) || "決", 0, -sz * 0.1);
       ctx.font = `900 ${Math.round(sz * 0.2)}px "Noto Serif KR", serif`; ctx.fillText("決戰", 0, sz * 0.22);
       ctx.restore();
     }
@@ -14966,7 +14902,7 @@ sdk.initializeAsync()
     mumyeong: { name: "갈옷", coin: 2400, hat: "#4a3d33", hatLine: "#a08356", robe: "#7a6650", band: "#2f2a24", eye: "#f3ead6", ghost: "90,72,52", ghostLife: 0.3, mote: "ink" },
     heuk: { name: "흑의", sku: "juklim_skin_heuk", hat: "#211e1a", hatLine: "#b08d4a", robe: "#14120f", band: "#8c949a", eye: "#dfe8ec", ghost: "14,12,10", ghostLife: 0.46, mote: null },
     mae: { name: "매화", sku: "juklim_skin_mae", hat: "#c4a56a", hatLine: "#6e5631", robe: "#4a2530", band: "#e2a1b1", eye: "#fbeef1", ghost: "74,37,48", ghostLife: 0.26, mote: "petal" },
-    seol: { name: "설산", earn: "무한 모드 60초", /* (11-25: 하드모드 is gone, so a minute in 무한 모드 earns it) */ hat: "#dcdfdb", hatLine: "#5f7180", robe: "#334a5c", band: "#9fcde3", eye: "#e6f5fb", ghost: "51,74,92", ghostLife: 0.3, mote: "snow" },
+    seol: { name: "설산", earn: "무한 모드 60초 버티기", /* (11-25: 하드모드 is gone, so a minute in 무한 모드 earns it) */ hat: "#dcdfdb", hatLine: "#5f7180", robe: "#334a5c", band: "#9fcde3", eye: "#e6f5fb", ghost: "51,74,92", ghostLife: 0.3, mote: "snow" },
     // 11-06 "간지나는 거 엄청 비싸게": the dearer, the more each one shows. `aura` a glow round the body (`flicker` like a
     // spark), `eyeGlow` the eyes lit, `moteColor` the colour of what trails it (glow, gold, star, spark, ember), `hue` its
     // afterimages turning through that range, sheath/grip/guard its sword. No red anywhere: red is kept for the warnings.
@@ -14984,26 +14920,26 @@ sdk.initializeAsync()
     cheonma: { name: "천마", coin: 150000, tier: "신화", hat: "#151012", hatLine: "#e8c66a", robe: "#120d10", band: "#7b4bb8", eye: "#fff3cf", eyeGlow: "255,200,90", ghost: "60,30,70", ghostLife: 0.55, mote: "gold", moteColor: "255,205,100", aura: "110,60,170", auraK: 0.5, sheath: "#120d10", grip: "#7b4bb8", guard: "#e8c66a" },
     // 11-06 "보스 잡을 때마다 보스 컨셉과 어울리는 코스튬": each boss's own clothes, won the first time it falls (in
     // 스테이지 모드, or in 보스전), never sold. `boss` is its place in BOSS_SET. Still no red, even for the red bosses.
-    b_ssang: { name: "쌍영의 옷", boss: 0, tier: "보스", earn: "1-5 격파", hat: "#1d1a17", hatLine: "#d9d4c8", robe: "#141210", band: "#e8e2d4", eye: "#ffffff", ghost: "20,18,16", ghostLife: 0.55, mote: "ink", sheath: "#141210", guard: "#d9d4c8" },
-    b_yeon: { name: "탁랑의 옷", boss: 1, tier: "보스", earn: "2-5 격파", hat: "#d8c9a8", hatLine: "#3d6a8a", robe: "#2f5e7e", band: "#8a6a44", eye: "#eaf6ff", ghost: "61,106,138", ghostLife: 0.32, mote: "drop", aura: "120,170,210", auraK: 0.25 }, // (11-24: was 연화의 옷, her pink band and petals)
-    b_jeok: { name: "적염의 옷", boss: 2, tier: "보스", earn: "3-5 격파", hat: "#3a2a1c", hatLine: "#ffb347", robe: "#c2621c", band: "#ffd27a", eye: "#fff0c8", eyeGlow: "255,170,60", ghost: "230,120,40", ghostLife: 0.3, mote: "ember", moteColor: "255,170,60", aura: "255,140,40", auraK: 0.3 },
-    b_seolgwi: { name: "설귀의 옷", boss: 3, tier: "보스", earn: "4-5 격파", hat: "#eef3f7", hatLine: "#5f8fb4", robe: "#dfe8f0", band: "#5f8fb4", eye: "#bfe6ff", eyeGlow: "160,210,255", ghost: "190,212,235", ghostLife: 0.4, mote: "snow", aura: "200,225,255", auraK: 0.3, sheath: "#dfe8f0" },
-    b_heukwol: { name: "흑월교주의 옷", boss: 4, tier: "보스", earn: "5-5 격파", hat: "#0d0c10", hatLine: "#c9c2d6", robe: "#0a090c", band: "#c9c2d6", eye: "#f0ecff", eyeGlow: "200,190,230", ghost: "10,9,12", ghostLife: 0.55, mote: "glow", moteColor: "210,200,240", aura: "40,30,60", auraK: 0.45, sheath: "#0a090c", guard: "#c9c2d6" },
-    b_maengho: { name: "맹호의 옷", boss: 5, tier: "보스", earn: "6-5 격파", hat: "#c7782a", hatLine: "#2a1d14", robe: "#d08a35", band: "#1d1a17", eye: "#fff2c0", eyeGlow: "255,200,80", ghost: "199,120,42", ghostLife: 0.3, mote: "gold", moteColor: "255,190,90" },
-    b_muyeong: { name: "무영의 옷", boss: 6, tier: "보스", earn: "7-5 격파", hat: "#55525c", hatLine: "#9a96a3", robe: "#3c3a42", band: "#8d8a96", eye: "#e8e6f0", ghost: "85,82,92", ghostLife: 0.65, mote: null, sheath: "#3c3a42" },
-    b_noeeum: { name: "뇌음의 옷", boss: 7, tier: "보스", earn: "8-5 격파", hat: "#5a3a24", hatLine: "#e0b060", robe: "#6b4226", band: "#e0b060", eye: "#fff3d6", ghost: "107,66,38", ghostLife: 0.32, mote: "glow", moteColor: "255,220,140", aura: "224,176,96", auraK: 0.22 },
-    b_bingyeong: { name: "빙경의 옷", boss: 8, tier: "보스", earn: "9-5 격파", hat: "#cfe9f5", hatLine: "#7fb6d4", robe: "#9fd0e8", band: "#ffffff", eye: "#ffffff", eyeGlow: "180,230,255", ghost: "127,182,212", ghostLife: 0.38, mote: "star", moteColor: "220,245,255", aura: "160,220,245", auraK: 0.35 },
-    b_cheongu: { name: "관창의 옷", boss: 9, tier: "보스", earn: "10-5 격파", hat: "#c9a96e", hatLine: "#3f7f8f", robe: "#2e5f6b", band: "#9fc6d2", eye: "#e6f6fa", ghost: "63,127,143", ghostLife: 0.34, mote: "glow", moteColor: "159,198,210" },
-    b_geomchong: { name: "검총주의 옷", boss: 10, tier: "보스", earn: "11-5 격파", hat: "#4a4e54", hatLine: "#c9ccce", robe: "#5c6168", band: "#c9ccce", eye: "#eef2f4", eyeGlow: "200,210,220", ghost: "122,127,134", ghostLife: 0.36, mote: "spark", moteColor: "220,225,230", sheath: "#c9ccce", guard: "#7a7f86" },
-    b_gwangeum: { name: "천기의 옷", boss: 11, tier: "보스", earn: "12-5 격파", hat: "#b08d4a", hatLine: "#4a3b2c", robe: "#8a6d3b", band: "#e8cf6a", eye: "#fff6d0", eyeGlow: "232,207,106", ghost: "176,141,74", ghostLife: 0.5, hue: [35, 60], mote: "star", moteColor: "232,207,106" },
-    b_byeokryeok: { name: "뇌정의 옷", boss: 12, tier: "보스", earn: "13-5 격파", hat: "#2b2a20", hatLine: "#ffe066", robe: "#3a3828", band: "#ffe066", eye: "#fffbe0", eyeGlow: "255,230,90", ghost: "217,178,58", ghostLife: 0.3, mote: "spark", moteColor: "255,240,140", aura: "255,225,80", auraK: 0.4, flicker: true, guard: "#ffe066" },
-    b_chuhon: { name: "추혼의 옷", boss: 13, tier: "보스", earn: "14-5 격파", hat: "#1c2526", hatLine: "#8fd0c8", robe: "#243233", band: "#8fd0c8", eye: "#d8fff8", eyeGlow: "143,208,200", ghost: "74,107,111", ghostLife: 0.6, mote: "glow", moteColor: "143,208,200", aura: "90,160,150", auraK: 0.35 },
-    b_hojeop: { name: "호접의 옷", boss: 14, tier: "보스", earn: "15-5 격파", hat: "#3a2a48", hatLine: "#d7b6ff", robe: "#5a3a7e", band: "#c9a0f0", eye: "#f6ecff", eyeGlow: "200,160,255", ghost: "123,74,158", ghostLife: 0.38, hue: [255, 315], mote: "star", moteColor: "215,182,255" },
-    b_hwaryun: { name: "지륜의 옷", boss: 15, tier: "보스", earn: "16-5 격파", hat: "#2a1d14", hatLine: "#ffcf5a", robe: "#3a2414", band: "#ffcf5a", eye: "#fff3cf", eyeGlow: "255,190,70", ghost: "255,170,60", ghostLife: 0.3, mote: "ember", moteColor: "255,200,90", aura: "255,170,60", auraK: 0.45, flicker: true, guard: "#ffcf5a" },
-    b_cheolchu: { name: "명장의 옷", boss: 16, tier: "보스", earn: "17-5 격파", hat: "#3d3b37", hatLine: "#a8a39a", robe: "#4e4b45", band: "#a8a39a", eye: "#f0ede6", ghost: "109,106,99", ghostLife: 0.28, mote: "ink", sheath: "#6d6a63", grip: "#3d3b37", guard: "#a8a39a" },
-    b_jangseung: { name: "노근의 옷", boss: 17, tier: "보스", earn: "18-5 격파", hat: "#7a5634", hatLine: "#2a1d14", robe: "#8a5f38", band: "#e8d9b0", eye: "#fff6e0", ghost: "155,110,70", ghostLife: 0.3, mote: "leaf", sheath: "#7a5634" },
-    b_cheonan: { name: "설붕의 옷", boss: 18, tier: "보스", earn: "19-5 격파", hat: "#f2e6c0", hatLine: "#c9a227", robe: "#e8dcb4", band: "#c9a227", eye: "#fffbe8", eyeGlow: "255,220,110", ghost: "201,162,39", ghostLife: 0.4, mote: "star", moteColor: "255,230,140", aura: "255,220,120", auraK: 0.4 },
-    b_mumyeong: { name: "무명의 옷", boss: 19, tier: "보스", earn: "20-5 격파", hat: "#b8975c", hatLine: "#e8c66a", robe: "#1d1a17", band: "#e8c66a", eye: "#fff8e0", eyeGlow: "255,225,140", ghost: "232,198,106", ghostLife: 0.5, hue: [40, 290], mote: "gold", moteColor: "255,215,110", aura: "255,215,120", auraK: 0.5, guard: "#e8c66a" },
+    b_ssang: { name: "쌍영의 옷", boss: 0, tier: "보스", earn: "1-5 보스 베기", hat: "#1d1a17", hatLine: "#d9d4c8", robe: "#141210", band: "#e8e2d4", eye: "#ffffff", ghost: "20,18,16", ghostLife: 0.55, mote: "ink", sheath: "#141210", guard: "#d9d4c8" },
+    b_yeon: { name: "탁랑의 옷", boss: 1, tier: "보스", earn: "2-5 보스 베기", hat: "#d8c9a8", hatLine: "#3d6a8a", robe: "#2f5e7e", band: "#8a6a44", eye: "#eaf6ff", ghost: "61,106,138", ghostLife: 0.32, mote: "drop", aura: "120,170,210", auraK: 0.25 }, // (11-24: was 연화의 옷, her pink band and petals)
+    b_jeok: { name: "적염의 옷", boss: 2, tier: "보스", earn: "3-5 보스 베기", hat: "#3a2a1c", hatLine: "#ffb347", robe: "#c2621c", band: "#ffd27a", eye: "#fff0c8", eyeGlow: "255,170,60", ghost: "230,120,40", ghostLife: 0.3, mote: "ember", moteColor: "255,170,60", aura: "255,140,40", auraK: 0.3 },
+    b_seolgwi: { name: "설귀의 옷", boss: 3, tier: "보스", earn: "4-5 보스 베기", hat: "#eef3f7", hatLine: "#5f8fb4", robe: "#dfe8f0", band: "#5f8fb4", eye: "#bfe6ff", eyeGlow: "160,210,255", ghost: "190,212,235", ghostLife: 0.4, mote: "snow", aura: "200,225,255", auraK: 0.3, sheath: "#dfe8f0" },
+    b_heukwol: { name: "흑월교주의 옷", boss: 4, tier: "보스", earn: "5-5 보스 베기", hat: "#0d0c10", hatLine: "#c9c2d6", robe: "#0a090c", band: "#c9c2d6", eye: "#f0ecff", eyeGlow: "200,190,230", ghost: "10,9,12", ghostLife: 0.55, mote: "glow", moteColor: "210,200,240", aura: "40,30,60", auraK: 0.45, sheath: "#0a090c", guard: "#c9c2d6" },
+    b_maengho: { name: "맹호의 옷", boss: 5, tier: "보스", earn: "6-5 보스 베기", hat: "#c7782a", hatLine: "#2a1d14", robe: "#d08a35", band: "#1d1a17", eye: "#fff2c0", eyeGlow: "255,200,80", ghost: "199,120,42", ghostLife: 0.3, mote: "gold", moteColor: "255,190,90" },
+    b_muyeong: { name: "무영의 옷", boss: 6, tier: "보스", earn: "7-5 보스 베기", hat: "#55525c", hatLine: "#9a96a3", robe: "#3c3a42", band: "#8d8a96", eye: "#e8e6f0", ghost: "85,82,92", ghostLife: 0.65, mote: null, sheath: "#3c3a42" },
+    b_noeeum: { name: "뇌음의 옷", boss: 7, tier: "보스", earn: "8-5 보스 베기", hat: "#5a3a24", hatLine: "#e0b060", robe: "#6b4226", band: "#e0b060", eye: "#fff3d6", ghost: "107,66,38", ghostLife: 0.32, mote: "glow", moteColor: "255,220,140", aura: "224,176,96", auraK: 0.22 },
+    b_bingyeong: { name: "빙경의 옷", boss: 8, tier: "보스", earn: "9-5 보스 베기", hat: "#cfe9f5", hatLine: "#7fb6d4", robe: "#9fd0e8", band: "#ffffff", eye: "#ffffff", eyeGlow: "180,230,255", ghost: "127,182,212", ghostLife: 0.38, mote: "star", moteColor: "220,245,255", aura: "160,220,245", auraK: 0.35 },
+    b_cheongu: { name: "관창의 옷", boss: 9, tier: "보스", earn: "10-5 보스 베기", hat: "#c9a96e", hatLine: "#3f7f8f", robe: "#2e5f6b", band: "#9fc6d2", eye: "#e6f6fa", ghost: "63,127,143", ghostLife: 0.34, mote: "glow", moteColor: "159,198,210" },
+    b_geomchong: { name: "검총주의 옷", boss: 10, tier: "보스", earn: "11-5 보스 베기", hat: "#4a4e54", hatLine: "#c9ccce", robe: "#5c6168", band: "#c9ccce", eye: "#eef2f4", eyeGlow: "200,210,220", ghost: "122,127,134", ghostLife: 0.36, mote: "spark", moteColor: "220,225,230", sheath: "#c9ccce", guard: "#7a7f86" },
+    b_gwangeum: { name: "천기의 옷", boss: 11, tier: "보스", earn: "12-5 보스 베기", hat: "#b08d4a", hatLine: "#4a3b2c", robe: "#8a6d3b", band: "#e8cf6a", eye: "#fff6d0", eyeGlow: "232,207,106", ghost: "176,141,74", ghostLife: 0.5, hue: [35, 60], mote: "star", moteColor: "232,207,106" },
+    b_byeokryeok: { name: "뇌정의 옷", boss: 12, tier: "보스", earn: "13-5 보스 베기", hat: "#2b2a20", hatLine: "#ffe066", robe: "#3a3828", band: "#ffe066", eye: "#fffbe0", eyeGlow: "255,230,90", ghost: "217,178,58", ghostLife: 0.3, mote: "spark", moteColor: "255,240,140", aura: "255,225,80", auraK: 0.4, flicker: true, guard: "#ffe066" },
+    b_chuhon: { name: "추혼의 옷", boss: 13, tier: "보스", earn: "14-5 보스 베기", hat: "#1c2526", hatLine: "#8fd0c8", robe: "#243233", band: "#8fd0c8", eye: "#d8fff8", eyeGlow: "143,208,200", ghost: "74,107,111", ghostLife: 0.6, mote: "glow", moteColor: "143,208,200", aura: "90,160,150", auraK: 0.35 },
+    b_hojeop: { name: "호접의 옷", boss: 14, tier: "보스", earn: "15-5 보스 베기", hat: "#3a2a48", hatLine: "#d7b6ff", robe: "#5a3a7e", band: "#c9a0f0", eye: "#f6ecff", eyeGlow: "200,160,255", ghost: "123,74,158", ghostLife: 0.38, hue: [255, 315], mote: "star", moteColor: "215,182,255" },
+    b_hwaryun: { name: "지륜의 옷", boss: 15, tier: "보스", earn: "16-5 보스 베기", hat: "#2a1d14", hatLine: "#ffcf5a", robe: "#3a2414", band: "#ffcf5a", eye: "#fff3cf", eyeGlow: "255,190,70", ghost: "255,170,60", ghostLife: 0.3, mote: "ember", moteColor: "255,200,90", aura: "255,170,60", auraK: 0.45, flicker: true, guard: "#ffcf5a" },
+    b_cheolchu: { name: "명장의 옷", boss: 16, tier: "보스", earn: "17-5 보스 베기", hat: "#3d3b37", hatLine: "#a8a39a", robe: "#4e4b45", band: "#a8a39a", eye: "#f0ede6", ghost: "109,106,99", ghostLife: 0.28, mote: "ink", sheath: "#6d6a63", grip: "#3d3b37", guard: "#a8a39a" },
+    b_jangseung: { name: "노근의 옷", boss: 17, tier: "보스", earn: "18-5 보스 베기", hat: "#7a5634", hatLine: "#2a1d14", robe: "#8a5f38", band: "#e8d9b0", eye: "#fff6e0", ghost: "155,110,70", ghostLife: 0.3, mote: "leaf", sheath: "#7a5634" },
+    b_cheonan: { name: "설붕의 옷", boss: 18, tier: "보스", earn: "19-5 보스 베기", hat: "#f2e6c0", hatLine: "#c9a227", robe: "#e8dcb4", band: "#c9a227", eye: "#fffbe8", eyeGlow: "255,220,110", ghost: "201,162,39", ghostLife: 0.4, mote: "star", moteColor: "255,230,140", aura: "255,220,120", auraK: 0.4 },
+    b_mumyeong: { name: "무명의 옷", boss: 19, tier: "보스", earn: "20-5 보스 베기", hat: "#b8975c", hatLine: "#e8c66a", robe: "#1d1a17", band: "#e8c66a", eye: "#fff8e0", eyeGlow: "255,225,140", ghost: "232,198,106", ghostLife: 0.5, hue: [40, 290], mote: "gold", moteColor: "255,215,110", aura: "255,215,120", auraK: 0.5, guard: "#e8c66a" },
     geomseong: { name: "검성", coin: 300000, tier: "신화", hat: "#fbf6e6", hatLine: "#d9b45a", robe: "#fbf8ef", band: "#e8c66a", eye: "#fff8e0", eyeGlow: "255,230,150", ghost: "230,200,120", ghostLife: 0.5, hue: [40, 290], mote: "star", moteColor: "255,230,150", aura: "255,225,140", auraK: 0.55, sheath: "#fbf8ef", grip: "#d9b45a", guard: "#e8c66a" },
   };
   const owned = new Set(["cheong", ...String(store.get("skins", "")).split(",").filter((k) => HERO_SKINS[k])]);
@@ -15031,33 +14967,33 @@ sdk.initializeAsync()
   // afterimage. No red anywhere (red is the warnings').
   const GEAR_SLOTS = [
     { id: "trail", name: "잔상", note: "빠르게 움직일 때 남는 자국이 바뀐다." },
-    { id: "graze", name: "간발", note: "간발로 피할 때 몸 둘레에 연출이 나온다." },
+    { id: "graze", name: "간발 효과", note: "간발로 피할 때 몸 둘레에 연출이 나온다." },
     { id: "cape", name: "망토", note: "등에 망토를 두른다. 움직이는 대로 펄럭인다." },
     { id: "blade", name: "칼빛", note: "보스를 벨 때와 스테이지를 마칠 때 칼빛과 斬 도장의 색이 바뀐다." },
   ];
   const GEAR = {
     // 잔상: ghost and life, its afterimages (as the clothes' own); bit, what it leaves on the way, in col
-    tr_muk: { slot: "trail", name: "먹물 잔상", coin: 3000, desc: "먹으로 그은 듯한 자국이 남는다", ghost: "29,26,23", life: 0.34, bit: "ink", col: "29,26,23" },
-    tr_juk: { slot: "trail", name: "청죽 잔상", coin: 7000, desc: "푸른 댓잎이 흩날린다", ghost: "47,106,98", life: 0.3, bit: "leaf", col: "70,130,90" },
-    tr_wol: { slot: "trail", name: "달빛 잔상", coin: 18000, desc: "희고 푸른 달빛이 길게 남는다", ghost: "175,198,232", life: 0.5, bit: "glow", col: "215,230,255" },
-    tr_bul: { slot: "trail", name: "불꽃 잔상", coin: 45000, desc: "주황 불티가 튀어 오른다", ghost: "235,140,50", life: 0.3, bit: "ember", col: "255,175,70" },
-    tr_geum: { slot: "trail", name: "금빛 잔상", coin: 100000, desc: "금가루가 반짝이며 떨어진다", ghost: "215,175,80", life: 0.42, bit: "gold", col: "255,215,110" },
+    tr_muk: { slot: "trail", name: "먹물 잔상", coin: 3000, desc: "먹으로 그은 듯한 자국이 남아요", ghost: "29,26,23", life: 0.34, bit: "ink", col: "29,26,23" },
+    tr_juk: { slot: "trail", name: "청죽 잔상", coin: 7000, desc: "푸른 댓잎이 흩날려요", ghost: "47,106,98", life: 0.3, bit: "leaf", col: "70,130,90" },
+    tr_wol: { slot: "trail", name: "달빛 잔상", coin: 18000, desc: "희고 푸른 달빛이 길게 남아요", ghost: "175,198,232", life: 0.5, bit: "glow", col: "215,230,255" },
+    tr_bul: { slot: "trail", name: "불꽃 잔상", coin: 45000, desc: "주황 불티가 튀어 올라요", ghost: "235,140,50", life: 0.3, bit: "ember", col: "255,175,70" },
+    tr_geum: { slot: "trail", name: "금빛 잔상", coin: 100000, desc: "금가루가 반짝이며 떨어져요", ghost: "215,175,80", life: 0.42, bit: "gold", col: "255,215,110" },
     // 간발: fx, the burst about you as a blade goes by; spin, a turn with it; lean, thrown further aside
-    gz_juk: { slot: "graze", name: "대나무 잎", coin: 4000, desc: "댓잎이 몸을 감았다가 떨어진다", fx: "leaf", col: "70,130,90" },
-    gz_muk: { slot: "graze", name: "먹물 튀김", coin: 9000, desc: "칼 반대쪽으로 먹물이 튄다", fx: "ink", col: "29,26,23" },
-    gz_kkot: { slot: "graze", name: "꽃잎 흩날림", coin: 28000, desc: "꽃잎이 흩날리고 몸이 한 바퀴 돈다", fx: "petal", col: "232,166,182", spin: true },
-    gz_noe: { slot: "graze", name: "번개 번쩍", coin: 65000, desc: "작은 번개가 튀고 몸이 크게 비켜선다", fx: "bolt", col: "150,225,255", lean: true },
+    gz_juk: { slot: "graze", name: "대나무 잎", coin: 4000, desc: "댓잎이 몸을 감았다가 떨어져요", fx: "leaf", col: "70,130,90" },
+    gz_muk: { slot: "graze", name: "먹물 방울", coin: 9000, desc: "칼 반대쪽으로 먹물이 튀어요", fx: "ink", col: "29,26,23" },
+    gz_kkot: { slot: "graze", name: "꽃보라", coin: 28000, desc: "꽃잎이 날리고 몸이 한 바퀴 돌아요", fx: "petal", col: "232,166,182", spin: true },
+    gz_noe: { slot: "graze", name: "번갯불", coin: 65000, desc: "작은 번개가 튀고 몸이 크게 비켜서요", fx: "bolt", col: "150,225,255", lean: true },
     // 망토: cloth, trim (its hem), hem (its shape: torn, flat, round, swallow)
-    cp_muk: { slot: "cape", name: "먹빛 망토", coin: 5000, desc: "끝이 해진 먹빛 망토", cloth: "#2a2622", trim: "#6b6157", hem: "torn" },
-    cp_juk: { slot: "cape", name: "청죽 망토", coin: 14000, desc: "짙은 초록에 흰 단을 댔다", cloth: "#244a3c", trim: "#e6dcc4", hem: "flat" },
-    cp_seol: { slot: "cape", name: "백설 망토", coin: 38000, desc: "흰 망토, 끝이 둥글다", cloth: "#eef1f3", trim: "#8fa6b8", hem: "round" },
-    cp_geum: { slot: "cape", name: "금수 망토", coin: 120000, desc: "남빛에 금실, 끝이 제비 꼬리", cloth: "#1c2340", trim: "#e8c66a", hem: "swallow" },
+    cp_muk: { slot: "cape", name: "먹빛 망토", coin: 5000, desc: "끝자락이 해져 있어요", cloth: "#2a2622", trim: "#6b6157", hem: "torn" },
+    cp_juk: { slot: "cape", name: "청죽 망토", coin: 14000, desc: "짙은 초록에 흰 단을 댔어요", cloth: "#244a3c", trim: "#e6dcc4", hem: "flat" },
+    cp_seol: { slot: "cape", name: "백설 망토", coin: 38000, desc: "하얗고 끝이 둥글어요", cloth: "#eef1f3", trim: "#8fa6b8", hem: "round" },
+    cp_geum: { slot: "cape", name: "금실 망토", coin: 120000, desc: "끝이 제비 꼬리처럼 갈라져요", cloth: "#1c2340", trim: "#e8c66a", hem: "swallow" },
     // 칼빛: the last stroke (drawKillLine), the stage's last cut (drawCut fin, minionCutDraw) and the 斬 seal. glow, the
     // stroke's body (brush: a brush stroke, thick in the middle); core, its bright heart; ink, the cut drying; seal, the seal
-    bl_muk: { slot: "blade", name: "먹선 베기", coin: 3500, desc: "굵은 붓 자국으로 벤다", glow: "29,26,23", core: "247,240,222", ink: "29,26,23", seal: "36,32,28", brush: true },
-    bl_cheong: { slot: "blade", name: "청광 베기", coin: 20000, desc: "푸른 빛줄기로 벤다", glow: "90,170,235", core: "235,248,255", ink: "40,90,150", seal: "40,90,150" },
-    bl_ja: { slot: "blade", name: "자운 베기", coin: 55000, desc: "보랏빛 칼빛으로 벤다", glow: "160,110,240", core: "248,238,255", ink: "95,55,150", seal: "95,55,150" },
-    bl_geum: { slot: "blade", name: "금광 베기", coin: 200000, desc: "금빛에 금가루가 날린다", glow: "255,205,90", core: "255,250,225", ink: "150,110,30", seal: "170,126,36", dust: true },
+    bl_muk: { slot: "blade", name: "먹선 베기", coin: 3500, desc: "굵은 붓 자국으로 베어요", glow: "29,26,23", core: "247,240,222", ink: "29,26,23", seal: "36,32,28", brush: true },
+    bl_cheong: { slot: "blade", name: "청광 베기", coin: 20000, desc: "푸른 빛줄기로 베어요", glow: "90,170,235", core: "235,248,255", ink: "40,90,150", seal: "40,90,150" },
+    bl_ja: { slot: "blade", name: "자운 베기", coin: 55000, desc: "보랏빛으로 베어요", glow: "160,110,240", core: "248,238,255", ink: "95,55,150", seal: "95,55,150" },
+    bl_geum: { slot: "blade", name: "금빛 베기", coin: 200000, desc: "베면 금가루가 날려요", glow: "255,205,90", core: "255,250,225", ink: "150,110,30", seal: "170,126,36", dust: true },
   };
   const gearOwned = new Set(String(store.get("gears", "")).split(",").filter((k) => GEAR[k]));
   const gearOn = {};
@@ -15454,7 +15390,8 @@ sdk.initializeAsync()
   // ------------------------------------------------------------------ HUD & screens
   function hud() {
     if (G.mode === "play") {
-      $("time").textContent = ((G.story ? G.st : G.rt) + G.bonus).toFixed(2);
+      // (스테이지 모드, 12-01 제작자 "시간 초기화되고": this stage's seconds from 0 — enterStage. Elsewhere the run's, as ever)
+      $("time").textContent = (G.stageRun ? Math.max(0, G.st - (G.st0 || 0)) : (G.story ? G.st : G.rt) + G.bonus).toFixed(2);
       $("hud").style.opacity = G.cine > 0.5 ? "0" : "1";
     }
     requestAnimationFrame(hud);
@@ -15462,7 +15399,7 @@ sdk.initializeAsync()
 
   // (11-25 제작자: "스테이지 모드, 무한 모드 이렇게 2가지로"): the menu has 스테이지모드 and 무한 모드 (the old 일반모드,
   // kind "normal", its 명부 and best kept). 특수 효과만, 하드모드, 요괴전 and 보스전 are off the menu; their code is left.
-  const MODE_NAME = { normal: "무한 모드", red: "특수 효과만", hard: "하드모드", mon: "요괴전" };
+  const MODE_NAME = { normal: "무한 모드", red: "특수 효과만", mon: "요괴전" }; // (12-01: 하드모드 out, no button leads to it)
   // (11-30 제작자, 명부 "새로 시작하기": 무한 모드 changed, so the personal best starts over with it under a new key; the old
   // "best" is left where it was)
   const bestKey = (kind) => ({ red: "bestRed", hard: "bestHard", mon: "bestMon" })[kind] || "best1130";
@@ -15491,6 +15428,12 @@ sdk.initializeAsync()
     }
     $("start").hidden = true; $("over").hidden = true; $("hud").hidden = false;
   }
+  // (12-01) a line of two sentences, each its own box (.result__meta > span): on a phone too narrow for both side by side
+  // the line breaks between them, where it broke inside the second and left its verb alone below, "…1.55초를 / 벌었다."
+  function says(el, ...lines) {
+    el.replaceChildren();
+    lines.filter(Boolean).forEach((t, i) => { const s = document.createElement("span"); s.textContent = t; el.append(...(i ? [" ", s] : [s])); });
+  }
   function over() {
     if (G.pat) return patBack(); // watching one pattern: straight back to the list, nothing paid
     if (G.dev) return devBack(); // watching a 비기: straight back to the list
@@ -15499,14 +15442,17 @@ sdk.initializeAsync()
     $("scoreUnit").hidden = false;
     if (G.story) return G.stageRun ? overStage() : overStory(false);
     const score = Math.round((G.rt + G.bonus) * 100) / 100;
-    $("overSlip").dataset.seal = "敗"; $("overLabel").textContent = "버틴 시간"; $("again").textContent = "다 시";
+    // (12-01: 다시 with no space in it, as a screen reader read it "다 시"; 止 and 그만뒀다 when 그만하기 ended it (G.quit). The
+    // 段 alone: the master's name after it read as a place. Its 간발 only when there were some, with the seconds they won;
+    // 신기록, red, only when it is one, as 신기록 공유 says)
+    $("overSlip").dataset.seal = G.quit ? "止" : "敗"; $("overLabel").textContent = "버틴 시간"; $("again").textContent = "다시";
     $("score").textContent = score.toFixed(2);
-    $("meta").textContent = G.kind === "mon"
-      ? `요괴 ${G.seen.size}종을 만났다. 간발 ${G.near}번${G.bonus > 0 ? ` (+${G.bonus.toFixed(2)}초)` : ""}`
-      : `${(endlessRun() ? endlessInfo : stageInfo)(G.stage).name}에서 쓰러졌다. 간발 ${G.near}번${G.bonus > 0 ? ` (+${G.bonus.toFixed(2)}초)` : ""}`;
+    if (G.kind === "mon") $("meta").textContent = `요괴 ${G.seen.size}종을 만났다. 간발 ${G.near}번${G.bonus > 0 ? ` (+${G.bonus.toFixed(2)}초)` : ""}`;
+    else says($("meta"), `${(endlessRun() ? endlessInfo : stageInfo)(G.stage).name.split(" · ")[0]}에서 ${G.quit ? "그만뒀다" : "쓰러졌다"}.`,
+      G.bonus > 0 && `간발 ${G.near}번으로 ${G.bonus.toFixed(2)}초를 벌었다.`);
     const myBest = Number(store.get(bestKey(G.kind), "0")) || 0, isBest = score > myBest;
     if (isBest) store.set(bestKey(G.kind), score);
-    $("best").textContent = isBest ? "새 최고 기록" : `최고 기록 ${myBest.toFixed(2)}초`;
+    $("best").textContent = isBest ? "신기록" : `최고 기록 ${myBest.toFixed(2)}초`; $("best").classList.toggle("is-new", isBest);
     $("hud").hidden = true; $("over").hidden = false;
     syncRevive(); showGain(payRun()); syncDouble();
     shown = G.kind; renderRank();
@@ -15591,12 +15537,16 @@ sdk.initializeAsync()
       if (i > met) return;
       const li = document.createElement("li"), name = document.createElement("b"), sub = document.createElement("small");
       if (!bossMet(i)) {
-        li.className = "is-locked"; name.textContent = `${d.stage} ???`; sub.textContent = `스테이지 ${d.stage}에서 만나면 열린다`;
+        li.className = "is-locked"; name.textContent = `${d.stage} ???`; sub.textContent = `스테이지 ${d.stage}에서 만나면 열려요`;
         li.append(name, sub); list.append(li); return;
       }
-      const won = LEVELS.filter((k) => (bossWins[k] || []).includes(i)).map((k) => STAGE_LEVELS[k].name);
+      // (12-01 제작자: "난이도 통일이니까 어려움 여기도 빼야") one beaten at any level gets a red 斬 by its name, the level
+      // unnamed; it read "(어려움 격파)", and "(쉬움, 보통, 어려움 격파)" for those who won before 11-24. A seal, apart from
+      // the name by a space, and 이김 to a screen reader, which read "1-5 쌍영斬" as one word, 쌍영참
+      const won = LEVELS.some((k) => (bossWins[k] || []).includes(i));
       name.textContent = `${d.stage} ${d.name}`;
-      sub.textContent = d.sigName[1] + (won.length ? ` (${won.join(", ")} 격파)` : "");
+      if (won) { const s = document.createElement("i"); s.textContent = "斬"; s.setAttribute("role", "img"); s.setAttribute("aria-label", "이김"); name.append(" ", s); }
+      sub.textContent = d.sigName[1];
       const go = document.createElement("button"); go.type = "button"; go.textContent = "도전";
       go.addEventListener("click", () => startDevBoss(i, true));
       li.append(name, sub, go); list.append(li);
@@ -15611,8 +15561,8 @@ sdk.initializeAsync()
       const w = bossWins[dv.lvl] || (bossWins[dv.lvl] = []);
       if (!w.includes(dv.i)) { w.push(dv.i); store.set("bossWins", JSON.stringify(bossWins)); renderBoss(); }
       const ns = dv.newSkin && HERO_SKINS[dv.newSkin];
-      $("bossNote").textContent = `${d.name}${josa(d.name, "을", "를")} 베었다.` + (ns ? ` ${ns.name}${josa(ns.name, "을", "를")} 얻었다.` : "") + ` 엽전 +${pay}`;
-    } else $("bossNote").textContent = dv.quit ? BOSS_NOTE : `${d.name}에게 베였다. ${lasted.toFixed(2)}초 버텼다.`;
+      says($("bossNote"), `${d.name}${josa(d.name, "을", "를")} 베었어요.`, ns ? `${ns.name}${josa(ns.name, "과", "와")} 엽전 ${fmt(pay)}개를 받았어요.` : `엽전 ${fmt(pay)}개를 받았어요.`);
+    } else $("bossNote").textContent = dv.quit ? BOSS_NOTE : `${lasted.toFixed(2)}초 버티다 ${d.name}에게 졌어요.`; // (12-01 제작자: "해요체로 바꾸기". BOSS_NOTE is empty now: a fight given up leaves the line blank)
     reviewMoment(dv.won); // (a 보스전 won may ask for a review, here on the list)
   }
   const bossLabels = () => lvlButtons("bossLvl", bossLevel);
@@ -15621,7 +15571,8 @@ sdk.initializeAsync()
   });
   bossLabels();
   // (11-25: 보스전 went off the menu; 11-27 제작자 "스테이지 1-1부터가 아니라 이거 지난 보스 다시하기로 변경하자": it is
-  // back as the small link under the modes, where 스테이지 1-1부터 was, once a boss has been met)
+  // back as the small link under the modes, where 스테이지 1-1부터 was, once a boss has been met). (12-01 제작자: "'보스전'으로
+  // 맞추기") the link says 보스전 now, the name the screen it opens has always had
   $("bossAgain").addEventListener("click", () => {
     bossLabels(); $("bossNote").textContent = BOSS_NOTE;
     renderBoss(); $("start").hidden = true; $("boss").hidden = false;
@@ -15667,7 +15618,7 @@ sdk.initializeAsync()
   }
   $("pauseBtn").addEventListener("click", hold);
   $("pauseGo").addEventListener("click", unhold);
-  $("pauseQuit").addEventListener("click", () => { unhold(); G.revived = true; G.killedBy = ""; over(); }); // (no 이어하기 after giving up)
+  $("pauseQuit").addEventListener("click", () => { unhold(); G.revived = true; G.killedBy = ""; if (G.dev) G.dev.quit = true; over(); }); // (no 이어하기 after giving up; a 보스전 given up says nothing of a loss, 12-01)
   // the app put away (or the tab hidden): the music stops with it, and comes back when you do; a run waits on 잠시 멈춤
   document.addEventListener("visibilitychange", () => { if (document.hidden) hold(); if (!ac) return; if (document.hidden) ac.suspend(); else if (!muted && !paused && !held) ac.resume(); });
   // ---- the handle a store wrapper holds (원스토어 now, 토스 later): its pause and resume, the phone's silent
@@ -15700,7 +15651,7 @@ sdk.initializeAsync()
   }
   function nickDone() {
     const v = $("nick").value.replace(/\s+/g, " ").trim().slice(0, 10);
-    if (!v) { $("nickErr").textContent = "이름을 한 글자 이상 적어 주세요."; $("nickErr").hidden = false; return; }
+    if (!v) { $("nickErr").textContent = "이름을 적어 주세요."; $("nickErr").hidden = false; return; }
     $("nick").value = v; store.set("nick", v); nickShow();
     $("nick").blur(); $("nickScreen").hidden = true; $("start").hidden = false;
   }
@@ -15816,8 +15767,8 @@ sdk.initializeAsync()
   const tapOnce = () => { const t = performance.now(); if (t - growthTapAt < 1500) return false; growthTapAt = t; return true; };
   $("shareRun").addEventListener("click", () => {
     if (!tapOnce()) return;
-    const text = G.bestNow ? `강호 피하기 무한 모드 신기록 ${$("score").textContent}초! 너도 도전해 봐`
-      : G.stageRun ? `강호 피하기 스테이지모드 ${stageDef(G.sg).label}까지 갔다`
+    const text = G.bestNow ? `강호 피하기 무한 모드에서 ${$("score").textContent}초로 신기록을 세웠다` // (12-01: no "!" nor "너도 도전해 봐",
+      : G.stageRun ? `강호 피하기 스테이지 모드에서 ${stageDef(G.sg).label} ${stageDef(G.sg).world.name}까지 갔다` // and the stage's place: 3-5 alone told a friend nothing)
       : `강호 피하기 ${MODE_NAME[G.kind] || "무한 모드"}에서 ${$("score").textContent}초 버텼다`;
     logRun("share_tap", {}); reviewAway = true;
     if (typeof platform().share === "function") tell("share", text);
@@ -15928,12 +15879,17 @@ sdk.initializeAsync()
   // rows as the screen has room for), so the whole slip, 돌아가기 with it, fits on one screen. A swipe turns the page too.
   const SHOP_TABS = [["일반", (sk) => !sk.tier], ["희귀", (sk) => sk.tier === "희귀"], ["전설", (sk) => sk.tier === "전설"], ["신화", (sk) => sk.tier === "신화"], ["보스", (sk) => sk.tier === "보스"]];
   let shopTab = 0, shopPage = 0;
-  const shopPer = () => (window.innerHeight >= 780 ? 6 : 4);
+  // (12-01, the tab notes gone: six cards need 814 px of screen, measured 360 to 430 wide on every tab and page. Six from 780,
+  // as it was, ran the slip 34 px past the bottom at 780 and 14 at 800, 돌아가기 with it; so six from 820, four below)
+  const shopPer = () => (window.innerHeight >= 820 ? 6 : 4);
   // (11-25 꾸미기) the shop's top row: 옷 (by SHOP_TABS, as before) and the four slots, each a page of its things after 없음
   let shopCat = "skin";
   const SHOP_CATS = [["skin", "옷"], ...GEAR_SLOTS.map((s) => [s.id, s.name])];
-  const SKIN_NOTE = "옷은 모양과 잔상만 바꾼다. 맞는 범위와 속도는 그대로다.";
-  const shopNoteFor = (cat) => { const s = GEAR_SLOTS.find((x) => x.id === cat); return s ? `${s.note} 보이는 것만 바뀌고 맞는 범위와 속도는 그대로다.` : SKIN_NOTE; };
+  // (12-01 제작자: "뭔가 앱 전반적으로 너무 AI티가나 사소한 UI UX 뭔가 번역도 잘 된거같지 않고") no note under a tab any more:
+  // each told what its cards already show, in "맞는 범위", hitbox put word for word. #shopNote says only what was just
+  // bought, worn or taken off. (GEAR_SLOTS' notes are left unread)
+  const SKIN_NOTE = "";
+  const shopNoteFor = (cat) => { const s = GEAR_SLOTS.find((x) => x.id === cat); return s ? "" : SKIN_NOTE; };
   function gearPages(slot) {
     const items = [["", null], ...Object.entries(GEAR).filter(([, g]) => g.slot === slot)], per = shopPer(), pages = [];
     for (let i = 0; i < items.length; i += per) pages.push(items.slice(i, i + per));
@@ -15945,11 +15901,11 @@ sdk.initializeAsync()
     const card = document.createElement("div"); card.className = "skin" + (on ? " is-on" : "");
     const pv = document.createElement("canvas"); drawGearPreview(pv, g, slot);
     const name = document.createElement("b"); name.textContent = g ? g.name : "없음";
-    const what = document.createElement("small"); what.className = "skin__desc"; what.textContent = g ? g.desc : `${sl.name}${josa(sl.name, "을", "를")} 쓰지 않는다`;
+    const what = document.createElement("small"); what.className = "skin__desc"; what.textContent = g ? g.desc : ""; // (없음: its name alone, 12-01)
     const b = document.createElement("button"); b.type = "button";
-    if (on) { b.textContent = id ? "장착 중" : "비어 있음"; b.disabled = true; }
-    else if (!id) { b.textContent = "빼기"; b.addEventListener("click", () => { gearWear(slot, ""); $("shopNote").textContent = `${sl.name}${josa(sl.name, "을", "를")} 뺐다.`; renderShop(); }); }
-    else if (gearOwned.has(id)) { b.textContent = "장착"; b.addEventListener("click", () => { gearWear(slot, id); $("shopNote").textContent = `${g.name}${josa(g.name, "을", "를")} 장착했다.`; renderShop(); }); }
+    if (on) { b.textContent = id ? "장착 중" : "장착 안 함"; b.disabled = true; }
+    else if (!id) { b.textContent = "빼기"; b.addEventListener("click", () => { gearWear(slot, ""); $("shopNote").textContent = `${sl.name}${josa(sl.name, "을", "를")} 뺐어요.`; renderShop(); }); }
+    else if (gearOwned.has(id)) { b.textContent = "장착"; b.addEventListener("click", () => { gearWear(slot, id); $("shopNote").textContent = `${g.name}${josa(g.name, "을", "를")} 장착했어요.`; renderShop(); }); }
     else { b.textContent = `엽전 ${fmt(g.coin)}`; if (coins < g.coin) b.classList.add("is-short"); b.addEventListener("click", () => askBuy(id)); }
     card.append(pv, name, what, b);
     return card;
@@ -15996,9 +15952,9 @@ sdk.initializeAsync()
     if (shopCat === "skin" && shopTab === 0 && shopPage === 0 && noAdsCard()) {
       const card = document.createElement("div"); card.className = "skin skin--wide";
       const name = document.createElement("b"); name.textContent = NOADS.name;
-      const what = document.createElement("small"); what.textContent = "다섯 판마다 나오는 광고가 사라진다";
+      const what = document.createElement("small"); what.textContent = "다섯 판마다 나오는 광고를 없애요";
       const b = document.createElement("button"); b.type = "button";
-      if (noAds) { b.textContent = "구매함"; b.disabled = true; }
+      if (noAds) { b.textContent = "구매 완료"; b.disabled = true; }
       else { b.textContent = prices[NOADS.sku]; b.addEventListener("click", () => buyNoAds(b)); }
       card.append(name, what, b); grid.append(card);
     }
@@ -16007,14 +15963,14 @@ sdk.initializeAsync()
       const card = document.createElement("div"); card.className = "skin" + (SKIN === sk ? " is-on" : "");
       const pv = document.createElement("canvas"); drawSkinPreview(pv, sk);
       const name = document.createElement("b"); name.textContent = sk.name;
-      if (sk.tier) { const t = document.createElement("small"); t.className = "skin__tier skin__tier--" + ({ 희귀: "rare", 전설: "epic", 신화: "myth", 보스: "boss" }[sk.tier] || "rare"); t.textContent = sk.tier; card.classList.add("skin--" + t.className.split("--")[1]); name.prepend(t); }
+      if (sk.tier) { const t = document.createElement("small"); t.className = "skin__tier skin__tier--" + ({ 희귀: "rare", 전설: "epic", 신화: "myth", 보스: "boss" }[sk.tier] || "rare"); t.textContent = sk.tier; card.classList.add("skin--" + t.className.split("--")[1]); } // (12-01: its border's colour only; the grade's word over the name only said the tab's again)
       const b = document.createElement("button"); b.type = "button";
       if (SKIN === sk) { b.textContent = "입는 중"; b.disabled = true; }
       else if (owned.has(id)) { b.textContent = "입기"; b.addEventListener("click", () => { wear(id); renderShop(); }); }
       else if (sk.coin) { b.textContent = `엽전 ${fmt(sk.coin)}`; if (coins < sk.coin) b.classList.add("is-short"); b.addEventListener("click", () => askBuy(id)); } // asked first; short: it says by how much
-      else if (sk.earn) { b.textContent = sk.earn; b.disabled = true; }
+      else if (sk.earn) { b.textContent = sk.earn; b.disabled = true; b.classList.add("is-earn"); } // (12-01: grey words, no frame: it looked a button and did nothing)
       else if (prices[sk.sku]) { b.textContent = prices[sk.sku]; b.addEventListener("click", () => buySkin(id, b)); }
-      else { b.textContent = "토스 앱에서"; b.disabled = true; }
+      else { b.textContent = "지금은 살 수 없어요"; b.disabled = true; b.classList.add("is-earn"); } // (12-01: only the plain web comes here, where nothing is sold, and "앱에서만 팔아요" named no app; grey words as the earned ones, not a dead button)
       card.append(pv, name, b); grid.append(card);
     }
     if (pages.length > 1) { // a short last page keeps the height of a full one
@@ -16040,13 +15996,13 @@ sdk.initializeAsync()
     b.disabled = true; b.textContent = "결제 중";
     try { await platform().buy(sk.sku, () => { grantSkin(id); return true; }); } catch { /* told below */ }
     if (owned.has(id)) wear(id);
-    $("shopNote").textContent = owned.has(id) ? `${sk.name}${josa(sk.name, "을", "를")} 입었다.` : "결제가 되지 않았다.";
+    $("shopNote").textContent = owned.has(id) ? `${sk.name}${josa(sk.name, "을", "를")} 사서 입었어요.` : "결제가 안 됐어요.";
     renderShop();
   }
   async function buyNoAds(b) {
     b.disabled = true; b.textContent = "결제 중";
     try { await platform().buy(NOADS.sku, () => { grantNoAds(); return true; }); } catch { /* told below */ }
-    $("shopNote").textContent = noAds ? "이제 광고가 나오지 않는다." : "결제가 되지 않았다.";
+    $("shopNote").textContent = noAds ? "이제 광고가 안 나와요." : "결제가 안 됐어요.";
     renderShop();
   }
   $("shopOpen").addEventListener("click", () => {
@@ -16076,16 +16032,21 @@ sdk.initializeAsync()
   // (300,000) in about four weeks, half that with the 엽전 두 배 that comes with 광고 제거. Prices are unchanged.)
   // (11-25 제작자: "좀 더 올려줘 잘 살아남으면 많이 얻는 구조로": the pay per second climbs the longer a run lasts — 30 s
   // pays about 360, a minute 960, two minutes 2,880, three 5,760, against 150 / 300 / 600 / 900 before — a 간발 is worth
-  // more late in a run, and in 스테이지 모드 each stage cleared in a row in one run raises the pay of every one after it)
+  // more late in a run, and in 스테이지 모드 each stage cleared in a row in one run raised the pay of every one after it,
+  // till 12-01: now every stage cleared pays ECON.stage alike, stageClear)
+  // (12-01 제작자: "보상은 스테이지 하나당 1000코인이면 될꺼같은데? 1스테이지 다 꺠면 5000코인인거지": ECON.stage, and a
+  // stage cleared again pays again. The 11-08 pace above no longer holds: its dozen stages and two boss stages pay 14,000
+  // from the clears alone, and a 장 is some three minutes, so the clears alone reach 검성 in 60 장, about three hours of
+  // play. A 스테이지 모드 run's seconds and 간발 still pay on top, by its whole time G.st (payRun): one 장 in one run adds
+  // some 4,000 to 6,000 for its seconds, a ten-minute run 52,800, and the ad's 엽전 두 배 doubles only that (G.lastPay))
   const ECON = {
     perSecond: 8,   // a second's pay at the start of a run
     rampT: 30,      // ... and it rises by perSecond again every rampT seconds survived (timePay)
     perNear: 20,    // for every 간발, at the start of a run
     nearRampT: 60,  // ... and a whole perNear more every nearRampT seconds into it
     hard: 1.5,      // 하드모드 pays half again
-    chapter: 300,   // each story chapter passed, and each boss stage of 스테이지 모드
-    stage: 60,      // each other stage of 스테이지 모드
-    streak: 0.1,    // each stage already cleared in this run adds a tenth to the next one's pay
+    chapter: 300,   // each story chapter passed, and a 보스전 won (× BOSS_PAY)
+    stage: 1000,    // each stage of 스테이지 모드 cleared, its X-5 too: 5,000 a 장 (12-01 제작자; was 60, an X-5 300, a tenth more for each in a row)
     // (11-25 제작자: "일일 도전과제 다 빼고": the day's first visit (daily, 300) and its three 수련 (drill, 400 each) pay no more)
   };
   // (11-25 제작자: "일단 봐보게 DEV는 코인 무한으로": in ?dev the purse never runs out and is never saved, so the real one is
@@ -16151,19 +16112,22 @@ sdk.initializeAsync()
     G.gain = g.earned + g.drills + g.chap;
     G.gainParts = [];
     if (g.drills) G.gainParts.push(`수련 +${g.drills}`);
-    if (g.chap) G.gainParts.push(`${G.stageRun ? "스테이지" : "장"} +${g.chap}`);
+    if (g.chap) G.gainParts.push(`${G.stageRun ? "스테이지" : "장"} +${fmt(g.chap)}`); // (12-01: thousands now, "+5,000" as the total reads)
     renderGain();
   }
   function renderGain() {
     const i = document.createElement("i"); i.className = "coin"; i.setAttribute("aria-hidden", "true");
-    const t = document.createElement("span"); t.textContent = `엽전 +${fmt(G.gain)}` + (G.gainParts.length ? ` (${G.gainParts.join(", ")})` : "");
-    $("coinGain").replaceChildren(i, t);
+    // (12-01: the total alone, and no line at all for 0. "(스테이지 +5,000)", "(두 배)" after it were read as riddles;
+    // G.gainParts is still kept, unshown)
+    const t = document.createElement("span"); t.textContent = `엽전 +${fmt(G.gain)}`;
+    $("coinGain").replaceChildren(i, t); $("coinGain").hidden = !(G.gain > 0);
   }
   // 엽전 두 배, for an ad watched to the end. Offered only when 이어하기 isn't, so there's never two ad buttons at once.
   function syncDouble() {
     const b = $("double");
     b.hidden = !$("revive").hidden || G.doubled || !(G.lastPay > 0) || !platform().rewardReady();
-    b.disabled = false; b.dataset.state = ""; b.textContent = `광고 보고 엽전 두 배 (+${fmt(G.lastPay || 0)})`;
+    // (12-01: "두 배" beside a number not the line's total puzzled; "+46" right under 엽전 +46 read as that same 46: N개 더)
+    b.disabled = false; b.dataset.state = ""; b.textContent = `광고 보고 엽전 ${fmt(G.lastPay || 0)}개 더 받기`;
   }
   $("double").addEventListener("click", async () => {
     const b = $("double");
@@ -16185,9 +16149,11 @@ sdk.initializeAsync()
     if (!sk.coin || (GEAR[id] ? gearOwned.has(id) : owned.has(id))) return;
     const short = coins < sk.coin;
     if (GEAR[id]) drawGearPreview($("shopAskPv"), sk, sk.slot); else drawSkinPreview($("shopAskPv"), sk);
-    $("shopAskQ").textContent = short ? `엽전이 ${fmt(sk.coin - coins)}개 모자라다` : `${sk.name}${josa(sk.name, "을", "를")} 살까?`;
-    $("shopAskSub").textContent = `필요한 엽전 ${fmt(sk.coin)}개, 가진 엽전 ${fmt(coins)}개`;
-    $("shopAskYes").hidden = short; $("shopAskNo").textContent = short ? "확인" : "그만두기";
+    // (12-01 제작자: "해요체로 바꾸기") the question in the button's own word, 구매하기; under it what is left after, and
+    // nothing under a short purse (what you have is shown on the shop)
+    $("shopAskQ").textContent = short ? `엽전이 ${fmt(sk.coin - coins)}개 모자라요` : `${sk.name}${josa(sk.name, "을", "를")} 구매할까요?`;
+    $("shopAskSub").textContent = short ? "" : `엽전 ${fmt(sk.coin)}개를 쓰면 ${fmt(coins - sk.coin)}개가 남아요.`; $("shopAskSub").hidden = short;
+    $("shopAskYes").hidden = short; $("shopAskNo").textContent = short ? "확인" : "취소";
     askingFor = short ? null : id;
     $("shopAsk").hidden = false; (short ? $("shopAskNo") : $("shopAskYes")).focus();
     if (short) sfx.warn();
@@ -16200,16 +16166,16 @@ sdk.initializeAsync()
     const g = GEAR[id];
     if (g) { // a 꾸미기 thing: 엽전 only, worn at once in its slot
       if (!g.coin || gearOwned.has(id)) return;
-      if (coins < g.coin) { $("shopNote").textContent = `엽전이 ${fmt(g.coin - coins)}개 모자라다. ${g.name}${josa(g.name, "은", "는")} 엽전 ${fmt(g.coin)}개.`; sfx.warn(); return; }
+      if (coins < g.coin) { $("shopNote").textContent = `엽전이 ${fmt(g.coin - coins)}개 모자라요.`; sfx.warn(); return; } // (12-01 제작자: "해요체로 바꾸기"; askBuy tells a short purse first)
       addCoins(-g.coin); gearGrant(id); gearWear(g.slot, id); sfx.coin();
-      $("shopNote").textContent = `${g.name}${josa(g.name, "을", "를")} 장착했다. 엽전 -${fmt(g.coin)}`;
+      $("shopNote").textContent = `${g.name}${josa(g.name, "을", "를")} 사서 장착했어요.`;
       return renderShop();
     }
     const sk = HERO_SKINS[id];
     if (!sk.coin || owned.has(id)) return;
-    if (coins < sk.coin) { $("shopNote").textContent = `엽전이 ${fmt(sk.coin - coins)}개 모자라다. ${sk.name}${josa(sk.name, "은", "는")} 엽전 ${fmt(sk.coin)}개.`; sfx.warn(); return; }
+    if (coins < sk.coin) { $("shopNote").textContent = `엽전이 ${fmt(sk.coin - coins)}개 모자라요.`; sfx.warn(); return; }
     addCoins(-sk.coin); grantSkin(id); wear(id); sfx.coin();
-    $("shopNote").textContent = `${sk.name}${josa(sk.name, "을", "를")} 입었다. 엽전 -${fmt(sk.coin)}`;
+    $("shopNote").textContent = `${sk.name}${josa(sk.name, "을", "를")} 사서 입었어요.`;
     renderShop();
   }
   addCoins(0);
@@ -16233,7 +16199,7 @@ sdk.initializeAsync()
     for (const id of ["rankStart", "rankOver"]) {
       const box = $(id);
       box.hidden = (!online && !rankNote) || (id === "rankOver" && G.story); // the 명부 is for the training modes
-      box.querySelector("h2").textContent = "죽림 명부 (무한 모드)";
+      box.querySelector("h2").innerHTML = "죽림 명부 <small>무한 모드</small>"; // (12-01: the mode small and grey beside it, not in brackets; a space between, or a screen reader read 명부무한)
       const ol = box.querySelector("ol");
       ol.replaceChildren();
       rows.forEach((r, i) => {
@@ -16244,7 +16210,7 @@ sdk.initializeAsync()
         const t = document.createElement("span"); t.textContent = r.best.toFixed(2) + "초";
         li.append(n, nk, t); ol.append(li);
       });
-      box.querySelector(".rank__note").textContent = rankNote || (rows.length ? "" : "아직 아무도 없다.");
+      box.querySelector(".rank__note").textContent = rankNote || (rows.length ? "" : "아직 기록이 없어요.");
     }
   }
   function take(mode, data) {
@@ -16271,12 +16237,12 @@ sdk.initializeAsync()
   async function refresh(mode = shown) {
     if (API_BASE === null) return;
     try { take(mode, await api(mode)); }
-    catch { if (!online) { rankNote = "명부를 불러오지 못했다."; renderRank(); } }
+    catch { if (!online) { rankNote = "명부를 불러오지 못했어요."; renderRank(); } }
   }
   async function submit(mode, score) { // always sent: the server keeps each name's best, so a new name gets its own row
     if (!(score > 0) || API_BASE === null) return;
     try { take(mode, await api(mode, { nick: ($("nick").value || "무명 검객").slice(0, 10), best: score, stage: G.stage })); }
-    catch { rankNote = "명부에 이름을 올리지 못했다."; renderRank(); }
+    catch { rankNote = "기록을 올리지 못했어요."; renderRank(); }
   }
   refresh("normal");
   setInterval(() => { if (G.mode !== "play" && !document.hidden) refresh(shown); }, 15000);
