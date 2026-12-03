@@ -14,9 +14,9 @@
   // always the build last deployed. A reload within the minute stays put.
   (() => { const q = new URLSearchParams(location.search); if (!q.has("dev") || Date.now() - (Number(q.get("v")) || 0) < 60000) return; q.set("v", Date.now()); location.replace(location.pathname + "?" + q + location.hash); })();
 </script>
-<title>강호 피하기</title>
+<title>죽림비살: 강호 피하기</title>
 <meta name="description" content="날아오는 칼을 피해 오래 버티는 무협 게임이에요.">
-<meta property="og:title" content="강호 피하기">
+<meta property="og:title" content="죽림비살: 강호 피하기">
 <meta property="og:description" content="날아오는 칼을 피해 오래 버티는 무협 게임이에요.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#efe6d2">
@@ -294,7 +294,7 @@
 <script>setTimeout(() => document.getElementById("osBoot")?.remove(), 10000);</script>
 
 <div id="app">
-  <canvas id="cv" aria-label="강호 피하기 게임 화면"></canvas>
+  <canvas id="cv" aria-label="죽림비살: 강호 피하기 게임 화면"></canvas>
 
   <div class="hud" id="hud" hidden>
     <div class="hud__time"><span id="time">0.00</span><small>초</small></div>
@@ -310,7 +310,7 @@
 
   <div class="screen" id="start">
     <section class="slip" data-seal="竹">
-      <h1 class="title">강호 피하기<small>江湖</small></h1>
+      <h1 class="title">죽림비살<small>강호 피하기</small></h1>
       <p class="lead">청죽문이 불탄 어느 밤, 살아남은 제자는 너&nbsp;하나</p>
       <p class="who"><span>검객</span><b id="whoName"></b><button type="button" class="link" id="nickEdit">이름 바꾸기</button></p>
       <div class="modes">
@@ -15767,9 +15767,9 @@ sdk.initializeAsync()
   const tapOnce = () => { const t = performance.now(); if (t - growthTapAt < 1500) return false; growthTapAt = t; return true; };
   $("shareRun").addEventListener("click", () => {
     if (!tapOnce()) return;
-    const text = G.bestNow ? `강호 피하기 무한 모드에서 ${$("score").textContent}초로 신기록을 세웠다` // (12-01: no "!" nor "너도 도전해 봐",
-      : G.stageRun ? `강호 피하기 스테이지 모드에서 ${stageDef(G.sg).label} ${stageDef(G.sg).world.name}까지 갔다` // and the stage's place: 3-5 alone told a friend nothing)
-      : `강호 피하기 ${MODE_NAME[G.kind] || "무한 모드"}에서 ${$("score").textContent}초 버텼다`;
+    const text = G.bestNow ? `죽림비살: 강호 피하기 무한 모드에서 ${$("score").textContent}초로 신기록을 세웠다` // (12-01: no "!" nor "너도 도전해 봐",
+      : G.stageRun ? `죽림비살: 강호 피하기 스테이지 모드에서 ${stageDef(G.sg).label} ${stageDef(G.sg).world.name}까지 갔다` // and the stage's place: 3-5 alone told a friend nothing)
+      : `죽림비살: 강호 피하기 ${MODE_NAME[G.kind] || "무한 모드"}에서 ${$("score").textContent}초 버텼다`;
     logRun("share_tap", {}); reviewAway = true;
     if (typeof platform().share === "function") tell("share", text);
     else if (shareHere()) webShare(text).catch(() => { /* closed without sharing */ });
