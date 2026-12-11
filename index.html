@@ -1249,6 +1249,9 @@ sdk.initializeAsync()
   // (발도, 십자 발도, 죽순, 도죽, 그림자, 삼연참, 일섬, the bamboo) stays, a little rarer now the masters come too ("같이 두고 조금 덜기")
   const ENDLESS_GONE = new Set(["line", "burst", "spiral", "rain", "flick"]);
   const SHARED_THIN = 1.3;
+  // (12-11 제작자: "10초에서 30초가 너무 밍밍한데", "패턴 나오는 주기를 10퍼 줄여볼까 무한모드에서") 무한 모드 only: every wait
+  // between its attacks (the shared ones, the masters' three, the big moves) a tenth shorter; the bamboo stays as it was
+  const ENDLESS_TEMPO = 0.9;
   // a master's three, at a stage's own rates but further apart (KIT_GAP), each master rarer the more are in (KIT_CROWD: all
   // nineteen together come about twice as thick as one), and never closing past a floor that eases down from 120 s to 540 s
   // (so the run keeps getting harder after the shared waits bottom out); two steady throws never on one beat (11-23 "서로
@@ -11880,7 +11883,7 @@ sdk.initializeAsync()
     G.rt += dt;
     G.t += dt * (hard() ? HARD.clock : 1);
     const rare = G.kind === "normal" ? RARE : 1;
-    const er = endlessRun(), thin = er ? SHARED_THIN : 1; // (무한 모드: masters in the 段, its own attacks a little rarer)
+    const er = endlessRun(), thin = er ? SHARED_THIN * ENDLESS_TEMPO : 1; // (무한 모드: masters in the 段, its own attacks a little rarer)
     const st = er ? Math.floor(G.t / MASTER_SEG) : stageIndex(G.t);
     if (st !== G.stage) {
       G.stage = st; showBanner(er ? endlessInfo(st) : stageInfo(st)); sfx.stage();
@@ -11905,7 +11908,7 @@ sdk.initializeAsync()
       G.timers[k] -= adt;
       if (G.timers[k] <= 0 && onBeat(k)) {
         PAT(k).spawn(); G.beat = BEAT_GAP;
-        G.timers[k] = PAT(k).every() * KIT_GAP * Math.max(1, kitPaceMin() / pace()) * (1 + KIT_CROWD * (G.joined - 1));
+        G.timers[k] = PAT(k).every() * KIT_GAP * ENDLESS_TEMPO * Math.max(1, kitPaceMin() / pace()) * (1 + KIT_CROWD * (G.joined - 1));
       }
     }
     // the big moves take turns; in 광란 two can come at once
