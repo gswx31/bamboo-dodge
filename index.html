@@ -143,6 +143,11 @@
   .mode--main { background: var(--seal); border-color: var(--seal); } /* the game itself, first of the four */
   .mode--hard { background: #4a1410; border-color: #4a1410; }
   .mode--mon { background: #2f6b4a; border-color: #2f6b4a; }
+  /* 주간 무한 모드 (12-24; the raid's button till that afternoon): across both columns, ink and gold, a slow sheen along it */
+  .mode--raid { grid-column: 1 / -1; min-height: 56px; background: linear-gradient(100deg, #1d1a17 0%, #4a3410 50%, #1d1a17 100%); background-size: 220% 100%; border-color: #c9a24a; color: #f3dfa4; animation: raidSheen 5s ease-in-out infinite; }
+  .mode--raid b { letter-spacing: .12em; }
+  @keyframes raidSheen { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+  @media (prefers-reduced-motion: reduce) { .mode--raid { animation: none; } }
   .rank__tabs { display: flex; gap: 6px; margin: -2px 0 6px; }
   .rank__tabs button { font: inherit; font-size: 13px; padding: 3px 10px; border: 1px solid var(--ink-soft); background: transparent; color: var(--ink-soft); cursor: pointer; border-radius: 0; }
   .rank__tabs button.is-on { border-color: var(--ink); background: var(--ink); color: var(--slip); }
@@ -253,7 +258,7 @@
   .shop-ask__sub { margin: 0; font-size: 13px; color: var(--ink-soft); }
   .shop-ask__row { display: flex; gap: 8px; width: 100%; }
   .shop-ask__row .btn { flex: 1; font-size: 16px; padding: 10px; }
-  .skin--epic { border-color: #6a3fae; } .skin--myth { border-color: #b8902e; box-shadow: inset 0 0 0 1px #e8c66a; }
+  .skin--epic { border-color: #6a3fae; } .skin--myth { border-color: #b8902e; box-shadow: inset 0 0 0 1px #e8c66a; } .skin--week { border-color: #1d1a17; box-shadow: inset 0 0 0 2px #c9a24a; }
   .skin button { font: inherit; font-size: 13px; width: 100%; padding: 6px 4px; cursor: pointer; border-radius: 0; border: 1.5px solid var(--ink); background: var(--ink); color: var(--slip); }
   .skin button:disabled { background: transparent; color: var(--ink-soft); border-color: var(--ink-soft); cursor: default; } .skin button.is-earn { border-color: transparent; word-break: keep-all; }
   /* (12-01: 없음 has no words under its name now, and the card's spare height went into its button, 4 to 7 px taller than
@@ -317,6 +322,7 @@
         <button class="mode mode--story" id="story" hidden><b>스토리모드</b><small id="storySub" hidden></small></button>
         <button class="mode mode--main" id="goStage"><b>스테이지 모드</b><small id="stageSub" hidden></small></button>
         <button class="mode" id="goNormal"><b>무한 모드</b></button>
+        <button class="mode mode--raid" id="goWeekly"><b>주간 무한 모드</b><small id="weekSub"></small></button>
       </div>
       <button class="link" id="storyNew" hidden>스토리모드 처음부터</button>
       <div class="lvl" id="stageLvl" hidden>
@@ -414,6 +420,7 @@
         <span class="result__time"><span id="score">0.00</span><small id="scoreUnit">초</small></span>
         <span class="result__meta" id="meta"></span>
         <span class="result__best" id="best"></span>
+        <span class="result__meta" id="weekRank" hidden></span>
         <span class="result__coin" id="coinGain"></span>
       </div>
       <button class="btn btn--revive" id="revive" hidden>광고 보고 이어하기</button>
@@ -1104,7 +1111,7 @@ sdk.initializeAsync()
     glare: { bpm: 84, scale: "cold", ost: [_, _, _, _, 9, _, _, _, _, _, _, _, 8, _, _, _], harm: [0], boom: [0, 8], wood: [], shk: 0, mel: false, trem: true, bell: true }, // almost nothing but a pulse and the temple bell: an abbot at prayer (11-20: 천수)
     final: { bpm: 138, scale: "dark", ost: [5, 3, 5, 6, 5, 3, 5, 7, 5, 3, 5, 6, 4, 3, 2, 1], harm: [0, 0, -1, 1], boom: [0, 3, 6, 8, 11, 14], wood: [4, 10, 12], shk: 2, gongEvery: 1, canon: 4, low: true },
   };
-  const bossSong = () => (G.mode === "play" && G.boss && G.phase !== "bossDown" && BOSS_MUSIC[G.boss.def.sig]) || null;
+  const bossSong = () => (G.mode === "play" && G.weekly && BOSS_MUSIC[G.weekly.b.def.sig]) || (G.mode === "play" && G.boss && G.phase !== "bossDown" && BOSS_MUSIC[G.boss.def.sig]) || null;
   // (11-10 제작자: "스테이지별로 브금도 달라지면 어떨까") a 장's stages play its master's song, lighter: slower, its drums thinned
   // to the downbeats, no woodblock, rattle, canon or clang; then the boss fight brings the same song in full, a gong first
   const stageSongs = {};
@@ -1151,23 +1158,23 @@ sdk.initializeAsync()
   const WARN_MIN = 0.57; // no warning shorter than this, in seconds by the wall clock (stepWorld; 0.55 and a frame to spare)
   const STAGES = [
     { at: 0, name: "一段 · 첫 칼" },
-    { at: 8, name: "二段 · 발도" },
+    { at: 8, name: "二段 · 매화" }, // (12-24 저녁: a 段's name is what it brings, ENDLESS_KINDS and ENDLESS_BIG)
     { at: 16, name: "三段 · 죽순" },
     // (11-23 제작자: "움직임을 제한하는 패턴을 최대한 빼줬으면": 장풍, a palm sweeping a lane across the whole field, and 천잠사,
     // wires that shut the field off for three seconds, are gone from 죽림 수련. 四段 opens 도죽 in 장풍's place; 탄지신통, which
     // opened unannounced at 36, is pushed later to open 八段 in 천잠사's place. Every 段 keeps its number and time)
-    { at: 24, name: "四段 · 도죽" },
-    { at: 32, name: "五段 · 그림자" },
-    { at: 40, name: "六段 · 칼바람" },
-    { at: 48, name: "七段 · 십자 발도" }, // (11-10: 따라붙는 칼 is gone from the game; 십자 발도 opens here, not at 72)
-    { at: 56, name: "八段 · 탄지신통" }, // (11-10: 천라지망 is gone from the game, "비슷한 맥락" as 사자후; 천잠사 opened here instead of at 68, and is gone too: 11-23)
-    { at: 64, name: "九段 · 칼비" },
-    { at: 72, name: "十段 · 삼연참" },
+    { at: 24, name: "四段 · 먹방울" },
+    { at: 32, name: "五段 · 낙관" },
+    { at: 40, name: "六段 · 윤참" },
+    { at: 48, name: "七段 · 바둑" }, // (11-10: 따라붙는 칼 is gone from the game; 십자 발도 opens here, not at 72)
+    { at: 56, name: "八段 · 노도" }, // (11-10: 천라지망 is gone from the game, "비슷한 맥락" as 사자후; 천잠사 opened here instead of at 68, and is gone too: 11-23)
+    { at: 64, name: "九段 · 메질" },
+    { at: 72, name: "十段 · 태극" },
     // (11-17 제작자: "레이저가 12시에서 5시로 쓸고가면서 레이저 나오는 패턴… 너무 짜치고 별로같아 빼줘 모든곳에서": 十一段 · 검기,
     // the rotating blade, is gone from the game; "일단 좀 멋있는 발도패턴 넣든지 해주고": 十一段 opens with 일섬 in its place,
     // so every 段 has its number and time as before the 검기 went, and the 명부's 段 mean what they meant)
     { at: 80, name: "十一段 · 일섬" },
-    { at: 88, name: "十二段 · 터지는 칼" }, // last of all, just before 광란
+    { at: 88, name: "十二段 · 연못" }, // last of all, just before 광란
     { at: FRENZY, name: "十三段 · 광란" },
   ];
   // no time limit: past 광란 a new 段 opens every 30 s, for as long as you last, a little harder each time
@@ -1209,6 +1216,8 @@ sdk.initializeAsync()
     minions: [], // (11-11) a stage's master's men, there while its lesser move is thrown (minionCast): only a look, they cut nothing
     flash: 0, flashC: "255,250,235", zoom: 0, stopT: 0, dark: 0,
     bigT: 0, lastBig: "",
+    weekly: null, // (12-24) 주간 무한 모드's run: its week, whose it is, its order of 段, what is open
+    hist: [], holdTo: 0, calmT: 0, queue: [], queueAt: 0, bare: [], // (12-24) the shapes (cls) last thrown; till when a ground move holds the other hands (G.rt); how long yet the bamboo is thinner; moves to come one straight after another; the places a ground move leaves you to stand in, and when (crossesBare)
     bigSeen: new Set(), callout: null, // which big moves this run has shown; the technique name being called out
     // 검객전 (story): chapter, phase, chapter clock, story clock, the boss, lines being spoken, the title card
     story: false, ch: 0, phase: "", pt: 0, ct: 0, st: 0, boss: null, lines: [], lineI: 0, lineT: 0, onLines: null, card: null, cine: 0, safe: false, cleared: false,
@@ -1226,6 +1235,8 @@ sdk.initializeAsync()
 
   function reset() {
     Object.assign(G, {
+      weekly: null, hist: [], holdTo: 0, calmT: 0, queue: [], queueAt: 0, bare: [], // (주간 무한 모드: startEndless sets its week after this)
+      raid: null, raidOver: null, // (주간 레이드: every run starts without one; startRaid sets its own after this)
       t: 0, rt: 0, bonus: 0, near: 0, combo: 0, comboT: 0, stage: 0, slow: 1, slowT: 0, shake: 0,
       shots: [], warns: [], cuts: [], hazards: [], parts: [], texts: [], decals: [], snaps: [], timers: {}, dieT: 0, minions: [],
       flash: 0, zoom: 0, stopT: 0, dark: 0, bigT: 0, lastBig: "",
@@ -1249,6 +1260,35 @@ sdk.initializeAsync()
   // (발도, 십자 발도, 죽순, 도죽, 그림자, 삼연참, 일섬, the bamboo) stays, a little rarer now the masters come too ("같이 두고 조금 덜기")
   const ENDLESS_GONE = new Set(["line", "burst", "spiral", "rain", "flick"]);
   const SHARED_THIN = 1.3;
+  // (12-24 제작자: "일반 모드에 보스만 나오는데 이 방식이 아니라, 예전 방식대로") 무한 모드 is 죽림 수련's 段 again, not the masters
+  // by turns, and every 段 keeps its number and time. The masters' code stays behind ENDLESS_MASTERS.
+  // (the same day, after playing it twice: "무한모드 해보니까 뭐 발도 이펙트만 다르지 패턴이 저거 하나뿐이라 좀 밍밍하네 넣을만한거
+  // 해서 보강해줘", then "무한모드 좀 더 패턴 다양하게 못하나 발도 비슷한 패턴이 너무 많아") Counted over, twelve of its twenty
+  // things were one straight cut through you, whoever's it was, each dodged by the same step to its side. So now one pool of
+  // kinds serves every hand, each marked by what it asks of your feet (cls), and none is thrown while one of its cls is among
+  // the last three (pickKind). Of the straight cuts one 발도 is left here and 일섬 among the big ones (ENDLESS_BIG): 십자 발도,
+  // 그림자, 그림자 습격, 도죽, 삼연참, 번개 발도, 미끄럼 베기, 낙뢰참 and 이화 are rested in this mode, their code kept for the
+  // stages and the bosses. Seven moves new to the game open 段 of their own (groundMove): 매화 (stay in its heart, then leave
+  // it), 먹방울 (out, and back in), 낙관 (onto the seam of the seal), 바둑 (from point to free point), 노도 (let the waves come,
+  // and through into the one just broken), 태극 (over its curve, and back) and 연못 (onto a flower, or out of the pond). No
+  // small blade, nothing that follows you, nothing left lying on the ground. (run's f: is it this one's first time in the
+  // run? then a little slower)
+  const ENDLESS_KINDS = [
+    { from: 0, key: "c_lotus1", cls: "line", w: 0.7 }, { from: 0, key: "c_swords2", cls: "disc" },
+    { from: 8, key: "g_blossom", cls: "stay", k: 1.1, ground: true, run: (f) => shBlossom({ first: f }), name: ["梅花滿開", "매화만개"] },
+    { from: 24, key: "g_drop", cls: "inout", k: 1.1, ground: true, run: (f) => shDrop({ first: f }), name: ["潑墨", "발묵"] },
+    { from: 40, key: "c_jiryun1", cls: "arc", k: 1.2 },
+    { from: 48, key: "g_stones", cls: "grid", k: 1.15, ground: true, run: (f) => shStones({ first: f }), name: ["神之一手", "신의 한 수"] },
+    { from: 64, key: "c_myeongjang1", cls: "fan", k: 1.3 },
+    { from: 120, key: "c_gwae2", cls: "gap", k: 1.15 },
+    { from: 150, key: "c_crumble2", cls: "half", k: 1.25 },
+  ];
+  // when each steady hand comes in, and how much longer its waits are: 발도's old hand (8 s) and the three of the afternoon,
+  // so about as many throws as before at every moment, less while a ground move holds them (holdHands)
+  const ENDLESS_HANDS = [[0, 1], [8, 1.6], [40, 1], [64, 1.25]];
+  const ENDLESS_REST = new Set(["draw", "cross"]); // (죽림 수련's own 발도 and 십자 발도: 발도 is one of the kinds above now)
+  const calmK = () => (G.calmT > 0 ? 1.8 - 0.5 * clamp((G.t - 90) / 180, 0, 1) : 1); // (how much longer the bamboo's waits are while a ground move keeps you to a small place)
+  const ENDLESS_MASTERS = false;
   // (12-11 제작자: "10초에서 30초가 너무 밍밍한데", "패턴 나오는 주기를 10퍼 줄여볼까 무한모드에서") 무한 모드 only: every wait
   // between its attacks (the shared ones, the masters' three, the big moves) a tenth shorter; the bamboo stays as it was
   const ENDLESS_TEMPO = 0.9;
@@ -1296,7 +1336,67 @@ sdk.initializeAsync()
   // (독무, which slowed your feet, is gone: a dragging thumb never feels slowed, 11-06. 11-10 제작자: "사자후 패턴 그냥
   // 없애는게 좋은거같아, 저거 너무 피하는 구속을 줘서 피할 수 없게 만든다, 게임 전체적으로 빼버려", "천라지망도 그냥 빼버렸으면,
   // 비슷한 맥락": both are gone as attacks of their own, everywhere — rings that leave you one road out)
-  function runBig(b) { for (const k in G.timers) G.timers[k] = Math.max(G.timers[k], 1.4); /* the ordinary throws hold off a moment: one thing to read at a time */ G.lastBig = b.key; G.bigSeen.add(b.key); b.run(); G.dark = 1; sfx.taiko(); if (b.name) callout(...b.name); }
+  // 무한 모드's own big moves (12-24): 죽순 and 일섬 of the shared ones, the ground moves that take the whole field, and past
+  // 광란 two of the masters'. (The five gone on 11-30 were never to come back here, nor are 그림자, 도죽 and 삼연참 now: ENDLESS_KINDS)
+  const ENDLESS_BIG = [{ ...BIG.find((b) => b.key === "spikes"), cls: "disc" },
+    { from: 32, key: "g_seal", cls: "seam", ground: true, run: (f) => shSeal({ first: f }), name: ["落款", "낙관"] },
+    { from: 56, key: "g_wave", cls: "sweep", ground: true, run: (f) => shWave({ first: f }), name: ["怒濤", "노도"] },
+    { from: 72, key: "g_taiji", cls: "half", ground: true, run: (f) => shTaegeuk({ first: f }), name: ["太極陣", "태극진"] },
+    { ...BIG.find((b) => b.key === "iseom"), cls: "line" },
+    { from: 88, key: "g_lotus", cls: "shelter", ground: true, run: (f) => shLotus({ first: f }), name: ["蓮池", "연못"] },
+    { from: 180, key: "c_jiryun3", cls: "arc", run: () => { CONCEPT.c_jiryun3.spawn(); return null; }, name: ["回身斬", "회신참"] },
+    { from: 210, key: "c_myeongjang3", cls: "fan", run: () => { CONCEPT.c_myeongjang3.spawn(); return null; } }];
+  function runBig(b) {
+    for (const k in G.timers) G.timers[k] = Math.max(G.timers[k], 1.4); // the ordinary throws hold off a moment: one thing to read at a time
+    const first = !G.bigSeen.has(b.key); G.lastBig = b.key; G.bigSeen.add(b.key);
+    if (b.cls) { noteCls(b.cls); const r = groundRun(b, first); if (r && r.free) holdHands(r.free); } else b.run();
+    G.dark = 1; sfx.taiko(); if (b.name) callout(...b.name);
+  }
+  // ---- 무한 모드 and 주간 무한 모드: what a hand throws next (12-24). A kind just opened first; else any whose shape for the
+  // feet (cls) is not among the last three thrown (fewer, while few are open), a kind with a smaller w a little seldomer
+  function noteCls(c) { G.hist.push(c); if (G.hist.length > 4) G.hist.shift(); }
+  function pickKind(open, fresh) {
+    if (fresh) return fresh;
+    for (let back = Math.min(3, new Set(open.map((x) => x.cls)).size - 1); back >= 0; back--) {
+      const bar = back ? G.hist.slice(-back) : [], pool = open.filter((x) => !bar.includes(x.cls));
+      if (!pool.length) continue;
+      let r = Math.random() * pool.reduce((a, x) => a + (x.w || 1), 0);
+      for (const x of pool) if ((r -= x.w || 1) <= 0) return x;
+      return pool[pool.length - 1];
+    }
+    return open[0];
+  }
+  function groundRun(x, first) { try { return x.ground ? x.run(first) : x.run(); } catch { PAT("c_swords2").spawn(); return null; } } // (one that fails to be laid never stops the run: 솟는 칼 in its place)
+  // one throw. A ground move holds the other hands till it lets you go, and is called by its name the first time in a run
+  function throwKind(x) {
+    const r = x.run ? groundRun(x, !G.bigSeen.has(x.key)) : (PAT(x.key).spawn(), null);
+    noteCls(x.cls);
+    if (x.name && !G.bigSeen.has(x.key)) { G.dark = 1; sfx.taiko(); callout(...x.name); }
+    G.bigSeen.add(x.key);
+    if (r && r.free) holdHands(r.free);
+    return r;
+  }
+  // the hands wait while a ground move keeps you in one place (its last beat `free` s away): they may light theirs a breath
+  // before it lands, so nothing falls on you while you have nowhere to go. Past 광란 that breath grows to a second by 270 s
+  // (and the bamboo thins less, calmK): a step aside within the bare place, and it goes on getting harder
+  function holdHands(free) {
+    const w = free - (0.35 + 0.65 * clamp((G.t - 90) / 180, 0, 1));
+    for (const k in G.timers) if (k !== "bamboo") G.timers[k] = Math.max(G.timers[k], w / EASE);
+    G.bigT = Math.max(G.bigT, (free + 0.2) / EASE); G.holdTo = Math.max(G.holdTo, G.rt + w);
+  }
+  // one ground move straight after another (연환): with chance p, one of another shape, as the first lets you go
+  function chainOn(r, x, open, p) {
+    if (!(r && r.free) || G.queue.length || Math.random() >= p) return;
+    const next = open.filter((y) => y.ground && y.cls !== x.cls); if (!next.length) return;
+    G.queue.push(next[Math.floor(Math.random() * next.length)]); G.queueAt = G.rt + r.free - 0.1;
+  }
+  function stepQueue() { // (while any are still to come the hands wait; the bamboo goes on)
+    if (!G.queue.length) return;
+    for (const k in G.timers) if (k !== "bamboo") G.timers[k] = Math.max(G.timers[k], 0.5);
+    G.bigT = Math.max(G.bigT, 0.7);
+    if (G.rt < G.queueAt) return;
+    const r = throwKind(G.queue.shift()); G.queueAt = G.rt + (r && r.free ? r.free : 1.4) - 0.1;
+  }
   // a technique's name, called out as it is used: great hanja, its reading beneath
   function callout(h, k) { G.callout = { h, k, at: performance.now() }; }
 
@@ -1343,11 +1443,26 @@ sdk.initializeAsync()
   }
   // 죽림 수련's bamboo spears: no warning, that is the old game — read them as they come
   function spawnBamboo(drift) { // (`drift`: a boss's backdrop — never from the bottom, and not its 비기's)
-    const [x, y] = edgePoint(drift);
-    const aim = Math.atan2(P.y - y, P.x - x) + rnd(-0.45, 0.45) * (Math.random() < 0.6 ? 1 : 2.2);
-    const sp = S * rnd(0.42, 0.62) * (1 + G.t / 160), len = S * rnd(0.08, 0.12), loud = Math.random() < 0.25;
+    let x, y, aim, sp, len, loud;
+    for (let i = 0; i < 6; i++) { // (cast again if it would go through a place a ground move leaves you to stand in: crossesBare)
+      [x, y] = edgePoint(drift);
+      aim = Math.atan2(P.y - y, P.x - x) + rnd(-0.45, 0.45) * (Math.random() < 0.6 ? 1 : 2.2);
+      sp = S * rnd(0.42, 0.62) * (1 + G.t / 160); len = S * rnd(0.08, 0.12); loud = Math.random() < 0.25;
+      if (!crossesBare(x, y, aim, reachable(x, y, sp, 0.55), len)) break;
+    }
     const go = () => { driftMark(shoot("bamboo", x, y, aim, reachable(x, y, sp, 0.55), { len, r: S * 0.006 }), drift); if (loud) sfx.whoosh(); };
     go(); // (11-08: "기본 대나무는 워닝사인 안 줬으면": bamboo comes unannounced everywhere, the old game's way — no sign, no wait)
+  }
+  // (12-24) would a spear out of (x, y) go through a place a ground move leaves you to stand in, while you must be there
+  // (G.bare)? Past 150 s one now and then does all the same: a step aside within that place
+  function crossesBare(x, y, aim, sp, len) {
+    if (!G.bare.length || Math.random() < 0.6 * clamp((G.t - 150) / 200, 0, 1)) return false;
+    const v = sp * (1 + Math.min(1.2, endless() * 0.07)), ux = Math.cos(aim), uy = Math.sin(aim); // (as shoot() throws it)
+    return G.bare.some((b) => {
+      const dx = b.x - x, dy = b.y - y, off = Math.abs(dx * uy - dy * ux), r = b.r + S * 0.015; if (off >= r) return false;
+      const mid = dx * ux + dy * uy, half = Math.sqrt(r * r - off * off) + len;
+      return G.rt + (mid + half) / v > b.from && G.rt + (mid - half) / v < b.to;
+    });
   }
   function driftMark(s, drift) { if (drift) { delete s.sig; s.drift = true; } } // (the backdrop is not the 비기's: 破 leaves it be, and a 비기 doesn't wait for it to clear)
   function spawnLine() {
@@ -1878,6 +1993,7 @@ sdk.initializeAsync()
     G.warns = []; G.hazards = []; G.cuts = []; G.snaps = []; G.parts = G.parts.filter((p) => p.kind !== "thrower");
     for (const m of G.minions) { m.casts = []; m.swing = null; } // (11-16: the stage's man stays, as a master would, its throws gone with the rest; a cut one goes on to ink)
     G.timeK = 1; G.bossK = 1; G.freezeT = 0; G.killLine = null; G.cutin = null; // and whatever a 비기 had done to time is undone
+    G.queue = []; G.calmT = 0; G.holdTo = 0; G.bare = []; // (12-24: a ground move cleared off holds nothing any more, nor does what was to follow it come)
   }
   // something heavy lands: the world catches for a blink, the ground shakes, a ring of ink runs out from it
   function impact(x, y, power = 1, color = "#1d1a17", fx = true) {
@@ -2253,7 +2369,7 @@ sdk.initializeAsync()
     const tw = ctx.measureText(c.name[0]).width; if (tw > W * 0.58) fs = Math.floor((fs * W * 0.58) / tw); // (天下一劍, four characters, fit too)
     const k = still ? clamp((t - 0.08) / 0.3, 0, 1) : clamp((t - 0.15) / 0.42, 0, 1), rk = clamp((t - 0.48) / 0.14, 0, 1);
     const right = brushName(c.name[0], c.name[1], -dir * W * 0.05, -hB * 0.1, fs, k, rk, "#15110e", tint, still, c.seed);
-    sealStamp(right + fs * 0.42, -hB * 0.18, Math.max(22, fs * 0.5), ["終", "戰"], clamp((t - TS) / 0.07, 0, 1), still);
+    sealStamp(right + fs * 0.42, -hB * 0.18, Math.max(22, fs * 0.5), c.seal || ["終", "戰"], clamp((t - TS) / 0.07, 0, 1), still);
     ctx.restore();
     ctx.lineWidth = 3; ctx.strokeStyle = "#120e0c"; ctx.strokeRect(-L, yB - hB / 2, L * 2, hB);
     ctx.restore();
@@ -6431,7 +6547,7 @@ sdk.initializeAsync()
   let rjAt = null, rjNow = null; // (where his last cut left him: the next is drawn from the rim nearer it; rjNow: the cut he is at, drawn whole — every other lit one shows only his afterimage)
   const rjDef = () => (G.boss && G.boss.def.sig === "thunder" ? G.boss.def : BOSS_SET.find((d) => d.sig === "thunder"));
   function rjGone(t) { // he leaves his ground in a crack of lightning, out of reach, for t game s (his cuts carry him about the rims)
-    const b = G.boss; if (!b || b.def.sig !== "thunder") return;
+    const b = G.boss; if (!b || b.def.sig !== "thunder") { const k = wkHere("thunder"); if (k) { rjAt = [k.x, k.y]; weeklyGone(t); } return; } // (주간: he is at the head of the field, drawWeeklyBoss)
     const was = b.vanish > 0;
     b.vanish = b.home = Math.max(b.home || 0, t / (G.bossK || 1)); b.next = null;
     if (was) return;
@@ -6486,7 +6602,7 @@ sdk.initializeAsync()
     if (!ok.length) ok = pick((q) => q.r >= need);
     if (!ok.length) ok = [c.reduce((b, q) => (q.r > b.r ? q : b))];
     let a = ok[Math.floor(Math.random() * ok.length)].a, [s, f] = iseomEnds(tx, ty, a);
-    const from = at || (o.after && o.after.placed ? [o.after.ex, o.after.ey] : G.boss ? rjAt || [G.boss.x, G.boss.y] : null);
+    const from = at || (o.after && o.after.placed ? [o.after.ex, o.after.ey] : G.boss ? rjAt || [G.boss.x, G.boss.y] : wkHere("thunder") ? rjAt : null);
     if (at) { // (out of where he landed: from there, the way it lies through where you are going)
       const ux = Math.cos(a), uy = Math.sin(a), d0 = (at[0] - tx) * ux + (at[1] - ty) * uy;
       if (d0 > 0) { a += Math.PI; [s, f] = [f, s]; }
@@ -6496,7 +6612,7 @@ sdk.initializeAsync()
       if (flip) { a += Math.PI; [s, f] = [f, s]; }
     }
     w.x = tx; w.y = ty; w.ang = a; w.sx = s[0]; w.sy = s[1]; w.ex = f[0]; w.ey = f[1]; w.from = from; w.seedR = Math.floor(frnd(0, 997));
-    w.solid = !!G.boss && !o.ghost && !(o.after && G.warns.includes(o.after)); w.ghost = !!o.ghost; // (in a stage he waits up on the peak: his afterimage only)
+    w.solid = !!(G.boss || wkHere("thunder")) && !o.ghost && !(o.after && G.warns.includes(o.after)); w.ghost = !!o.ghost; // (in a stage he waits up on the peak: his afterimage only)
     if (w.solid) { w.solidAt = performance.now(); rjNow = w; }
     sfx.warn();
   }
@@ -6511,7 +6627,7 @@ sdk.initializeAsync()
     if (!w.ghost) rjAt = [w.ex, w.ey];
     for (const v of G.warns) if (v.rai && v.after === w && v.placed && !v.solid) { v.solid = true; v.solidAt = performance.now(); rjNow = v; } // (the next: he is there now)
     const lit = G.warns.some((v) => v !== w && v.placed && !(v.delay > 0));
-    sfx.slash(); buzz(22); flash("255,248,214", 0.22); G.shake = Math.max(G.shake, reduced ? 0 : lit ? 5 : 9);
+    sfx.slash(); buzz(22); flash("255,248,214", G.weekly ? 0.08 : 0.22); G.shake = Math.max(G.shake, reduced || G.weekly ? 0 : lit ? 5 : 9); // (12-24: in his week all but no flash and no shake, it comes too often there)
     later(0.13, () => sfx.sheath()); // (納刀: the click a beat after)
     if (reduced) return;
     G.stopT = Math.max(G.stopT, 0.035);
@@ -6794,6 +6910,7 @@ sdk.initializeAsync()
     fixed("mix", () => subAttack(d)); dv.subs = (dv.subs || 0) + 1;
   }
   function devStep(dt, realDt) {
+    if (G.raid) return raidStep(dt, realDt); // (주간 레이드: its own acts about the same fight)
     stepLines(realDt);
     if (!G.dev) return; // its last words just ended: back at the list already
     const dv = G.dev, f = G.fight; // (개발자 모드 '보기': DEV_VIEWS)
@@ -6807,6 +6924,1035 @@ sdk.initializeAsync()
     if (dv.chain && f && f.only && G.dev === dv && (f.only === "sub" ? dv.subs > DEV_CHAIN && f.subT < 0.4 : dv.spent >= DEV_CHAIN && f.sigT < 1.0)) return devBack(); // (just before the next would come)
     if (G.boss) moveBoss(realDt);
     G.safe = (G.phase !== "boss") || G.devInv;
+  }
+  // ---- 주간 레이드 (12-24 제작자: "추천 잘뜨게 고려해주고, 레이드 패턴을 주간 모드 해서 넣어줄래? 화려한 연출을 원하는거야
+  // 10대가 많이하니까"). The motif is 던파's raids and legions as the creator meant it on 11-16: "연출을 보고 모티브 삼으려고
+  // 했던거야, 대신 피하기만하는거고 … 기믹별로 해야하는 패턴이 있는건 아니고". So nothing to break, remember, find or
+  // carry: one master a week, woken (각성한 …), in three acts. Its fight is its 보스전 (bossFight, a level under at first:
+  // RAID.lift); its life stops at RAID.phases, the field clears and the next act comes in with a cut-in of its own
+  // (二幕, 三幕), then two raid moves of the week, all dodging, in the boss's colour (no white flash, no shake of their
+  // own: the creator gets motion-sick). In 三幕 one more raid move comes in place of its other attacks every RAID.mini
+  // seconds; then its 종전, its 마지막 발악 and the kill as in any fight. Three lives (a hit: RAID.hitCost seconds on the
+  // time, RAID.inv seconds untouchable), the week's best time kept on the phone (raidW<week>). The week turns at Monday
+  // 00:00 KST, for everyone at once. A weekly ranking would need the 명부 worker, which is not touched here.
+  // (12-24 오후: the creator played it and meant something else, "주간 무한 모드로 하고 무한모드처럼 가고자 하는거야, 목숨은 3개가
+  // 아닌 1개". The start button opens 주간 무한 모드 now (below this block) and nothing calls startRaid: the fight in three
+  // acts is left here unreached. Still used from here: the week's clock (RAID_EPOCH, RAID_WEEK, raidWeek) and the four raid
+  // moves (RP, rpShadows, rpCrosses, rpCleave, rpConverge))
+  const RAID = { secs: 66, lives: 3, hitCost: 5, phases: [0.6, 0.3], lift: [-1, 0, 1], pay: 3000, firstPay: 2000, inv: 1.6, entry: 1.4, mini: 13 };
+  const RAID_WEEK = 7 * 864e5, RAID_EPOCH = Date.UTC(2026, 11, 20, 15); // 2026-12-21 00:00 KST, a Monday: week 0
+  const RAID_ORDER = ["thunder", "charge", "mirror", "wheel", "fire", "veil", "glare", "swords", "twin", "shadow", "crumble", "void", "rain", "lotus", "time", "pendulum", "frost", "swarm", "drum"]; // (20-5 무명 is the ending's: not here)
+  const raidWeek = () => Math.max(0, Math.floor((Date.now() - RAID_EPOCH) / RAID_WEEK));
+  const raidBoss = (wk) => Math.max(0, BOSS_SET.findIndex((d) => d.sig === RAID_ORDER[wk % RAID_ORDER.length]));
+  function raidLeft() { const ms = RAID_EPOCH + (raidWeek() + 1) * RAID_WEEK - Date.now(), d = Math.floor(ms / 864e5); return d >= 1 ? `${d}일` : `${Math.max(1, Math.ceil(ms / 36e5))}시간`; }
+  function raidRec(wk) { try { return JSON.parse(store.get(`raidW${wk}`, "")) || {}; } catch { return {}; } }
+  function raidLabel() { // the start button: who it is this week, and how long it stays (or your best, once it is felled)
+    const wk = raidWeek(), d = BOSS_SET[raidBoss(wk)], r = raidRec(wk);
+    $("raidSub").textContent = r.clear && r.best > 0 ? `각성한 ${d.name} (최고 ${r.best.toFixed(2)}초)` : `각성한 ${d.name} (${raidLeft()} 남음)`;
+  }
+  function raidHud() { const R = G.raid; if (R) $("stage").textContent = `주간 레이드 ${"♥".repeat(R.lives)}${"♡".repeat(RAID.lives - R.lives)}`; }
+  function startRaid() {
+    const wk = raidWeek(), i = raidBoss(wk);
+    G.raidOver = null;
+    startDevBoss(i, true); // (its 보스전, as a player's: its card, its greeting, its level)
+    G.dev.raid = true; G.card.raid = true;
+    G.raid = { wk, i, phase: 1, lives: RAID.lives, hits: 0, t: 0, run: null, miniT: RAID.mini, alt: false };
+    raidHud(); runStart();
+  }
+  function raidStep(dt, realDt) { // (devStep's place while a raid is on)
+    stepLines(realDt);
+    if (!G.dev || !G.raid) return; // its last words just ended: the result is up already
+    const R = G.raid, f = G.fight, b = G.boss, d = BOSS_SET[R.i];
+    if (G.phase === "boss" && b && b.downT <= 0) R.t += realDt; // (the time it is fought, by the wall clock)
+    R.miniT -= dt;
+    if (G.phase === "boss" && b) {
+      G.st += dt;
+      if (R.run) raidRun(dt, R, f, b);
+      else {
+        const was = f.busy > 0;
+        bossFight(dt, d, bossLv(R.i) + SL().lv + RAID.lift[R.phase - 1], RAID.secs);
+        if (G.mode !== "play" || G.raid !== R) return;
+        // its life holds at the act's end till it is free (no 비기 under way, no wind-up, no line), then the next act
+        const th = RAID.phases[R.phase - 1], free = !(f.busy > 0) && !f.wind && !G.lines.length && !f.fin && !f.last && !f.kill;
+        if (th != null) { if (b.hp < th) b.hp = th; if (b.hp <= th && free) raidEnter(R, f, b, d); }
+        else if (was && free && f.mix && R.miniT <= 0 && b.hp > 0) raidMini(R, f, b); // (三幕: as a 비기 is spent, a raid move in its other attacks' place)
+      }
+    }
+    if (G.boss) moveBoss(realDt);
+    G.safe = G.phase !== "boss" || !!(R.run && R.run.entry > 0);
+  }
+  const RP = {
+    shadows: { name: ["千影亂舞", "천영난무"], run: (tint) => rpShadows(tint) },
+    crosses: { name: ["十字連環", "십자연환"], run: (tint) => rpCrosses(tint, 4, 0.7) },
+    cleave: { name: ["斷空三斬", "단공삼참"], run: (tint) => rpCleave(tint) },
+    converge: { name: ["三影合擊", "삼영합격"], run: (tint) => rpConverge(tint, 3) },
+  };
+  // (the two acts' moves, turned about from one week to the next)
+  const raidPieces = (wk, phase) => (wk % 2 === 0 ? (phase === 2 ? [RP.shadows, RP.crosses] : [RP.cleave, RP.converge]) : phase === 2 ? [RP.cleave, RP.crosses] : [RP.shadows, RP.converge]);
+  function raidEnter(R, f, b, d) { // the next act: the field cleared, its cut-in, the boss gathering itself (as gatherLast, without the shake)
+    R.phase++;
+    const list = raidPieces(R.wk, R.phase);
+    clearField(); G.bossK = SL().boss; // (clearField undoes the fight's pace, and bossFight is not run meanwhile to set it)
+    f.mix = null; f.busy = Infinity; f.over = f.over2 = null; f.wind = { t: 0, len: RAID.entry }; b.wind = 0; // (busy: it stands where it is, moveBoss)
+    b.tx = b.x; b.ty = b.y; b.next = null;
+    if (d.sig === "drum" && b.home > 0) { b.home = b.vanish = 0; b.pop = reduced ? 0 : 0.16; } // (뇌음: back on his own ground, as for his 종전 — startLast)
+    R.run = { entry: RAID.entry, list, k: 0, gap: 0.2 };
+    G.cutin = { at: performance.now(), def: b.def, name: list[0].name, who: d.name, dir: b.x < W / 2 ? 1 : -1, seed: R.i * 7.3 + 11 + R.phase, seal: R.phase === 2 ? ["二", "幕"] : ["三", "幕"] };
+    G.dark = Math.max(G.dark, 0.8);
+    sfx.gather(); setTimeout(() => sfx.gather(), 320); sfx.taiko(); buzz([20, 60, 20]);
+    logRun("raid_phase", { phase: R.phase, boss: d.stage });
+    if (reduced) return;
+    const u = bossUnit(b.def), tint = fightTint(b.def);
+    for (const [x, y] of bossBodies(b)) {
+      const cy = y + u * 0.6;
+      fxPillar(x, y + u * 2.2, u * 1.5, H, tint, 1.0); fxWave(x, cy, S * 0.7, tint, 0.6, S * 0.03); fxWave(x, cy, S * 0.45, GOLD, 0.5, S * 0.02);
+      for (let i = 0; i < 28; i++) { const a = frnd(0, Math.PI * 2), r = u * frnd(3.5, 5.5); G.parts.push({ kind: "pull", color: moteOf(b.def), x: x + Math.cos(a) * r, y: cy + Math.sin(a) * r, x1: x, y1: cy, vx: 0, vy: 0, r: frnd(1.8, 3.6), life: frnd(0.45, 0.9), t: 0 }); }
+    }
+  }
+  function raidMini(R, f, b) { // 三幕: one raid move by itself, by turns
+    R.alt = !R.alt;
+    f.mix = null; f.busy = Infinity; f.over = f.over2 = null; b.tx = b.x; b.ty = b.y; b.next = null;
+    R.run = { entry: 0, list: [R.alt ? { name: RP.crosses.name, run: (tint) => rpCrosses(tint, 3, 0.6) } : { name: RP.converge.name, run: (tint) => rpConverge(tint, 2) }], k: 0, gap: 0.25 };
+  }
+  function raidRun(dt, R, f, b) { // an act's raid moves, one after the other; bossFight waits meanwhile, its life with it
+    const run = R.run;
+    if (run.entry > 0) { // the act comes in: its cut-in runs on this clock (drawCutin reads f.wind), and nothing can touch you
+      run.entry -= dt; f.wind.t += dt; b.wind = Math.min(1, f.wind.t / f.wind.len); G.dark = Math.max(G.dark, 0.7 * b.wind);
+      if (run.entry > 0) return;
+      f.wind = null; b.wind = 0;
+    }
+    raidBody(b);
+    if (G.mode !== "play" || G.raid !== R || (run.gap -= dt) > 0) return;
+    if (run.k >= run.list.length) { // over: its own fight again, a wind-up first
+      R.run = null; f.busy = 0; f.mix = null; f.wind = null; f.sigT = BOSS_WIND * SL().boss + 0.6; R.miniT = RAID.mini;
+      return;
+    }
+    const p = run.list[run.k++];
+    callout(p.name[0], p.name[1]); G.callout.castAt = performance.now(); G.callout.side = b.x < W / 2 ? 1 : -1;
+    b.castT = b.castDur = 0.6; b.lunge = { t: 0, ang: Math.atan2(P.y - b.y, P.x - b.x) }; fxCast(b); G.dark = Math.max(G.dark, 0.6);
+    run.gap = p.run(fightTint(b.def)) + (run.k < run.list.length ? 0.55 : 0.35);
+  }
+  function raidBody(b) { // its body is a blade here too (bossFight's own check does not run during the raid moves)
+    if (P.inv > 0 || G.safe || b.home > 0 || b.leap) return;
+    const u = bossUnit(b.def);
+    for (const [x, y] of bossBodies(b)) if (Math.hypot(P.x - x, P.y - (y + u * 0.8)) < u) return die(P.x, P.y, { boss: true });
+  }
+  // a raid move's stroke: lethal once along its whole line, as every cut; lit in the boss's colour
+  function rpCut(w, tint) {
+    G.cuts.push({ x: w.x, y: w.y, ang: w.ang, w: w.w, t: 0, checked: false, tint: rgbOf(tint) });
+    sfx.slash(); buzz(15);
+    G.decals.push({ line: true, x: w.x, y: w.y, ang: w.ang, w: Math.max(2, w.w * 0.1), t: 0, life: 1.6 }); if (G.decals.length > 40) G.decals.shift();
+    if (reduced) return;
+    G.stopT = Math.max(G.stopT, 0.02);
+    fxSlash(w.x, w.y, w.ang, Math.max(S * 0.02, w.w * 0.45), tint, 0.32);
+  }
+  // 千影亂舞: six shadows at the rim, one after another, each drawing through where you stand as it shows (a 일섬 each:
+  // room on both sides, 45° off the last); when the sixth has cut, all six strokes light once more
+  function rpShadows(tint, n = 6, gap = 0.45) {
+    const sh = { prev: null }, lines = [];
+    for (let i = 0; i < n; i++) G.warns.push({ kind: "iseom", x: 0, y: 0, ang: 0, w: S * 0.05, t: 0, dur: 0.9, delay: i * gap, from: null, prev: null, tint,
+      place(w) { w.prev = sh.prev; placeIseom0(w); sh.prev = w.ang; },
+      fire(w) {
+        rpCut(w, tint); lines.push(w);
+        G.parts.push({ kind: "iai", x: w.ex, y: w.ey, ang: w.ang, vx: 0, vy: 0, r: 0, life: 0.5, t: 0, draw: (p, a, time) => iaiman(p.x, p.y, p.ang, S * 0.036, a, time, 1) });
+        if (lines.length === n && !reduced) { sfx.shing(); for (const l of lines) fxSlash(l.x, l.y, l.ang, S * 0.03, tint, 0.55); }
+      } });
+    return (n - 1) * gap + 0.9 + 0.2;
+  }
+  // 十字連環: a cross of two blades on where you stand, then another turned half a quarter, and on
+  function rpCrosses(tint, n, gap) {
+    const a0 = rnd(0, Math.PI / 2);
+    for (let i = 0; i < n; i++) {
+      const c = { set: false, x: 0, y: 0 }, a = a0 + (i % 2) * (Math.PI / 4) + rnd(-0.12, 0.12);
+      for (let j = 0; j < 2; j++) G.warns.push({ kind: "band", x: 0, y: 0, ang: a + j * (Math.PI / 2), w: S * 0.055, t: 0, dur: 0.85, delay: i * gap,
+        place(v) { if (!c.set) { c.set = true; c.x = P.x; c.y = P.y; sfx.warn(); } v.x = c.x; v.y = c.y; },
+        fire(v) {
+          rpCut(v, tint);
+          if (j === 0 && !reduced && Math.hypot(P.x - c.x, P.y - c.y) > S * 0.06) { fxFlare(c.x, c.y, S * 0.05, tint, 0.35); fxStreaks(c.x, c.y, 10, tint, S * 0.9, S * 0.05, 0.35); } // (never a light on top of you: it reads as a hit)
+        } });
+    }
+    return (n - 1) * gap + 0.85 + 0.2;
+  }
+  // 斷空三斬: three great blades, each a fifth of the screen wide, each well off the last one's angle. You stand inside
+  // it near one edge (the nearer way out is always on the field), so each asks which way is shorter
+  function rpCleave(tint, n = 3, gap = 0.75) {
+    const sh = { prev: null };
+    for (let i = 0; i < n; i++) G.warns.push({ kind: "band", x: 0, y: 0, ang: 0, w: S * 0.2, t: 0, dur: 1.0, delay: i * gap,
+      place(v) {
+        const a = sh.prev == null ? rnd(0, Math.PI) : sh.prev + rnd(Math.PI / 4, Math.PI / 2) * (Math.random() < 0.5 ? 1 : -1);
+        sh.prev = a; v.ang = a;
+        const nx = -Math.sin(a), ny = Math.cos(a), out = v.w * 0.15 + S * 0.05, e = edge();
+        const open = (k) => { const x = P.x - k * out * nx, y = P.y - k * out * ny; return x > e && x < W - e && y > e && y < H - e; };
+        let s = Math.random() < 0.5 ? 1 : -1;
+        if (!open(s)) s = -s;
+        v.x = P.x + s * v.w * 0.35 * nx; v.y = P.y + s * v.w * 0.35 * ny; sfx.warn();
+      },
+      fire(v) { rpCut(v, tint); sfx.taiko(); G.dark = Math.max(G.dark, 0.45); } });
+    return (n - 1) * gap + 1.0 + 0.2;
+  }
+  // 三影合擊: three shadows at once, their strokes crossing where you stand sixty degrees apart; step out between them
+  function rpConverge(tint, n, gap = 1.1) {
+    for (let i = 0; i < n; i++) {
+      const c = { set: false, x: 0, y: 0, a: 0, hit: 0 };
+      for (let j = 0; j < 3; j++) G.warns.push({ kind: "iseom", x: 0, y: 0, ang: 0, w: S * 0.045, t: 0, dur: 0.95, delay: i * gap, from: null, tint,
+        place(w) {
+          if (!c.set) { c.set = true; c.x = P.x; c.y = P.y; c.a = rnd(0, Math.PI); sfx.warn(); }
+          let a = c.a + (j * Math.PI) / 3, [s, e] = iseomEnds(c.x, c.y, a);
+          if (s[1] > H * 0.8) { a += Math.PI; [s, e] = [e, s]; } // (seldom from the bottom: your thumb is there)
+          w.x = c.x; w.y = c.y; w.ang = a; w.sx = s[0]; w.sy = s[1]; w.ex = e[0]; w.ey = e[1];
+        },
+        fire(w) {
+          rpCut(w, tint);
+          if (++c.hit === 3 && !reduced) { sfx.shing(); fxWave(c.x, c.y, S * 0.45, tint, 0.5, S * 0.02); fxStreaks(c.x, c.y, 14, tint, S * 1.0, S * 0.06, 0.4); }
+        } });
+    }
+    return (n - 1) * gap + 0.95 + 0.2;
+  }
+  function raidHurt(x, y, cause) { // (die's first question) a hit with a life to spare costs a heart and RAID.hitCost seconds, and you go on
+    const R = G.raid;
+    if (!R || R.lives <= 1) return false;
+    if (P.inv > 0) return true; // (two things on one frame: one hit)
+    R.lives--; R.hits++; P.inv = RAID.inv; P.push = null;
+    if (cause && cause.shot && typeof cause.shot === "object") cause.shot.dead = true;
+    burstInk(x, y, 18); stain(x, y, S * 0.04); sfx.thud(); buzz([40, 30, 40]);
+    G.combo = 0; G.comboT = 0;
+    G.texts.push({ text: "♥ −1", x: P.x, y: P.y - S * 0.06, t: 0, add: RAID.hitCost, cut: false });
+    raidHud(); logRun("raid_hit", { lives: R.lives, phase: R.phase });
+    return true;
+  }
+  function raidDone(dv) { // (devBack's place for a raid) won, fallen or given up: its result on the 결과 slip, the week's record kept
+    const R = G.raid, d = BOSS_SET[R.i], won = !!dv.won, quit = !!dv.quit && !won;
+    const time = Math.round((R.t + R.hits * RAID.hitCost) * 100) / 100, held = Math.round(R.t * 100) / 100;
+    const rec = raidRec(R.wk), first = won && !rec.clear, newBest = won && (!(rec.best > 0) || time < rec.best);
+    rec.tries = (rec.tries || 0) + 1; rec.far = Math.max(rec.far || 1, R.phase);
+    if (won) { rec.clear = true; if (newBest) rec.best = time; }
+    store.set(`raidW${R.wk}`, JSON.stringify(rec));
+    const pay = won ? RAID.pay + (first ? RAID.firstPay : 0) : quit ? 0 : Math.round(timePay(Math.min(held, 120)) * 0.5);
+    if (pay > 0) { addCoins(pay); sfx.coin(); }
+    logRun(won ? "raid_clear" : "raid_fail", { boss: d.stage, week: R.wk, phase: R.phase, seconds: won ? time : held, hits: R.hits, quit });
+    // the fight put away as devBack does. G.story stays on till 다시 or 처음으로: the 명부 under a result is the training modes'
+    clearField(); G.boss = null; G.lines = []; G.onLines = null; G.card = null; G.dev = null; G.raid = null;
+    G.mode = "over"; G.quit = quit; G.bestNow = newBest;
+    G.raidOver = { won, time, held, name: d.name, phase: R.phase, wk: R.wk };
+    setTheme("grove", true);
+    $("devExit").hidden = true; $("hud").hidden = true;
+    P.x = W / 2; P.y = H * 0.58;
+    $("overSlip").dataset.seal = won ? "討" : quit ? "止" : "敗";
+    $("overLabel").textContent = won ? "토벌 시간" : "버틴 시간";
+    $("score").textContent = (won ? time : held).toFixed(2); $("scoreUnit").hidden = false;
+    const ns = dv.newSkin && HERO_SKINS[dv.newSkin];
+    says($("meta"), won ? `각성한 ${d.name}${josa(d.name, "을", "를")} 베었어요.` : `${R.phase}막에서 ${quit ? "그만뒀어요" : "쓰러졌어요"}.`,
+      won && R.hits > 0 && `${R.hits}번 맞아서 ${R.hits * RAID.hitCost}초가 더해졌어요.`, ns && `${ns.name}${josa(ns.name, "을", "를")} 받았어요.`);
+    $("best").textContent = newBest ? "이번 주 신기록" : rec.clear && rec.best > 0 ? `이번 주 최고 ${rec.best.toFixed(2)}초` : `레이드가 바뀌기까지 ${raidLeft()} 남았어요`;
+    $("best").classList.toggle("is-new", newBest);
+    $("again").textContent = "다시 도전";
+    $("revive").hidden = true; $("double").hidden = true; $("rankOver").hidden = true; // (no ad buttons here, and no 명부)
+    G.chapCoins = 0; G.lastPay = pay; showGain({ earned: pay, drills: 0, chap: 0 });
+    $("over").hidden = false;
+    $("again").focus({ preventScroll: true });
+    runEnd({ seconds: won ? time : held, won }, won); // (a raid won may ask for a review)
+  }
+  // ---- 바닥 기술 (12-24 저녁 제작자: "무한모드 좀 더 패턴 다양하게 못하나 발도 비슷한 패턴이 너무 많아"). Counted over, twelve
+  // of 무한 모드's twenty were one straight cut through you, each dodged by the same step to its side. These are drawn on the
+  // ground whole as they are thrown, about where you stand, and land in beats, so each asks something else of your feet:
+  // stand still in the middle, then leave it (매화); out, and straight back in (먹방울); onto the seam between the characters
+  // (낙관); from one free point to the next (바둑); through into the row that has just broken (노도); over the curve of the
+  // taiji and back (태극); onto a flower, or out of the pond (연못). What lands next fills with red from its middle out and is
+  // full as it lands; what comes after it waits as a thin line of ink; what has landed is bare paper again, to be stepped
+  // onto. Rules kept: no beat red for less than WARN_MIN, no shake and no white flash of their own (the creator gets
+  // motion-sick), nothing that rolls, follows you or stays on the ground, at least two ways out of every beat, and no bamboo
+  // thrown through the place a beat leaves you to stand in (o.hold, crossesBare). One engine (groundMove) for 무한 모드 and for
+  // the woken masters of 주간 무한 모드, whose own shapes stand below. (The same evening, looked over against what the creator
+  // has said of the old ones: a folding screen that shut panel by panel went out, 노도 does the same quicker and from any
+  // side; 연못 is a pond, not the whole field; the seal and the go board lie askew, never the same squares twice)
+  const SHAPE_LIVE = 0.13; // (how long a beat cuts: short, so you can step onto it as it goes)
+  const beatK = () => 1 - 0.2 * clamp((G.t - 60) / 240, 0, 1); // (the beats a fifth closer together by 300 s; the shortest is lit 0.72 s at first, 0.58 then)
+  const TAU = Math.PI * 2;
+  function partMid(q) { // a part's middle, and about how big it is
+    if (q.c) return q.c;
+    if (q.ring) return [q.ring[0], q.ring[1], q.ring[3]];
+    if (q.s) return [(q.s[0] + q.s[2]) / 2, (q.s[1] + q.s[3]) / 2, q.s[4]];
+    if (q.wave) { const [x, y, ux, uy, d0, d1] = q.wave, d = (d0 + d1) / 2; return [x + ux * d, y + uy * d, (d1 - d0) / 2]; }
+    if (q.yin) { const [x, y, R, t] = q.yin; return [x - Math.sin(t) * R * 0.5, y + Math.cos(t) * R * 0.5, R * 0.5]; }
+    if (q.p) { let x = 0, y = 0; for (const v of q.p) { x += v[0]; y += v[1]; } x /= q.p.length; y /= q.p.length; return [x, y, Math.hypot(q.p[0][0] - x, q.p[0][1] - y)]; }
+    return [W / 2, H / 2, S * 0.2];
+  }
+  function partGrown(q, k) { // a part k of its size about its own middle (a ring from its inner rim out, a wave from its back on): the red filling it
+    if (q.c) return { c: [q.c[0], q.c[1], q.c[2] * k] };
+    if (q.ring) return { ring: [q.ring[0], q.ring[1], q.ring[2], q.ring[2] + (q.ring[3] - q.ring[2]) * k] };
+    if (q.s) return { s: [q.s[0], q.s[1], q.s[2], q.s[3], q.s[4] * k] };
+    if (q.wave) { const v = q.wave.slice(); v[5] = v[4] + (v[5] - v[4]) * k; return { wave: v }; }
+    if (q.yin) { const [x, y, R, t, e] = q.yin; return { yin: [x, y, R * k, t, e * k] }; }
+    const [mx, my] = partMid(q); return { p: q.p.map(([x, y]) => [mx + (x - mx) * k, my + (y - my) * k]) };
+  }
+  // the red of the beat that lands next: its whole ground pale, filling from the middle out, its edge set hard at the last.
+  // Everything but some circles (o): the ground reddens round them, and a ring closes on the rim of each as it comes due
+  function beatWarn(w, k, pulse) {
+    const set = k >= 0.85, o = w.parts[0].o, pond = w.parts[0].in, edgeA = set ? 0.95 : (0.4 + pulse * 0.4).toFixed(3);
+    finPath(w.parts); ctx.lineJoin = "round";
+    ctx.fillStyle = `rgba(200,50,31,${(o ? 0.07 + 0.2 * k : 0.09 + 0.1 * k).toFixed(3)})`; ctx.fill();
+    if (o) {
+      if (pond) { ctx.strokeStyle = `rgba(200,50,31,${edgeA})`; ctx.lineWidth = set ? 2.5 : 1.8; ctx.beginPath(); ctx.arc(pond[0], pond[1], pond[2], 0, TAU); ctx.stroke(); }
+      for (const [x, y, r] of o) {
+        ctx.strokeStyle = `rgba(200,50,31,${edgeA})`; ctx.lineWidth = set ? 2.5 : 1.8; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = `rgba(140,98,28,${(0.35 + 0.5 * k).toFixed(3)})`; ctx.lineWidth = Math.max(2, S * 0.007); ctx.beginPath(); ctx.arc(x, y, r * (1 + 0.9 * (1 - k)), 0, TAU); ctx.stroke();
+      }
+      return;
+    }
+    if (k > 0.02) { finPath(w.parts.map((q) => partGrown(q, k))); ctx.fillStyle = `rgba(200,50,31,${(0.14 + 0.12 * k).toFixed(3)})`; ctx.fill(); }
+    finPath(w.parts); ctx.strokeStyle = `rgba(200,50,31,${edgeA})`; ctx.lineWidth = set ? 2.5 : 1.8; ctx.stroke();
+  }
+  // how a beat looks as it lands, by element: ink thrown up in its shape, edged in the move's colour; or the storm's (뇌정)
+  const BEAT_LOOK = {
+    ink(parts, e, tint) {
+      const a = (1 - e) ** 1.7, all = !!parts[0].o && !parts[0].in; // (everything but some circles goes half as dark: it is the whole screen)
+      finPath(parts); ctx.lineJoin = "round"; ctx.fillStyle = `rgba(29,26,23,${((all ? 0.46 : 0.84) * a).toFixed(3)})`; ctx.fill();
+      ctx.strokeStyle = hexA(tint, 0.95 * a); ctx.lineWidth = S * 0.015 * (0.3 + a); ctx.stroke();
+    },
+    bolt(parts, e, tint, h) {
+      const a = (1 - e) ** 1.5, o = parts[0].o;
+      finPath(parts); ctx.lineJoin = "round"; ctx.fillStyle = `rgba(46,36,84,${((o ? 0.5 : 0.7) * a).toFixed(3)})`; ctx.fill();
+      ctx.strokeStyle = hexA(RJ_GOLD, 0.95 * a); ctx.lineWidth = S * 0.013 * (0.3 + a); ctx.stroke();
+      if (e > 0.6) return;
+      const b = 1 - e / 0.6, fr = Math.floor(h.t * 15);
+      if (o) { // (spread evenly over it, none down onto a place that is bare)
+        const [ix, iy, ir] = parts[0].in || [W / 2, H * 0.55, Math.max(W, H) * 0.5];
+        for (let i = 0; i < 11; i++) { const g = i * 2.4 + h.seed, d = ir * Math.sqrt((i + 0.6) / 11), x = ix + Math.cos(g) * d, y = iy + Math.sin(g) * d; if (x > 0 && x < W && y > 0 && y < H && finDist(parts, x, y) <= 0 && finDist(parts, x + S * 0.04, y) <= 0) skyBolt(x, y, b * 0.9, h.seed + i * 31 + fr, 0.8); }
+        return;
+      }
+      parts.forEach((q, i) => { const [x, y, r] = partMid(q); if (y > 0) skyBolt(x, y, b, h.seed + i * 31, clamp(r / (S * 0.17), 0.7, 2.2)); });
+    },
+  };
+  // a bolt out of the sky down to (x, y), ink behind it so it reads on the paper, a fork or two off its side
+  function skyBolt(x, y, a, seed, w = 1) {
+    const y0 = Math.max(-S * 0.08, y - S * 1.1), n = 9, pts = [];
+    for (let i = 0; i <= n; i++) { const k = i / n; pts.push([x + (i === n ? 0 : (hash01(seed + i * 5.3) - 0.5) * S * 0.12 * (1 - k * 0.7)), y0 + (y - y0) * k]); }
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (const [lw, c] of [[0.03, `rgba(46,36,84,${(0.45 * a).toFixed(3)})`], [0.016, `rgba(244,208,63,${(0.95 * a).toFixed(3)})`], [0.0055, `rgba(255,251,230,${a.toFixed(3)})`]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = S * lw * w; inkLine(pts);
+      ctx.lineWidth = S * lw * w * 0.5; ctx.beginPath();
+      for (const i of [3, 6]) { const [px, py] = pts[i], s = hash01(seed + i) < 0.5 ? -1 : 1; ctx.moveTo(px, py); ctx.lineTo(px + s * S * 0.05, py + S * 0.05); ctx.lineTo(px + s * S * 0.07, py + S * 0.11); }
+      ctx.stroke();
+    }
+  }
+  // lay a move: o.x, o.y its middle; o.beats [{ on, at, parts, land }] (lit red from `on`, landing at `at`, s from now; build
+  // instead of parts: laid only as it is lit, about where you are by then); o.under(t) its own drawing on the ground, under
+  // the red; o.hold [[x, y, r, from, to]] the places it leaves you to stand in, and when (no bamboo through them); o.free: when
+  // the last beat that holds you to one place has landed (the other hands may light theirs a little before it: holdHands).
+  // It cuts nothing but by its beats
+  function groundMove(o) {
+    const tint = o.tint || GOLD, look = BEAT_LOOK[o.el] || BEAT_LOOK.ink, last = o.beats[o.beats.length - 1].at, len = last + (o.tail || 0.6);
+    G.bare = G.bare.filter((b) => b.to > G.rt).slice(-24);
+    for (const [x, y, r, from, to] of o.hold || []) G.bare.push({ x, y, r, from: G.rt + from, to: G.rt + to });
+    G.hazards.push({ kind: "ctl", x: o.x, y: o.y, t: 0, dur: len, best: Infinity, near: true, dist: () => Infinity, spent: () => true,
+      draw(h) {
+        if (this.bad) return;
+        ctx.save();
+        try {
+          if (o.under) { ctx.save(); o.under(h.t, len); ctx.restore(); }
+          for (const b of o.beats) if (b.on > 0 && h.t < b.on && !b.hush && b.parts) { // (what comes after: a thin line of ink, till it is its turn)
+            finPath(b.parts); ctx.strokeStyle = `rgba(29,26,23,${(0.34 * clamp(h.t / 0.4, 0, 1)).toFixed(3)})`; ctx.lineWidth = 1.3; ctx.setLineDash([S * 0.018, S * 0.014]); ctx.stroke(); ctx.setLineDash([]);
+          }
+        } catch { this.bad = true; ctxHome(); return; }
+        ctx.restore();
+      } });
+    for (const b of o.beats) G.warns.push({ kind: "shape", faint: true, parts: b.parts || [], x: b.x ?? o.x, y: b.y ?? o.y, t: 0, dur: b.at - (b.on || 0), delay: b.on || 0, drawW: b.warn || beatWarn,
+      place(w) {
+        if (b.build) { try { b.parts = b.build(); } catch { b.parts = [{ c: [P.x, P.y, S * 0.1] }]; } w.parts = b.parts; [w.x, w.y] = partMid(b.parts[0]); }
+        sfx.warn();
+      },
+      fire(w) {
+        G.hazards.push({ kind: "finBlow", x: w.x, y: w.y, parts: b.parts, seed: Math.floor(frnd(1, 997)), t: 0, dur: b.fade || 0.5, best: Infinity, near: false,
+          dist() { return this.t < SHAPE_LIVE ? finDist(this.parts, P.x, P.y) : Infinity; },
+          draw(h) { if (this.bad) return; ctx.save(); try { (b.look || look)(h.parts, clamp(h.t / h.dur, 0, 1), tint, h); } catch { this.bad = true; ctxHome(); return; } ctx.restore(); } });
+        if (b.land) b.land(b.parts); else beatLand(b.parts, tint, o.el, o.mote);
+        if (G.weekly) wkStrike();
+      } });
+    const free = o.free ?? last;
+    G.calmT = Math.max(G.calmT || 0, free); // (while it holds you to a small place the bamboo comes half as thick: endlessStep, weeklyStep)
+    return { len: last, free };
+  }
+  function beatLand(parts, tint, el, mote) { // its sound and what flies off it: never a light on top of you, it reads as a hit
+    sfx.thud(); buzz(14); if (el === "bolt") sfx.burst();
+    if (reduced) return;
+    const n = parts[0].o ? 0 : Math.min(parts.length, 9);
+    for (let i = 0; i < n; i++) {
+      const [x, y, r] = partMid(parts[i]); if (Math.hypot(P.x - x, P.y - y) < S * 0.07) continue;
+      fxStreaks(x, y, 4, el === "bolt" ? RJ_GOLD : tint, S * 0.7, S * 0.04, 0.3, Math.PI * 0.9, -Math.PI / 2);
+      if (el === "bolt") fxFlare(x, y, Math.min(S * 0.07, r * 0.5), RJ_GOLD, 0.26);
+      if (mote) for (let j = 0; j < 3; j++) fxMote(mote, x, y, tint, true);
+    }
+  }
+  function ctxHome() { for (let i = 0; i < 20; i++) ctx.restore(); } // (after a drawing broke off half way: every save undone, so nothing after it is drawn askew)
+  const outK = (k) => 1 - (1 - clamp(k, 0, 1)) ** 3; // (quick, then settling)
+  function inkText(ch, x, y, size, color) { ctx.font = `900 ${Math.round(size)}px "Noto Serif KR", serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = color; ctx.fillText(ch, x, y); }
+  function inkLine(pts) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+
+  // 梅花滿開: a plum blossom opens round you. Its five petals burst first, and the one place among them is where you stand,
+  // its gold stamens about you; then those go, and you step out onto where the petals were (past 100 s: petals once more,
+  // turned a tenth of a round, and back in). White and gold, so the one red on it is the warning's
+  function shBlossom(o = {}) {
+    const q = beatK() * (o.first ? 1.1 : 1), cx = P.x, cy = P.y, R = S * 0.14, D = S * 0.25, a0 = rnd(0, TAU);
+    const five = (a) => Array.from({ length: 5 }, (_, i) => ({ c: [cx + Math.cos(a + (i * TAU) / 5) * D, cy + Math.sin(a + (i * TAU) / 5) * D, R] }));
+    const t1 = 1.1 * q, t2 = t1 + 0.8 * beatK(), t3 = t2 + 0.8 * beatK(), petals = five(a0), more = G.t >= 100 ? five(a0 + Math.PI / 5) : null;
+    const burst = (parts, e, tint, h) => { // its ground struck black, and white petals thrown up off it
+      const a = (1 - e) ** 1.6;
+      for (const { c: [x, y, r] } of parts) {
+        ctx.fillStyle = `rgba(29,26,23,${(0.84 * a).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        ctx.strokeStyle = `rgba(201,162,74,${(0.95 * a).toFixed(3)})`; ctx.lineWidth = S * 0.011 * (0.3 + a); ctx.stroke();
+        ctx.fillStyle = `rgba(255,251,240,${(0.94 * a).toFixed(3)})`; for (let i = 0; i < 5; i++) { const g = (i / 5) * TAU + h.seed, d = r * (0.25 + 0.55 * outK(e)); ctx.beginPath(); ctx.ellipse(x + Math.cos(g) * d, y + Math.sin(g) * d, r * 0.28, r * 0.16, g, 0, TAU); ctx.fill(); }
+      }
+    };
+    const scatter = (parts) => () => { sfx.thud(); sfx.shing(); buzz(14); if (!reduced) for (const { c: [x, y] } of parts) for (let i = 0; i < 4; i++) fxMote("petal", x, y, i % 2 ? "#d9b65a" : "#fffaf0", true); };
+    const beats = [{ at: t1, parts: petals, look: burst, land: scatter(petals) },
+      { on: t1, at: t2, parts: [{ c: [cx, cy, S * 0.17] }], look(parts, e) { // the stamens, gold, shot out to the rim of it
+        const a = (1 - e) ** 1.5, r = parts[0].c[2];
+        ctx.fillStyle = `rgba(150,96,18,${(0.72 * a).toFixed(3)})`; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+        ctx.strokeStyle = `rgba(255,232,150,${a.toFixed(3)})`; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = Math.max(1.5, S * 0.006); ctx.lineCap = "round"; ctx.beginPath();
+        const d = r * (0.35 + 0.6 * outK(e * 3)); for (let i = 0; i < 16; i++) { const g = (i / 16) * TAU; ctx.moveTo(cx + Math.cos(g) * r * 0.12, cy + Math.sin(g) * r * 0.12); ctx.lineTo(cx + Math.cos(g) * d, cy + Math.sin(g) * d); } ctx.stroke();
+        for (let i = 0; i < 16; i++) { const g = (i / 16) * TAU; ctx.beginPath(); ctx.arc(cx + Math.cos(g) * d, cy + Math.sin(g) * d, S * 0.007, 0, TAU); ctx.fill(); }
+      }, land() { sfx.burst(); buzz(14); } }];
+    if (more) beats.push({ on: t2, at: t3, parts: more, look: burst, land: scatter(more) });
+    return groundMove({ ...o, x: cx, y: cy, beats, free: more ? t3 : t2, hold: [[cx, cy, S * 0.1, 0, t1 + 0.1], ...(more ? [[cx, cy, S * 0.1, t3 - 0.35, t3 + 0.1]] : [])],
+      under(t) {
+        const k = outK(t / 0.45);
+        const flower = (parts, a) => { for (const { c: [x, y, r] } of parts) { // (each petal: white, its rim in ink, its veins running out from the middle)
+          const g = Math.atan2(y - cy, x - cx), rr = r * k, ux = Math.cos(g), uy = Math.sin(g);
+          ctx.fillStyle = `rgba(255,252,244,${(0.88 * a).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill();
+          ctx.strokeStyle = `rgba(70,58,48,${(0.55 * a).toFixed(3)})`; ctx.lineWidth = Math.max(1.2, S * 0.004); ctx.stroke();
+          ctx.strokeStyle = `rgba(150,118,62,${(0.5 * a).toFixed(3)})`; ctx.lineWidth = Math.max(1, S * 0.003); ctx.beginPath();
+          for (const s of [-0.5, 0, 0.5]) { ctx.moveTo(x - ux * rr * 0.8, y - uy * rr * 0.8); ctx.quadraticCurveTo(x - uy * s * rr * 0.9, y + ux * s * rr * 0.9, x + (ux - uy * s) * rr * 0.62, y + (uy + ux * s) * rr * 0.62); }
+          ctx.stroke();
+        } };
+        if (t < t1) flower(petals, k); if (more && t >= t2 && t < t3) flower(more, 0.9);
+        if (t < t2) { // the stamens about you: this is the place to stand, till they go themselves
+          const a = t < t1 ? k : 1 - 0.4 * ((t - t1) / (t2 - t1)), r = S * 0.075 * k;
+          ctx.strokeStyle = `rgba(168,112,24,${(0.8 * a).toFixed(3)})`; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = Math.max(1, S * 0.0035); ctx.beginPath();
+          for (let i = 0; i < 12; i++) { const g = (i / 12) * TAU + a0; ctx.moveTo(cx + Math.cos(g) * S * 0.03, cy + Math.sin(g) * S * 0.03); ctx.lineTo(cx + Math.cos(g) * r, cy + Math.sin(g) * r); } ctx.stroke();
+          for (let i = 0; i < 12; i++) { const g = (i / 12) * TAU + a0; ctx.beginPath(); ctx.arc(cx + Math.cos(g) * r, cy + Math.sin(g) * r, S * 0.0055, 0, TAU); ctx.fill(); }
+        }
+      } });
+  }
+
+  // 落款: a seal the size of the field is pressed down before your eyes, four characters on it, askew and never twice alike.
+  // Its characters print; the seam between them, a cross of bare paper, does not: step onto it (or right off the seal). Past
+  // 100 s a second one straight after, its seam elsewhere
+  const SEAL_WORDS = ["江湖風雲", "天地玄黃", "落花流水", "百花齊放", "龍虎相搏"];
+  function shSeal(o = {}) {
+    const q = beatK() * (o.first ? 1.1 : 1), A = S * 0.35, G2 = S * 0.065, e = edge() + S * 0.05, word = SEAL_WORDS[Math.floor(rnd(0, SEAL_WORDS.length))], t1 = 1.15 * q, t2 = t1 + 1.0 * q, two = G.t >= 100;
+    const press = (px, py, off) => { // [its middle, its turn]: a cell of it on (px, py), its cross on the field
+      const a = rnd(0.1, 0.34) * (Math.random() < 0.5 ? 1 : -1), c = Math.cos(a), s = Math.sin(a), from = Math.floor(rnd(0, 4));
+      for (let i = 0; i < 4; i++) { const k = (from + i) % 4, u = (k & 1 ? 1 : -1) * off, v = (k & 2 ? 1 : -1) * off, x = px + u * c - v * s, y = py + u * s + v * c; if (x > e && x < W - e && y > barTop() && y < H - e) return [x, y, a]; }
+      return [clamp(px + off, e, W - e), clamp(py - off, barTop(), H - e), a];
+    };
+    const cells = ([x, y, a], z = 1) => { const c = Math.cos(a) * z, s = Math.sin(a) * z, at = (u, v) => [x + u * c - v * s, y + u * s + v * c];
+      return [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([i, j]) => { const u = i < 0 ? -G2 - A : G2, v = j < 0 ? -G2 - A : G2; return { p: [at(u, v), at(u + A, v), at(u + A, v + A), at(u, v + A)] }; }); };
+    const s1 = press(P.x, P.y, S * 0.16), s2 = press(s1[0], s1[1], S * 0.2);
+    const ord = [2, 0, 3, 1]; // (read as a seal is: down the right side, then the left)
+    const chars = (parts, a, color, sz) => parts.forEach((c, i) => { const [x, y] = partMid(c); ctx.save(); ctx.translate(x, y); ctx.rotate(a); inkText(word[ord[i]], 0, S * 0.01, sz, color); ctx.restore(); });
+    const print = (a0) => (parts, e2) => { // the print: black, its characters left pale a breath, gone by the time you could take them for ground
+      const a = (1 - e2) ** 1.5; finPath(parts); ctx.fillStyle = `rgba(24,20,18,${(0.9 * a).toFixed(3)})`; ctx.fill();
+      ctx.strokeStyle = `rgba(201,162,74,${a.toFixed(3)})`; ctx.lineWidth = S * 0.01 * (0.3 + a); ctx.lineJoin = "round"; ctx.stroke();
+      if (e2 < 0.7) chars(parts, a0, `rgba(236,206,130,${(0.95 * (1 - e2 / 0.7)).toFixed(3)})`, A * 0.8);
+    };
+    const thump = ([x, y]) => () => { sfx.taiko(); sfx.thud(); buzz(24); if (!reduced) for (let i = 0; i < 14; i++) { const g = frnd(0, TAU); fxStreaks(x + Math.cos(g) * S * 0.42, y + Math.sin(g) * S * 0.42, 1, GOLD, S * 0.6, S * 0.04, 0.3, 0.6, g); } };
+    const c1 = cells(s1), c2 = cells(s2), beats = [{ at: t1, parts: c1, look: print(s1[2]), land: thump(s1) }];
+    if (two) beats.push({ on: t1, at: t2, parts: c2, look: print(s2[2]), land: thump(s2) });
+    return groundMove({ ...o, x: s1[0], y: s1[1], beats, free: two ? t2 : t1,
+      under(t) {
+        const one = (s, k) => { // coming down at you from before the screen: its four cells closing to their size, the cross between them bare from first to last
+          const z = 1.5 - 0.5 * k * k, shade = cells(s, z);
+          finPath(shade); ctx.fillStyle = `rgba(29,26,23,${(0.05 + 0.17 * k).toFixed(3)})`; ctx.fill(); ctx.lineJoin = "round"; ctx.strokeStyle = `rgba(29,26,23,${(0.12 + 0.34 * k).toFixed(3)})`; ctx.lineWidth = Math.max(2, S * 0.007); ctx.stroke();
+          chars(shade, s[2], `rgba(29,26,23,${(0.16 + 0.44 * k).toFixed(3)})`, A * 0.8 * z);
+        };
+        if (t < t1) one(s1, clamp(t / t1, 0, 1)); else if (two && t < t2) one(s2, clamp((t - t1) / (t2 - t1), 0, 1));
+      } });
+  }
+
+  // 潑墨: a drop of ink as big as a house falls where you stand; and as it lands its crown goes up and comes down in a ring
+  // about the place, the place itself left shining: out of the drop, then straight back in where it fell (or right out past
+  // the ring)
+  function shDrop(o = {}) {
+    const q = beatK() * (o.first ? 1.1 : 1), R = S * 0.15, R1 = S * 0.47, cx = P.x, cy = P.y, t1 = 1.0 * q, t2 = t1 + 0.82 * q, t3 = t2 + 0.78 * q, thrice = G.t >= 120;
+    const beats = [{ at: t1, parts: [{ c: [cx, cy, R] }], land() { sfx.burst(); buzz(16); if (!reduced) burstInk(cx, cy, 10); } },
+      { on: t1, at: t2, parts: [{ ring: [cx, cy, R, R1] }], fade: 0.6, look(parts, e, tint) { // the crown down again: ink all round, twelve great splashes flung on out of it
+        const a = (1 - e) ** 1.6; BEAT_LOOK.ink(parts, e, tint); ctx.fillStyle = `rgba(29,26,23,${(0.85 * a).toFixed(3)})`;
+        for (let i = 0; i < 12; i++) { const g = (i / 12) * TAU + 0.2, d = R1 * (0.8 + 0.34 * outK(e * 1.6)) * (0.9 + 0.2 * hash01(i)), r = S * 0.034 * (1 - 0.6 * e) * (0.7 + 0.6 * hash01(i + 5)); ctx.beginPath(); ctx.ellipse(cx + Math.cos(g) * d, cy + Math.sin(g) * d, r * 1.7, r * 0.8, g, 0, TAU); ctx.fill(); }
+      }, land() { sfx.thud(); sfx.whoosh(); buzz(16); } }];
+    if (thrice) beats.push({ on: t2, at: t3, parts: [{ c: [cx, cy, R * 1.05] }], land() { sfx.burst(); buzz(14); if (!reduced) burstInk(cx, cy, 6); } });
+    return groundMove({ ...o, x: cx, y: cy, beats, free: thrice ? t3 : t2, hold: [[cx, cy, S * 0.11, t1 + 0.2, t2 + 0.1]],
+      under(t) {
+        const drop = (k) => { // the drop, tail up, bigger the higher it is
+          const z = 2.1 - 1.1 * k * k, y = cy - (1 - k * k) * (S * 0.95), r = R * 0.72 * z;
+          ctx.fillStyle = `rgba(29,26,23,${(0.16 + 0.34 * k * k).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(cx, y - r * 2.3);
+          ctx.bezierCurveTo(cx + r * 0.25, y - r * 1.2, cx + r, y - r * 0.7, cx + r, y); ctx.arc(cx, y, r, 0, Math.PI); ctx.bezierCurveTo(cx - r, y - r * 0.7, cx - r * 0.25, y - r * 1.2, cx, y - r * 2.3); ctx.fill();
+        };
+        if (t < t1) drop(t / t1);
+        else if (t < t2) { // the crown: up out of the drop and out over the ring, ten jets, a bead on each; the middle bright paper in a gold rim, one ripple in it
+          const k = (t - t1) / (t2 - t1), lift = Math.sin(Math.PI * k) * S * 0.12; ctx.lineCap = "round";
+          for (let i = 0; i < 10; i++) { const g = (i / 10) * TAU + 0.2, ux = Math.cos(g), uy = Math.sin(g), d0 = R * (1.02 + 0.5 * k), d1 = R + S * 0.22 * outK(k * 1.3);
+            ctx.strokeStyle = `rgba(29,26,23,${(0.62 * (1 - 0.4 * k)).toFixed(3)})`; ctx.lineWidth = S * 0.02 * (1 - 0.5 * k); ctx.beginPath(); ctx.moveTo(cx + ux * d0, cy + uy * d0); ctx.quadraticCurveTo(cx + ux * (d0 + d1) / 2, cy + uy * (d0 + d1) / 2 - lift, cx + ux * d1, cy + uy * d1 - lift * 0.6); ctx.stroke();
+            ctx.fillStyle = `rgba(29,26,23,${(0.72 * (1 - 0.3 * k)).toFixed(3)})`; ctx.beginPath(); ctx.arc(cx + ux * d1, cy + uy * d1 - lift * 0.6, S * 0.022, 0, TAU); ctx.fill(); }
+          ctx.fillStyle = `rgba(255,251,238,${(0.9 - 0.25 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(cx, cy, R * 0.93, 0, TAU); ctx.fill();
+          ctx.strokeStyle = "rgba(168,112,24,0.85)"; ctx.lineWidth = Math.max(2, S * 0.007); ctx.stroke();
+          ctx.strokeStyle = `rgba(168,112,24,${(0.6 * (1 - k)).toFixed(3)})`; ctx.lineWidth = Math.max(1.5, S * 0.005); ctx.beginPath(); ctx.arc(cx, cy, R * (0.2 + 0.65 * k), 0, TAU); ctx.stroke();
+        } else if (thrice && t < t3) drop((t - t2) / (t3 - t2));
+      } });
+  }
+
+  // a band right across the field with waves for its edges: [ox, oy, ux, uy, d0, d1, sway, length of a wave, where in it]: from
+  // d0 to d1 along (ux, uy) out of (ox, oy). waveEdge: the points of the line at depth d in it, over the whole screen
+  const waveSway = (q, s) => q[6] * (Math.sin((s / q[7]) * TAU + q[8]) + 0.35 * Math.sin((s / q[7]) * TAU * 2.3 + q[8] * 1.7));
+  function waveDist(q, x, y) { const sx = x - q[0], sy = y - q[1], e = sx * q[2] + sy * q[3] - waveSway(q, sy * q[2] - sx * q[3]); return Math.max(0, q[4] - e, e - q[5]) * 0.9; }
+  function waveSpan(q) { let a = Infinity, b = -Infinity; for (const [x, y] of [[0, 0], [W, 0], [0, H], [W, H]]) { const s = (y - q[1]) * q[2] - (x - q[0]) * q[3]; a = Math.min(a, s); b = Math.max(b, s); } return [a, b]; }
+  const waveAt = (q, s, d) => { const e = d + waveSway(q, s); return [q[0] + q[2] * e - q[3] * s, q[1] + q[3] * e + q[2] * s]; };
+  function waveEdge(q, d, back) { const [a, b] = waveSpan(q), n = Math.max(8, Math.ceil(((b - a) / q[7]) * 9)); return Array.from({ length: n + 1 }, (_, i) => waveAt(q, a + ((b - a) * (back ? n - i : i)) / n, d)); }
+  // 怒濤: ink waves as wide as the field come over the ground row after row, from any side with room behind you, and each rears
+  // up and breaks once. Let them come, and step through into the row that has just broken (bare paper at once), or run on
+  // ahead past the last
+  function shWave(o = {}) {
+    const q = beatK(), n = 5, wd = S * 0.2, gap = Math.max(0.3, (o.first ? 0.45 : 0.36) * q), lit = Math.max(0.64, 0.8 * q), t0 = 1.05 * q, need = S * 0.34, jade = "#5f8f86";
+    const room = [[0, P.x], [Math.PI, W - P.x], [Math.PI / 2, P.y - barTop()], [-Math.PI / 2, H - P.y]].filter((d) => d[1] > need);
+    const a = (room.length ? room[Math.floor(Math.random() * room.length)][0] : Math.PI / 2) + rnd(-0.22, 0.22), ux = Math.cos(a), uy = Math.sin(a), d0 = rnd(-0.54, -0.46) * S, ph = rnd(0, TAU);
+    const rows = Array.from({ length: n }, (_, i) => [{ wave: [P.x, P.y, ux, uy, d0 + wd * i, d0 + wd * (i + 1), S * 0.017, S * 0.34, ph] }]), at = (i) => t0 + gap * i;
+    const foam = (parts, e) => { // it breaks: black, its drops flung on ahead of it, and the paper bare
+      const b = (1 - e) ** 1.7, v = parts[0].wave; finPath(parts); ctx.lineJoin = "round"; ctx.fillStyle = `rgba(24,22,22,${(0.8 * b).toFixed(3)})`; ctx.fill();
+      ctx.strokeStyle = hexA(jade, 0.95 * b); ctx.lineWidth = S * 0.013 * (0.3 + b); ctx.stroke(); ctx.fillStyle = `rgba(126,176,164,${(0.95 * b).toFixed(3)})`;
+      for (let i = 0; i < 18; i++) { const [x, y] = waveAt(v, (hash01(i + 2) - 0.5) * S * 1.6, v[5] + S * (0.01 + 0.09 * outK(e)) * hash01(i * 3 + 1)); ctx.beginPath(); ctx.arc(x, y, S * 0.011 * (0.5 + hash01(i * 7)), 0, TAU); ctx.fill(); }
+    };
+    const beats = rows.map((parts, i) => ({ on: Math.max(0, at(i) - lit), at: at(i), parts, hush: true, look: foam, fade: 0.42, land() {
+      sfx.whoosh(); sfx.thud(); buzz(10); if (reduced) return;
+      for (let j = 0; j < 4; j++) { const [x, y] = waveAt(parts[0].wave, frnd(-0.5, 0.5) * S, parts[0].wave[5]); if (Math.hypot(P.x - x, P.y - y) > S * 0.07) fxMote("drop", x, y, jade, true); }
+    } }));
+    return groundMove({ ...o, x: P.x, y: P.y, beats, free: at(2), tail: 0.5,
+      under(t) {
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        for (let i = 0; i < n; i++) {
+          const v = rows[i][0].wave;
+          if (t >= at(i)) { const e = (t - at(i)) / 0.5; if (e < 1) { finPath(rows[i]); ctx.fillStyle = `rgba(255,251,238,${(0.7 * (1 - e)).toFixed(3)})`; ctx.fill(); } continue; } // (broken: clean paper, to be stepped onto)
+          const k = outK((t - i * 0.05) / 0.3), f = clamp(1 - (at(i) - t) / (1.2 * q), 0, 1); if (k <= 0) continue;
+          finPath(rows[i]); ctx.fillStyle = `rgba(52,74,74,${((0.07 + 0.13 * f) * k).toFixed(3)})`; ctx.fill();
+          ctx.strokeStyle = `rgba(29,38,40,${((0.2 + 0.5 * f) * k).toFixed(3)})`; // its back, three strokes along it, the fore one the crest
+          for (const [z, lw] of [[0.3, 0.003], [0.62, 0.0045], [0.9, 0.009]]) { ctx.lineWidth = Math.max(1, S * lw * (0.7 + 0.6 * f)); inkLine(waveEdge(v, v[4] + (v[5] - v[4]) * z)); }
+          const [s0, s1] = waveSpan(v), r = S * 0.021 * (0.6 + 0.6 * f); ctx.lineWidth = Math.max(1.2, S * 0.0055); // and along the crest its curls, hooked over the way it runs
+          for (let s = s0 + v[7] * (0.1 + 0.25 * (i % 2)); s < s1; s += v[7] * 0.5) { const [x, y] = waveAt(v, s, v[4] + (v[5] - v[4]) * 0.86); ctx.beginPath(); ctx.arc(x, y, r, a - 2.7, a + 1.2); ctx.stroke(); }
+        }
+      } });
+  }
+
+  // one half of a taiji, with the eye it has in the other half and without the eye the other has in it: [cx, cy, R, turn,
+  // eye]; its head is where `turn` points (down, unturned), and the other half is the same a half turn on
+  function yinDist(q, x, y) {
+    const c = Math.cos(q[3]), s = Math.sin(q[3]), dx = x - q[0], dy = y - q[1], lx = dx * c + dy * s, ly = dy * c - dx * s, h = q[2] / 2, head = Math.hypot(lx, ly - h), tail = Math.hypot(lx, ly + h);
+    const body = Math.max(Math.min(Math.max(Math.hypot(lx, ly) - q[2], -lx), head - h), h - tail);
+    return Math.max(0, Math.min(Math.max(body, q[4] - head), tail - q[4]));
+  }
+  function yinPath(q, g) {
+    const [cx, cy, R, t, e] = q, h = R / 2, sx = Math.sin(t) * h, sy = Math.cos(t) * h, hx = cx - sx, hy = cy + sy, tx = cx + sx, ty = cy - sy, up = t - Math.PI / 2, dn = t + Math.PI / 2;
+    g.moveTo(cx + Math.cos(up) * R, cy + Math.sin(up) * R); g.arc(cx, cy, R, up, dn); g.arc(hx, hy, h, dn, dn + Math.PI); g.arc(tx, ty, h, dn, up, true); g.closePath();
+    g.moveTo(hx + e, hy); g.arc(hx, hy, e, 0, TAU, true); g.moveTo(tx + e, ty); g.arc(tx, ty, e, 0, TAU);
+  }
+  // 太極陣: a taiji as wide as the field turns into its place on the ground. The half you stand in is struck, and with it its eye
+  // in the other; then the other, with its eye in this: over the curve of it, and back. No one spot of it lives through both
+  function shTaegeuk(o = {}) {
+    const q = beatK(), R = S * 0.62, eye = S * 0.085, turn = rnd(0, TAU), t1 = Math.max(1.42, (o.first ? 1.62 : 1.5) * q), t2 = t1 + Math.max(0.85, 1.0 * q), t3 = t2 + Math.max(0.8, 0.95 * q), thrice = G.t >= 120;
+    const cx = clamp(P.x + rnd(-0.07, 0.07) * S, Math.min(S * 0.36, W / 2), Math.max(W - S * 0.36, W / 2)), cy = clamp(P.y + rnd(-0.07, 0.07) * S, Math.min(barTop() + S * 0.3, H / 2), Math.max(H - S * 0.36, H / 2));
+    const dark = [{ yin: [cx, cy, R, turn, eye] }], light = [{ yin: [cx, cy, R, turn + Math.PI, eye] }], one = finDist(dark, P.x, P.y) <= 0 ? dark : light, two = one === dark ? light : dark;
+    const blow = (parts, e, tint) => { // the dark half goes up in ink, the light one in gold
+      if (parts === dark) return BEAT_LOOK.ink(parts, e, tint);
+      const b = (1 - e) ** 1.7; finPath(parts); ctx.lineJoin = "round"; ctx.fillStyle = `rgba(150,102,20,${(0.68 * b).toFixed(3)})`; ctx.fill(); ctx.strokeStyle = `rgba(255,232,150,${(0.95 * b).toFixed(3)})`; ctx.lineWidth = S * 0.014 * (0.3 + b); ctx.stroke();
+    };
+    const land = (parts) => { sfx.burst(); sfx.thud(); buzz([16, 18, 16]); if (reduced) return; for (let i = 0; i < 10; i++) { const g = frnd(0, TAU), d = R * frnd(0.3, 0.95), x = cx + Math.cos(g) * d, y = cy + Math.sin(g) * d; if (finDist(parts, x, y) <= 0 && Math.hypot(P.x - x, P.y - y) > S * 0.07) fxStreaks(x, y, 3, GOLD, S * 0.6, S * 0.04, 0.3, Math.PI * 0.9, -Math.PI / 2); } };
+    const beats = [{ at: t1, parts: one, look: blow, land, fade: 0.6 }, { on: t1, at: t2, parts: two, look: blow, land, fade: 0.6, hush: true }];
+    if (thrice) beats.push({ on: t2, at: t3, parts: one, look: blow, land, fade: 0.6, hush: true });
+    return groundMove({ ...o, x: cx, y: cy, beats, free: beats[beats.length - 1].at, tail: 0.7,
+      under(t, len) {
+        const k = outK(t / 0.4), b = k * clamp((len - t) / 0.5, 0, 1), up = (parts) => beats.some((v) => v.parts === parts && t < v.at); // (a half with nothing more to come is bare paper)
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate((1 - k) * 0.7); ctx.translate(-cx, -cy); ctx.lineJoin = "round";
+        if (up(dark)) { finPath(dark); ctx.fillStyle = `rgba(29,26,23,${(0.34 * b).toFixed(3)})`; ctx.fill(); }
+        if (up(light)) { finPath(light); ctx.fillStyle = `rgba(255,251,238,${(0.6 * b).toFixed(3)})`; ctx.fill(); }
+        ctx.strokeStyle = `rgba(29,26,23,${(0.62 * b).toFixed(3)})`; ctx.lineWidth = Math.max(2, S * 0.007); finPath(dark); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+        ctx.restore();
+      } });
+  }
+
+  // 神之一手: great go stones out of the sky onto the nine points about you: five black (the middle and the corners), then
+  // four white (the sides), and past 80 s the black again. Off your point to a free one, and off that as the next colour comes.
+  // The board lies another way each time. (Before 40 s the stones are small enough to stand between; after that they are not)
+  const stoneMemo = {};
+  function stoneArt(white) {
+    if (stoneMemo[white]) return stoneMemo[white];
+    const c = document.createElement("canvas"); c.width = c.height = 200; const g = c.getContext("2d"), r = g.createRadialGradient(72, 62, 6, 100, 100, 100);
+    if (white) { r.addColorStop(0, "#ffffff"); r.addColorStop(0.7, "#ece6d8"); r.addColorStop(1, "#a9a08e"); } else { r.addColorStop(0, "#8a8178"); r.addColorStop(0.35, "#3a3430"); r.addColorStop(1, "#0e0c0b"); }
+    g.fillStyle = r; g.beginPath(); g.arc(100, 100, 97, 0, TAU); g.fill(); g.strokeStyle = white ? "#4a443c" : "#0e0c0b"; g.lineWidth = 5; g.stroke();
+    return (stoneMemo[white] = c);
+  }
+  function shStones(o = {}) {
+    const q = beatK() * (o.first ? 1.1 : 1), D = S * 0.3, R = S * (G.t < 40 ? 0.18 : 0.205), m = S * 0.1, t1 = 1.1 * q, t2 = t1 + 0.95 * q, t3 = t2 + 0.9 * q, turn = rnd(0, Math.PI / 2), co = Math.cos(turn), si = Math.sin(turn);
+    const cx = clamp(P.x, m, W - m), cy = clamp(P.y, Math.min(barTop() + m, H * 0.3), H - m), on = (u, v) => [cx + u * co - v * si, cy + u * si + v * co], pt = (i, j) => ({ c: [...on(i * D, j * D), R] });
+    const black = [pt(0, 0), pt(-1, -1), pt(1, -1), pt(-1, 1), pt(1, 1)], white = [pt(0, -1), pt(-1, 0), pt(1, 0), pt(0, 1)];
+    const set = (isW) => (parts, e) => { // the stone set down: whole a breath, ink run out round it, then cracked and gone
+      const a = e < 0.3 ? 1 : 1 - (e - 0.3) / 0.7;
+      for (const { c: [x, y, r] } of parts) {
+        ctx.globalAlpha = a; ctx.drawImage(stoneArt(isW), x - r, y - r, r * 2, r * 2);
+        if (e > 0.3) { ctx.strokeStyle = isW ? `rgba(29,26,23,${(0.8 * a).toFixed(3)})` : `rgba(247,240,222,${(0.7 * a).toFixed(3)})`; ctx.lineWidth = Math.max(1.5, S * 0.005); ctx.beginPath(); for (let i = 0; i < 4; i++) { const g = i * 1.7 + x; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(g) * r * 0.5, y + Math.sin(g) * r * 0.5); ctx.lineTo(x + Math.cos(g + 0.3) * r * 0.95, y + Math.sin(g + 0.3) * r * 0.95); } ctx.stroke(); }
+      }
+      ctx.globalAlpha = 1;
+    };
+    const clack = (parts) => () => { sfx.sheath(); sfx.thud(); buzz(14); if (!reduced) for (const { c: [x, y, r] } of parts) if (Math.hypot(P.x - x, P.y - y) > r) fxWave(x, y, r * 1.15, "#5b5248", 0.3, S * 0.012); };
+    const pal = o.pal, his = pal ? { look: undefined, land: undefined } : null; // (a woken master's five: his clouds and his blow, no stones)
+    const beats = [{ at: t1, parts: black, look: set(false), land: clack(black), ...his }, { on: t1, at: t2, parts: white, look: set(true), land: clack(white), ...his }];
+    if (G.t >= 80) beats.push({ on: t2, at: t3, parts: black, look: set(false), land: clack(black), ...his });
+    return groundMove({ ...o, x: cx, y: cy, beats, free: beats[beats.length - 1].at,
+      under(t, len) {
+        const k = outK(t / 0.35), L = D * 1.55, a = 0.42 * Math.min(1, (len - t) / 0.4);
+        if (pal) stormAbove(t, len, pal);
+        ctx.strokeStyle = `rgba(29,26,23,${a.toFixed(3)})`; ctx.lineWidth = Math.max(1.2, S * 0.004); ctx.beginPath(); // the board's lines, ruled about you
+        for (const i of [-1, 0, 1]) { ctx.moveTo(...on(-L * k, i * D)); ctx.lineTo(...on(L * k, i * D)); ctx.moveTo(...on(i * D, -L * k)); ctx.lineTo(...on(i * D, L * k)); } ctx.stroke();
+        for (const b of beats) { const from = b.on || 0; if (t < from || t >= b.at) continue; // the stones on their way down
+          const f = (t - from) / (b.at - from), z = 1.9 - 0.9 * f * f;
+          if (pal) { b.parts.forEach(({ c: [x, y, r] }, i) => { cloudOn(x, y, r, 0.4 * outK(f * 3), t, i * 2, pal); inkText(pal.word, x, y, r * 0.95, `rgba(29,26,23,${(0.42 * outK(f * 3)).toFixed(3)})`); }); continue; }
+          ctx.globalAlpha = 0.12 + 0.4 * f * f;
+          for (const { c: [x, y, r] } of b.parts) ctx.drawImage(stoneArt(b.parts === white), x - r * z, y - (1 - f * f) * S * 0.5 - r * z, r * z * 2, r * z * 2);
+          ctx.globalAlpha = 1; }
+      } });
+  }
+
+  // 蓮池: a pond of ink wells up about you, and three great white lotus open on it, each another way from you: onto one of
+  // them before the ink closes over the rest, or right out of the pond. It drains at once
+  function shLotus(o = {}) {
+    const q = beatK(), R = S * 0.135, m = S * 0.15, top = barTop() + S * 0.08, t1 = (o.first ? 2.4 : 2.2) * q, px = P.x, py = P.y, PR = S * 0.56, spots = [];
+    const inn = (x, y) => x > m && x < W - m && y > top && y < H - m;
+    for (const far of [0.42, 0.36, 0.3]) for (let i = 0; i < 40 && spots.length < 3; i++) { const g = rnd(0, TAU), d = S * rnd(0.25, 0.39), x = px + Math.cos(g) * d, y = py + Math.sin(g) * d; if (inn(x, y) && spots.every((s) => Math.hypot(s[0] - x, s[1] - y) > S * far)) spots.push([x, y, R]); }
+    const pond = [{ o: spots, in: [px, py, PR] }];
+    const beats = [{ at: t1, parts: pond, fade: 0.6, land() { sfx.thud(); sfx.whoosh(); buzz([16, 20, 16]); if (!reduced) for (let i = 0; i < 12; i++) { const g = (i / 12) * TAU; fxStreaks(px + Math.cos(g) * PR, py + Math.sin(g) * PR, 1, "#2a3a40", S * 0.5, S * 0.04, 0.3, 0.5, g); } } }];
+    return groundMove({ ...o, x: px, y: py, beats, free: t1, tail: 0.7, hold: spots.map(([x, y]) => [x, y, R * 0.85, t1 - 0.8, t1 + 0.12]),
+      under(t, len) {
+        const k = clamp(t / t1, 0, 1), a = t < t1 ? outK(t / 0.5) : Math.max(0, 1 - (t - t1) / 0.6);
+        ctx.save(); finPath(pond); ctx.clip(); // the ink, in from the pond's rim (never over a flower)
+        ctx.fillStyle = `rgba(34,48,54,${((0.1 + 0.16 * k) * a).toFixed(3)})`; ctx.fill();
+        for (let i = 0; i < 16; i++) { const g = (i / 16) * TAU + t * 0.12, d = PR * (1 - 0.42 * k) * (0.92 + 0.12 * hash01(i + 3)), r = S * (0.15 + 0.13 * k) * (0.8 + 0.4 * hash01(i + 9)); ctx.globalAlpha = 0.3 * a; ctx.drawImage(glowOf("#1d2a2e"), px + Math.cos(g) * d - r, py + Math.sin(g) * d - r, r * 2, r * 2); }
+        ctx.restore(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = `rgba(34,48,54,${(0.35 * a).toFixed(3)})`; ctx.lineWidth = Math.max(1, S * 0.003); for (let i = 0; i < 2; i++) { const z = (t * 0.35 + i * 0.5) % 1; ctx.globalAlpha = (1 - z) * a; ctx.beginPath(); ctx.arc(px, py, PR * (0.25 + 0.72 * z), 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; // (ripples on it)
+        const close = t < t1 ? 1 : Math.max(0, 1 - (t - t1 - 0.15) / 0.5), g0 = outK(t / 0.55);
+        for (const [x, y, r] of spots) { // each flower: a leaf under it, eight petals and eight within, white, and its gold heart
+          const s = g0 * close; if (s <= 0.01) continue;
+          ctx.fillStyle = `rgba(78,112,74,${(0.42 * close).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, r * 1.02 * g0, 0.25, TAU - 0.25); ctx.lineTo(x, y); ctx.fill();
+          for (const [n, d, rl, rw, col] of [[8, 0.56, 0.42, 0.2, "rgba(255,252,244,"], [8, 0.32, 0.3, 0.14, "rgba(255,244,212,"]]) for (let i = 0; i < n; i++) {
+            const g = (i / n) * TAU + (d < 0.4 ? TAU / 16 : 0); ctx.fillStyle = `${col}${(0.97 * close).toFixed(3)})`; ctx.strokeStyle = `rgba(110,88,52,${(0.6 * close).toFixed(3)})`; ctx.lineWidth = Math.max(1, S * 0.0028);
+            ctx.beginPath(); ctx.ellipse(x + Math.cos(g) * r * d * s, y + Math.sin(g) * r * d * s, r * rl * s, r * rw * s, g, 0, TAU); ctx.fill(); ctx.stroke();
+          }
+          ctx.fillStyle = `rgba(214,164,58,${(0.95 * close).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, r * 0.17 * s, 0, TAU); ctx.fill();
+        }
+      } });
+  }
+
+  // ---- 각성한 뇌정 (12-24 제작자: "각성 누구누구 컨셉 좋았는데 그건 살려주고 대신 각성에서는 기존과도 다른 패턴이 나오는거지"):
+  // the lightning swordsman's own moves are all cuts of his, straight across from a rim. Woken, none of his new ones is a
+  // line, and none was in his fight: he comes down on you himself (뇌제강림), cuts a half moon out of the ground beside you
+  // (뇌광반월), stands his sword in the middle of the eight trigrams (팔괘천뢰), beats the thunder's two drums (뇌고), and brings
+  // the storm down (태풍의 눈, 뇌운역전, 삼뢰낙천, 오뢰정법). Not one of them is in 무한 모드 but the last, so his week looks like his
+  const STORM = { cloud: "#2e2650", dark: "46,36,84", glow: "#fff3a8", word: "雷" }; // (뇌정's; another master's is made from his colour: wokenPal)
+  function stormAbove(t, len, pal = STORM) { // storm cloud gathered along the top of the field while one of these is on (drawn only)
+    const a = Math.min(1, t / 0.35, Math.max(0, (len - t) / 0.45)), top = barTop();
+    for (let i = 0; i < 8; i++) { const x = W * ((i + 0.5) / 8) + Math.sin(t * 0.9 + i * 1.7) * S * 0.03, r = S * (0.26 + 0.08 * hash01(i + 2)); ctx.globalAlpha = a * (0.34 + 0.1 * Math.sin(t * 2 + i)); ctx.drawImage(glowOf(pal.cloud), x - r, top - r * 0.95, r * 2, r * 1.7); }
+    ctx.globalAlpha = 1;
+  }
+  function cloudOn(x, y, r, a, t, seed, pal = STORM) { // a small thundercloud's shadow over a place about to be struck, turning on itself
+    for (let i = 0; i < 6; i++) { const g = (i / 6) * TAU + t * 0.8 + seed, d = r * 0.42; ctx.globalAlpha = a; ctx.drawImage(glowOf(pal.cloud), x + Math.cos(g) * d - r * 0.62, y + Math.sin(g) * d - r * 0.62, r * 1.24, r * 1.24); }
+    ctx.globalAlpha = 1;
+  }
+  // a blow of his that is no bolt out of the sky: its ground gone dark, its rim lit in his colour
+  function darkBlow(parts, e, tint, pal) {
+    const a = (1 - e) ** 1.5; finPath(parts); ctx.lineJoin = "round"; ctx.fillStyle = `rgba(${pal.dark},${(0.74 * a).toFixed(3)})`; ctx.fill();
+    ctx.strokeStyle = hexA(tint, 0.95 * a); ctx.lineWidth = S * 0.013 * (0.3 + a); ctx.stroke();
+  }
+  // the same, with his lightning (another's: the cracks) run out along the ground from (cx, cy) through each part of it
+  function veinBlow(cx, cy, parts, e, tint, pal, h) {
+    darkBlow(parts, e, tint, pal); if (e > 0.65) return;
+    const b = 1 - e / 0.65, fr = Math.floor(h.t * 14); ctx.lineCap = "round";
+    parts.forEach((q, i) => {
+      if (!q.p) return;
+      const [mx, my] = partMid(q), g0 = Math.atan2(my - cy, mx - cx), L = 0.96 * Math.max(...q.p.map(([x, y]) => Math.hypot(x - cx, y - cy)));
+      for (const off of [-0.1, 0.09]) {
+        const g = g0 + off, pts = [[cx, cy]];
+        for (let j = 1; j <= 7; j++) { const d = (L * j) / 7, s = (hash01(h.seed + i * 13 + j * 3 + fr * 7 + off * 50) - 0.5) * S * 0.09 * (j / 7); pts.push([cx + Math.cos(g) * d - Math.sin(g) * s, cy + Math.sin(g) * d + Math.cos(g) * s]); }
+        ctx.strokeStyle = hexA(tint, 0.95 * b); ctx.lineWidth = S * 0.014; inkLine(pts); ctx.strokeStyle = hexA(pal.glow, b); ctx.lineWidth = S * 0.005; inkLine(pts);
+      }
+    });
+  }
+  // the week's master drawn about (x, y), s times his size (raiFigure's place, whoever he is). One who fails to be drawn is
+  // left out from then on: his moves are read by their ground, not by him
+  const wkUndrawn = new Set();
+  function wkFigure(def, x, y, s, a, pose = {}) {
+    if (!def || a <= 0.01 || wkUndrawn.has(def.sig)) return;
+    const u = bossUnit(def) * s, fy = y + u * 1.4;
+    ctx.save();
+    try {
+      ctx.globalAlpha *= Math.min(1, a); ctx.translate(x, fy); if (pose.lean) ctx.rotate(pose.lean); ctx.scale(pose.sx || 1, pose.sy || 1); ctx.translate(-x, -fy);
+      bossFigure(def, x, y - u * 0.8, u, performance.now() / 1000, { ghost: true, cast: !!pose.cast, side: pose.side || 1, pose: { sx: 1, sy: 1, lean: 0, crouch: 0, arm: pose.arm || 0, slump: 0 } });
+    } catch { wkUndrawn.add(def.sig); ctxHome(); return; }
+    ctx.restore();
+  }
+
+  // 雷帝降臨: he leaps out of sight, and his shadow grows where you stand; he comes down there himself, no bolt but his own
+  // body, and the ground splits out from under him in five wedges, wider the farther out. Out of the shadow, to a place between
+  // two of them (they are drawn from the first); past 100 s five more where the first five were not
+  function shPlunge(o = {}) {
+    const pal = o.pal || STORM, tint = o.tint || GOLD, q = beatK() * (o.first ? 1.1 : 1), R = S * 0.22, half = 0.24, L = S * 0.68, a0 = rnd(0, TAU), more = G.t >= 100, step = Math.max(0.64, 0.74 * q);
+    const cx = clamp(P.x, S * 0.1, W - S * 0.1), cy = clamp(P.y, barTop() + S * 0.04, H - S * 0.1), t1 = 1.15 * q, t2 = t1 + step, t3 = t2 + step;
+    const out = (g, d) => [cx + Math.cos(g) * d, cy + Math.sin(g) * d], five = (b) => Array.from({ length: 5 }, (_, i) => { const g = b + (i * TAU) / 5; return { p: [out(g, S * 0.02), out(g - half, L), out(g, L * 1.05), out(g + half, L)] }; });
+    const w1 = five(a0), w2 = more ? five(a0 + Math.PI / 5) : null, split = (parts, e, tn, h) => veinBlow(cx, cy, parts, e, tn, pal, h);
+    const rend = () => { sfx.burst(); sfx.thud(); buzz(18); };
+    const beats = [{ at: t1, parts: [{ c: [cx, cy, R] }], fade: 0.75,
+      look(parts, e, tn) { darkBlow(parts, Math.min(1, e * 1.5), tn, pal); wkFigure(o.def, cx, cy, 1.1, Math.min(1, 2.4 * (1 - e)), { arm: -0.6, cast: true, sy: 0.86 + 0.14 * outK(e * 4) }); }, // (down on one knee, then up off it)
+      land() {
+        sfx.burst(); sfx.thud(); sfx.taiko(); buzz(30); scorch(cx, cy, R * 0.7); G.stopT = Math.max(G.stopT, reduced ? 0 : 0.04);
+        if (reduced) return;
+        fxWave(cx, cy, R * 2.8, pal.glow, 0.42, S * 0.016); for (let i = 0; i < 10; i++) { const g = (i / 10) * TAU; fxStreaks(cx + Math.cos(g) * R, cy + Math.sin(g) * R, 1, tint, S * 0.8, S * 0.05, 0.3, 0.4, g); }
+      } }, { on: t1, at: t2, parts: w1, look: split, land: rend }];
+    if (more) beats.push({ on: t2, at: t3, parts: w2, look: split, land: rend, hush: true });
+    weeklyGone((more ? t3 : t2) + 0.35);
+    return groundMove({ ...o, x: cx, y: cy, beats, free: more ? t3 : t2,
+      under(t) {
+        if (t < t2) { finPath(w1); ctx.fillStyle = `rgba(${pal.dark},${(0.13 * outK(t / 0.5)).toFixed(3)})`; ctx.fill(); } // (where it will split, faint from the first)
+        if (t >= t1) return;
+        const k = t / t1; ctx.fillStyle = `rgba(29,26,23,${(0.12 + 0.3 * k * k).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(cx, cy, R * (0.35 + 0.5 * k), R * (0.25 + 0.38 * k), 0, 0, TAU); ctx.fill();
+        const f = clamp((t - t1 + 0.24) / 0.24, 0, 1); if (f <= 0) return;
+        const y = cy - (1 - f * f) * (cy + S * 0.2); ctx.strokeStyle = hexA(tint, 0.6 * f); ctx.lineWidth = S * 0.03 * f; ctx.lineCap = "round"; inkLine([[cx, Math.max(-S * 0.1, y - S * 0.5)], [cx, y - S * 0.05]]);
+        wkFigure(o.def, cx, y, 1.1, 0.5 + 0.5 * f, { arm: 0.9, sy: 1.15 });
+      } });
+  }
+
+  // 雷光半月: he is beside you in a blink, his hand on the hilt, and cuts a half moon out of the ground before him. The near way
+  // out is past him, to his back; the other, right away from him. Then once more from another side (three times past 100 s)
+  function shMoon(o = {}) {
+    const pal = o.pal || STORM, tint = o.tint || GOLD, q = beatK() * (o.first ? 1.1 : 1), R = S * 0.56, half = 1.36, D = S * 0.2, n = G.t >= 100 ? 3 : 2, t1 = 1.1 * q, step = Math.max(0.86, 1.0 * q); let was = null;
+    const fan = () => { // out of where he stands (beside where you are now, on a side with room at his back), over you
+      const g0 = rnd(0, TAU); let best = null, bs = -Infinity;
+      for (let i = 0; i < 16; i++) {
+        const g = g0 + (i / 16) * TAU, bx = P.x + Math.cos(g) * (D + S * 0.16), by = P.y + Math.sin(g) * (D + S * 0.16), ok = bx > S * 0.05 && bx < W - S * 0.05 && by > barTop() && by < H - S * 0.05;
+        const sc = (ok ? 2 : 0) + (was == null ? 1 : Math.abs(Math.sin((g - was) / 2))) + rnd(0, 0.4); if (sc > bs) { bs = sc; best = g; } // (another side than the last)
+      }
+      was = best;
+      const x = P.x + Math.cos(best) * D, y = P.y + Math.sin(best) * D, f = best + Math.PI, p = [[x, y]]; for (let i = 0; i <= 14; i++) { const g = f - half + (2 * half * i) / 14; p.push([x + Math.cos(g) * R, y + Math.sin(g) * R]); }
+      const parts = [{ p }]; parts.him = [x, y, f, Math.random() < 0.5 ? 1 : -1]; return parts;
+    };
+    const warn = (w, k, pulse) => { beatWarn(w, k, pulse); const [x, y, f, sd] = w.parts.him || [w.x, w.y, 0, 1]; wkFigure(o.def, x, y, 0.95, Math.min(1, w.t / 0.14), { arm: 0.5, lean: -0.12 * sd, side: Math.cos(f) < 0 ? -1 : 1 }); };
+    const moon = (parts, e, tn) => { // the blade's way, a crescent from one hand round to the other, and him at the end of it
+      if (!parts.him) return darkBlow(parts, e, tn, pal);
+      const [x, y, f, sd] = parts.him, a = (1 - e) ** 1.6, from = f - half * sd, to = from + 2 * half * sd * outK(e * 3.4); darkBlow(parts, e, tn, pal);
+      for (const [r0, lw, c] of [[0.78, 0.1, hexA(tn, 0.5 * a)], [0.87, 0.036, hexA(tn, 0.95 * a)], [0.92, 0.012, hexA(pal.glow, a)]]) { ctx.strokeStyle = c; ctx.lineWidth = S * lw; ctx.lineCap = "butt"; ctx.beginPath(); ctx.arc(x, y, R * r0, from, to, sd < 0); ctx.stroke(); }
+      wkFigure(o.def, x, y, 0.95, Math.min(1, 2 * (1 - e)), { arm: -0.6, cast: true, lean: 0.22 * sd, side: Math.cos(f) < 0 ? -1 : 1 });
+    };
+    const land = () => { sfx.slash(); buzz(20); later(0.13, () => sfx.sheath()); };
+    const first = fan(), beats = Array.from({ length: n }, (_, i) => ({ on: i ? t1 + step * (i - 1) : 0, at: t1 + step * i, ...(i ? { build: fan } : { parts: first }), hush: true, warn, look: moon, land, fade: 0.6 }));
+    weeklyGone(t1 + step * (n - 1) + 0.5);
+    return groundMove({ ...o, x: P.x, y: P.y, beats });
+  }
+
+  // 雷鼓: the thunder's two drums lie side by side under you, one skin a little over the other, and are beaten by turns, one,
+  // the other, then both: a step onto the one not struck, a step back, and off them altogether (between the two, up or down)
+  function shDrums(o = {}) {
+    const pal = o.pal || STORM, tint = o.tint || GOLD, q = beatK() * (o.first ? 1.1 : 1), D = S * 0.29, R = S * 0.35, m = S * 0.05, step = Math.max(0.64, 0.76 * q), t1 = 1.15 * q, cx = P.x, cy = P.y, fst = Math.random() < 0.5 ? 1 : -1; let g = 0;
+    const mid = (s) => [cx + s * Math.cos(g) * D, cy + s * Math.sin(g) * D];
+    for (let i = 0; i < 16; i++) { g = i < 6 ? rnd(-0.45, 0.45) : rnd(0, Math.PI); if ([1, -1].every((s) => { const [x, y] = mid(s); return x > m && x < W - m && y > barTop() && y < H - m; })) break; } // (side by side; one over the other by a wall)
+    const drum = (s) => ({ c: [...mid(s), R] }), one = drum(fst), two = drum(-fst), turns = G.t >= 100 ? [[one], [two], [one], [one, two]] : [[one], [two], [one, two]];
+    const skin = (parts, e, tn) => { // the skin struck: rings of light running out over it to its rim
+      const a = (1 - e) ** 1.5; darkBlow(parts, e, tn, pal);
+      for (const { c: [x, y, r] } of parts) for (let i = 0; i < 3; i++) { const z = outK(e * 1.7 - i * 0.13); if (z <= 0.01) continue; ctx.strokeStyle = hexA(i % 2 ? tn : pal.glow, 0.85 * a); ctx.lineWidth = S * 0.009; ctx.beginPath(); ctx.arc(x, y, r * z, 0, TAU); ctx.stroke(); }
+    };
+    const beats = turns.map((parts, i) => ({ on: i ? t1 + step * (i - 1) : 0, at: t1 + step * i + (parts.length > 1 ? 0.12 * q : 0), parts, hush: true, look: skin, land() {
+      sfx.taiko(); sfx.thud(); if (parts.length > 1) sfx.burst(); buzz(parts.length > 1 ? 26 : 16);
+      if (!reduced) for (const { c: [x, y, r] } of parts) if (Math.hypot(P.x - x, P.y - y) > r) fxWave(x, y, r * 1.2, tint, 0.34, S * 0.012);
+    } }));
+    return groundMove({ ...o, x: cx, y: cy, beats, tail: 0.7,
+      under(t, len) {
+        const k = outK(t / 0.35), a = k * clamp((len - t) / 0.45, 0, 1);
+        for (const s of [1, -1]) {
+          const [x, y] = mid(s), r = R * (0.8 + 0.2 * k);
+          ctx.fillStyle = `rgba(250,241,216,${(0.62 * a).toFixed(3)})`; ctx.beginPath(); ctx.arc(x, y, r * 0.93, 0, TAU); ctx.fill(); // the skin
+          ctx.strokeStyle = `rgba(${pal.dark},${(0.78 * a).toFixed(3)})`; ctx.lineWidth = r * 0.1; ctx.beginPath(); ctx.arc(x, y, r * 0.95, 0, TAU); ctx.stroke(); // its rim, and the studs round it
+          ctx.fillStyle = hexA(tint, 0.95 * a); for (let i = 0; i < 18; i++) { const w = (i / 18) * TAU; ctx.beginPath(); ctx.arc(x + Math.cos(w) * r * 0.95, y + Math.sin(w) * r * 0.95, r * 0.026, 0, TAU); ctx.fill(); }
+          ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.7 * s); ctx.fillStyle = `rgba(${pal.dark},${(0.6 * a).toFixed(3)})`; // three commas turning on it (三太極)
+          for (let i = 0; i < 3; i++) { ctx.rotate(TAU / 3); ctx.beginPath(); ctx.arc(r * 0.26, 0, r * 0.17, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(r * 0.26, -r * 0.17); ctx.quadraticCurveTo(r * 0.56, -r * 0.16, r * 0.5, r * 0.34); ctx.quadraticCurveTo(r * 0.45, r * 0.06, r * 0.26, r * 0.17); ctx.fill(); }
+          ctx.restore();
+        }
+      } });
+  }
+
+  // 颱風眼: six columns of lightning come down round you, two and two across from each other, a third of a second apart, and
+  // where you stand is the eye of it. As the last pair lands the eye itself goes dark: out over where any of the six were
+  function shEye(o = {}) {
+    const pal = o.pal || STORM, q = beatK() * (o.first ? 1.1 : 1), R = S * 0.17, D = S * 0.32, cx = P.x, cy = P.y, a0 = rnd(0, TAU), step = 0.36 * q, t0 = 1.1 * q, shut = t0 + step * 2, end = shut + Math.max(0.66, 0.78 * q);
+    const at = (i) => ({ c: [cx + Math.cos(a0 + (i * TAU) / 6) * D, cy + Math.sin(a0 + (i * TAU) / 6) * D, R] });
+    const beats = [0, 1, 2].map((i) => ({ on: step * i, at: t0 + step * i, parts: [at(i), at(i + 3)] })); beats.push({ on: shut, at: end, parts: [{ c: [cx, cy, S * 0.18] }], fade: 0.6, hush: true });
+    return groundMove({ ...o, x: cx, y: cy, beats, hold: [[cx, cy, S * 0.12, 0, shut + 0.1]],
+      under(t, len) {
+        stormAbove(t, len, pal);
+        const k = outK(t / 0.5), a = Math.min(1, (len - t) / 0.4), c = clamp((t - shut) / (end - shut), 0, 1);
+        ctx.lineCap = "round";
+        for (let j = 0; j < 7; j++) { const r = S * (0.18 + 0.055 * j) * (1.5 - 0.5 * k) * (1 - 0.55 * c), g = t * (3.2 - j * 0.25) + j * 2.1; ctx.strokeStyle = `rgba(${pal.dark},${((0.42 - j * 0.04) * k * a).toFixed(3)})`; ctx.lineWidth = S * (0.012 - j * 0.001); ctx.beginPath(); ctx.arc(cx, cy, r, g, g + 1.9); ctx.stroke(); } // (the wind round it, drawn in as the eye shuts)
+        for (const b of beats.slice(0, 3)) if (t < b.at) b.parts.forEach(({ c: [x, y, r] }, i) => cloudOn(x, y, r, 0.3 * k, t, i * 2, pal));
+        if (t < shut) { ctx.strokeStyle = `rgba(168,112,24,${(0.8 * k * a).toFixed(3)})`; ctx.lineWidth = Math.max(1.5, S * 0.005); ctx.setLineDash([S * 0.02, S * 0.016]); ctx.lineDashOffset = -t * S * 0.05; ctx.beginPath(); ctx.arc(cx, cy, D - R - S * 0.012, 0, TAU); ctx.stroke(); ctx.setLineDash([]); } // (the eye: gold, still)
+        else if (t < end) cloudOn(cx, cy, S * 0.18, 0.5 * outK(c * 2), t, 1, pal);
+      } });
+  }
+
+  // 雷雲逆轉: three clouds, one of them over you, and their bolts; then his sword goes home and the cloud turns inside out: all
+  // of it about those three places is struck, and they are not. Hug the rim of one, and back in the moment it has gone (or
+  // right out from under the cloud)
+  function shInvert(o = {}) {
+    const pal = o.pal || STORM, tint = o.tint || GOLD, q = beatK() * (o.first ? 1.1 : 1), R = S * 0.19, m = S * 0.12, top = barTop() + S * 0.06, t1 = 1.2 * q, t2 = t1 + Math.max(0.9, 0.95 * q), spots = [];
+    const inn = (x, y) => x > m && x < W - m && y > top && y < H - m;
+    for (let i = 0; i < 24 && !spots.length; i++) { const g = rnd(0, TAU), x = P.x + Math.cos(g) * S * 0.1, y = P.y + Math.sin(g) * S * 0.1; if (inn(x, y) || i === 23) spots.push([clamp(x, m, W - m), clamp(y, top, H - m), R]); }
+    for (const far of [0.5, 0.44, 0.4]) for (let i = 0; i < 40 && spots.length < 3; i++) { const g = rnd(0, TAU), d = S * rnd(0.48, 0.66), x = P.x + Math.cos(g) * d, y = P.y + Math.sin(g) * d; if (inn(x, y) && spots.every((s) => Math.hypot(s[0] - x, s[1] - y) > S * far)) spots.push([x, y, R]); }
+    const mx = spots.reduce((a, s) => a + s[0], 0) / spots.length, my = spots.reduce((a, s) => a + s[1], 0) / spots.length, MR = Math.max(...spots.map((s) => Math.hypot(s[0] - mx, s[1] - my))) + R + S * 0.2, cloud = [{ o: spots, in: [mx, my, MR] }];
+    const beats = [{ at: t1, parts: spots.map((s) => ({ c: s })), land(parts) { beatLand(parts, tint, o.el, o.mote); later(0.05, () => sfx.sheath()); } }, // (納刀: and it turns over)
+      { on: t1, at: t2, parts: cloud, hush: true, fade: 0.6, land() { sfx.burst(); sfx.thud(); buzz([18, 20, 18]); } }];
+    return groundMove({ ...o, x: spots[0][0], y: spots[0][1], beats, free: t2, tail: 0.7, hold: spots.map(([x, y]) => [x, y, R * 0.85, t2 - 0.65, t2 + 0.12]),
+      under(t, len) {
+        stormAbove(t, len, pal);
+        const word = (a, sy) => { ctx.save(); ctx.translate(mx, my); ctx.scale(1, sy); inkText("逆", 0, 0, S * 0.6, `rgba(${pal.dark},${a.toFixed(3)})`); ctx.restore(); };
+        if (t < t1) { // the three; and late, a paler cloud gathering about them: what comes next
+          spots.forEach(([x, y, r], i) => cloudOn(x, y, r, 0.5 * outK(t / 0.4), t, i * 2, pal));
+          const z = clamp((t / t1 - 0.68) / 0.32, 0, 1); if (z > 0) { ctx.save(); finPath(cloud); ctx.clip(); for (let i = 0; i < 10; i++) { const g = (i / 10) * TAU + t * 0.3, r = S * 0.3; ctx.globalAlpha = 0.16 * z; ctx.drawImage(glowOf(pal.cloud), mx + Math.cos(g) * MR * 0.72 - r, my + Math.sin(g) * MR * 0.72 - r, r * 2, r * 2); } ctx.restore(); word(0.16 * z, 1); }
+          return;
+        }
+        const k = clamp((t - t1) / (t2 - t1), 0, 1), a = t < t2 ? 1 : Math.max(0, 1 - (t - t2) / 0.5); // the cloud drawn out of the three and over all about them
+        ctx.save(); finPath(cloud); ctx.clip();
+        for (let i = 0; i < 16; i++) { const [sx, sy] = spots[i % spots.length], g = i * 2.4, d = MR * Math.sqrt((i + 0.5) / 16), z = outK(k * 1.5), x = sx + (mx + Math.cos(g) * d - sx) * z, y = sy + (my + Math.sin(g) * d - sy) * z, r = S * 0.3; ctx.globalAlpha = 0.34 * a; ctx.drawImage(glowOf(pal.cloud), x - r, y - r, r * 2, r * 2); }
+        ctx.restore(); ctx.globalAlpha = 1; word(0.16 * a * (1 - k), 1 - 2 * outK(k * 1.6)); // (the character turns over as the cloud does)
+        for (const [x, y, r] of spots) { ctx.globalAlpha = 0.6 * a * k; ctx.drawImage(glowOf(pal.glow), x - r, y - r, r * 2, r * 2); } ctx.globalAlpha = 1;
+      } });
+  }
+
+  // a sword stood in the ground at (x, y), u tall: down out of the air in the first 0.18 s, and it quivers there
+  function plantedSword(x, y, u, t, a, tint) {
+    const k = clamp(t / 0.18, 0, 1), late = Math.max(0, t - 0.18), sway = Math.sin(late * 38) * 0.06 * Math.exp(-late * 7);
+    ctx.save(); ctx.globalAlpha *= a * k; ctx.fillStyle = "rgba(29,26,23,0.3)"; ctx.beginPath(); ctx.ellipse(x, y, u * 0.2, u * 0.06, 0, 0, TAU); ctx.fill();
+    ctx.translate(x, y - (1 - k * k) * S * 0.3); ctx.rotate(0.07 + sway); ctx.lineJoin = "round"; ctx.lineWidth = Math.max(1, u * 0.018); ctx.strokeStyle = "#1d1a17";
+    ctx.fillStyle = "#d3d6d2"; ctx.beginPath(); ctx.moveTo(-u * 0.036, 0); ctx.lineTo(-u * 0.05, -u * 0.62); ctx.lineTo(u * 0.05, -u * 0.62); ctx.lineTo(u * 0.036, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); // the blade
+    ctx.fillStyle = hexA(tint, 0.9); ctx.fillRect(-u * 0.012, -u * 0.6, u * 0.024, u * 0.58); // its fuller, lit
+    ctx.fillStyle = tint; ctx.fillRect(-u * 0.14, -u * 0.68, u * 0.28, u * 0.06); ctx.strokeRect(-u * 0.14, -u * 0.68, u * 0.28, u * 0.06); // the guard
+    ctx.fillStyle = "#3a2a1a"; ctx.fillRect(-u * 0.032, -u * 0.92, u * 0.064, u * 0.24); ctx.strokeRect(-u * 0.032, -u * 0.92, u * 0.064, u * 0.24); // the grip, its pommel
+    ctx.fillStyle = tint; ctx.beginPath(); ctx.arc(0, -u * 0.95, u * 0.05, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  // 八卦天雷: the eight trigrams laid on the ground about you, his sword stood in the middle of them, and the lightning runs out
+  // of it along the ground: through four of them, then through the other four, the middle each time. Out of the middle to a
+  // bare one, then round to the next
+  function shTrigrams(o = {}) {
+    const pal = o.pal || STORM, tint = o.tint || GOLD, q = beatK() * (o.first ? 1.1 : 1), rad = (S * 0.46) / Math.cos(Math.PI / 8), cx = clamp(P.x, Math.min(S * 0.3, W / 2), Math.max(W - S * 0.3, W / 2)), cy = clamp(P.y, Math.min(barTop() + S * 0.26, H * 0.4), H - S * 0.3), t1 = 1.15 * q, t2 = t1 + 0.95 * q, t3 = t2 + 0.9 * q;
+    const v = (i) => [cx + Math.cos((i - 0.5) * (Math.PI / 4)) * rad, cy + Math.sin((i - 0.5) * (Math.PI / 4)) * rad], sect = (i) => ({ p: [[cx, cy], v(i), v(i + 1)] }), core = { c: [cx, cy, S * 0.13] };
+    const flip = Math.random() < 0.5 ? 0 : 1, four = (s) => [0, 2, 4, 6].map((i) => sect(i + s)), A = [...four(flip), core], B = [...four(1 - flip), core];
+    const warn = (w, k, pulse) => { beatWarn(w, k, pulse); ctx.fillStyle = `rgba(200,50,31,${(0.16 + 0.24 * k).toFixed(3)})`; ctx.beginPath(); ctx.arc(cx, cy, S * 0.13, 0, TAU); ctx.fill(); }; // (the middle, struck both times, reddest of all)
+    const look = (parts, e, tn, h) => veinBlow(cx, cy, parts, e, tn, pal, h), land = () => { sfx.burst(); sfx.thud(); buzz(18); };
+    const beats = [{ at: t1, parts: A, warn, look, land }, { on: t1, at: t2, parts: B, warn, look, land }]; if (G.t >= 100) beats.push({ on: t2, at: t3, parts: A, warn, look, land, hush: true });
+    const GUA = [0b010, 0b001, 0b011, 0b000, 0b101, 0b110, 0b100, 0b111]; // (which bars are whole, sector by sector)
+    return groundMove({ ...o, x: cx, y: cy, beats, tail: 0.7,
+      under(t, len) {
+        stormAbove(t, len, pal);
+        const k = outK(t / 0.45), a = Math.min(1, (len - t) / 0.4), turn = (1 - k) * 0.8;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(turn); ctx.scale(k, k);
+        ctx.strokeStyle = `rgba(150,102,20,${(0.85 * a).toFixed(3)})`; ctx.lineWidth = Math.max(1.5, S * 0.005); ctx.lineJoin = "round"; ctx.beginPath();
+        for (const rr of [rad, rad * 0.93]) { for (let i = 0; i < 8; i++) { const g = (i - 0.5) * (Math.PI / 4); if (i) ctx.lineTo(Math.cos(g) * rr, Math.sin(g) * rr); else ctx.moveTo(Math.cos(g) * rr, Math.sin(g) * rr); } ctx.closePath(); }
+        ctx.stroke();
+        const now = beats.findIndex((b) => t < b.at), hot = now < 0 ? -1 : (now % 2 === 0 ? flip : 1 - flip);
+        for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i * (Math.PI / 4)); // three bars across each sector, bold where it strikes next
+          ctx.fillStyle = `rgba(29,26,23,${((i % 2 === hot ? 0.72 : 0.24) * a).toFixed(3)})`;
+          for (let j = 0; j < 3; j++) { const d = S * (0.27 + j * 0.05), h = S * 0.075, w = S * 0.022; if (GUA[i] & (1 << j)) ctx.fillRect(d, -h, w, h * 2); else { ctx.fillRect(d, -h, w, h * 0.8); ctx.fillRect(d, h * 0.2, w, h * 0.8); } }
+          ctx.restore(); }
+        ctx.restore();
+        plantedSword(cx, cy + S * 0.02, S * 0.2, t, a, tint);
+      } });
+  }
+
+  // 三雷落天: three shadows on the ground, small, middling and great, you under the great one. Their sizes say it all: they land
+  // the small first, so read which way it is, and run that way. The last comes down winding like a dragon. Hemmed in a corner,
+  // with no room to run: 뇌운역전 instead
+  function shThree(o = {}) {
+    const pal = o.pal || STORM, tint = o.tint || GOLD, q = Math.max(0.88, beatK()) * (o.first ? 1.08 : 1), t1 = 1.45 * q, sizes = [S * 0.12, S * 0.24, S * 0.42]; // (a long way to run: never much quicker)
+    let best = null, bw = -1; const a0 = rnd(0, TAU), side = Math.random() < 0.5 ? 1 : -1;
+    for (let i = 0; i < 24; i++) {
+      const g = a0 + (i / 24) * TAU, at = (d, turn) => [P.x + Math.cos(g + side * turn) * S * d, P.y + Math.sin(g + side * turn) * S * d];
+      const big = at(0.15, 0), mid = at(0.47, 1.92), small = at(0.47, 3.49), parts = [{ c: [...small, sizes[0]] }, { c: [...mid, sizes[1]] }, { c: [...big, sizes[2]] }];
+      const n = finWays(parts, P.x, P.y, 0.46) + (small[0] > S * 0.08 && small[0] < W - S * 0.08 && small[1] > barTop() && small[1] < H - S * 0.08 ? 0.5 : 0);
+      if (n > bw) { bw = n; best = parts; } if (n >= 2.5) break;
+    }
+    if (bw < 2) return shInvert(o);
+    const dragon = (parts, e, tn, h) => {
+      const [x, y] = parts[0].c, b = clamp(1 - e / 0.75, 0, 1), y0 = -S * 0.1; darkBlow(parts, e, tn, pal); if (b <= 0) return;
+      const pts = Array.from({ length: 31 }, (_, i) => { const k = i / 30, r = 1 - k; return [x + Math.sin(k * 10 + h.t * 9 + h.seed) * S * 0.13 * r ** 0.7, y0 + (y - y0) * k]; }); ctx.lineCap = "round"; ctx.lineJoin = "round";
+      for (const [lw, c] of [[0.1, `rgba(${pal.dark},${(0.55 * b).toFixed(3)})`], [0.062, hexA(tn, 0.95 * b)], [0.022, hexA(pal.glow, b)]]) { ctx.strokeStyle = c; ctx.lineWidth = S * lw * (0.5 + 0.5 * b); inkLine(pts); }
+    };
+    const beats = best.map((c, i) => ({ on: 0.15 * i, at: t1 + 0.22 * i, parts: [c], fade: 0.5 + 0.14 * i, hush: true, ...(i === 2 ? { look: dragon } : {}) }));
+    return groundMove({ ...o, x: P.x, y: P.y, beats, tail: 0.8,
+      under(t, len) {
+        stormAbove(t, len, pal);
+        best.forEach(({ c: [x, y, r] }, i) => { if (t >= beats[i].at) return; const k = outK((t - 0.08 * i) / 0.4); if (k > 0) cloudOn(x, y, r * k, 0.46, t, i * 3, pal); });
+      } });
+  }
+
+  // ---- 주간 무한 모드 (12-24 오후 제작자, after playing the raid above: "내뜻은 주간 레이드 문구 주간 무한 모드로 하고
+  // 무한모드처럼 가고자 하는거야, 목숨은 3개가 아닌 1개 동일하게"): a 무한 모드 run, not a boss fight: the bamboo, a 段 every
+  // eight seconds, one life, the time you last.
+  // (the same evening: "주간모드는 매주 다른 보스가 나와서 하는 형식이 좋을꺼같아", "주간 무한모드에서는 무한모드와 동일하지만 하나의
+  // 보스에 대한 패턴만 피하는거아", "각성 누구누구 컨셉 좋았는데 그건 살려주고 대신 각성에서는 기존과도 다른 패턴이 나오는거지")
+  // So the week is one master's, by turns (RAID_ORDER), woken: 각성한 뇌정. He stands at the head of the field in his 종전 look
+  // (drawWeeklyBoss: he is not to be touched and touches nobody), his ground and his song are the run's, and everything
+  // thrown is his. Eight of its ten kinds are ones he never had in his fight nor anyone in the game (WOKEN_SHAPES: none a
+  // line, each laid on the ground whole in his element: groundMove), half of them his own body and blade, half his sky; the
+  // other two are his own from his stages (KITS), so you know whose week it is. From 十一段 one comes straight after another
+  // now and then (연환), 十二段 brings three running (천벌, 극의). The first week's 뇌정 has shapes, names and an order made for
+  // him; the others' are named and coloured from their element (WOKEN_QI, wokenPal) till each gets his, and their own great
+  // one comes at 120 s. The week turns on Monday 00:00 KST, for everyone at once. Its
+  // seconds go to a weekly board of the 명부 (/api/weekly), never to 무한 모드's nor to Toss's ranking; last week's first
+  // place gets the 지존 clothes (crownCheck). (The first weekly, of every master's moves in an order cast from the week's
+  // number, and its four 大技 lasted one afternoon: git 0588b8c)
+  // when each steady hand comes in, and how much longer its waits are: as 무한 모드's (ENDLESS_HANDS)
+  const WOKEN_QI = { // his element: the character, how it reads at the head of a name and inside one
+    thunder: ["雷", "뇌", "뢰"], charge: ["虎", "호", "호"], mirror: ["氷", "빙", "빙"], wheel: ["輪", "윤", "륜"], fire: ["炎", "염", "염"], veil: ["影", "영", "영"], glare: ["寒", "한", "한"],
+    swords: ["劍", "검", "검"], twin: ["雙", "쌍", "쌍"], shadow: ["魂", "혼", "혼"], crumble: ["木", "목", "목"], void: ["月", "월", "월"], rain: ["槍", "창", "창"], lotus: ["波", "파", "파"],
+    time: ["爻", "효", "효"], pendulum: ["鐵", "철", "철"], frost: ["雪", "설", "설"], swarm: ["蝶", "접", "접"], drum: ["鐘", "종", "종"],
+  };
+  const WOKEN_LEAP = new Set(["wheel", "time", "pendulum"]); // (whose own moves carry him about the field: he is gone from his place meanwhile. 뇌정's say so themselves: rjGone)
+  const WOKEN_SHAPES = [ // its shape for the feet (cls: pickKind), how much longer the wait after it (k), 뇌정's name for it, and anyone else's
+    { key: "wk_plunge", run: shPlunge, cls: "wedge", k: 1.25, own: ["雷帝降臨", "뇌제강림"], name: (q) => [`${q[0]}帝降臨`, `${q[1]}제강림`] },
+    { key: "wk_eye", run: shEye, cls: "stay", k: 1.15, own: ["颱風眼", "태풍의 눈"], name: (q) => [`${q[0]}風眼`, `${q[1]}풍안`] },
+    { key: "wk_moon", run: shMoon, cls: "fan", k: 1.15, own: ["雷光半月", "뇌광반월"], name: (q) => [`${q[0]}光半月`, `${q[1]}광반월`] },
+    { key: "wk_drum", run: shDrums, cls: "swing", k: 1.2, own: ["雷鼓", "뇌고"], name: (q) => [`${q[0]}震雙鼓`, `${q[1]}진쌍고`] },
+    { key: "wk_five", run: shStones, cls: "grid", k: 1.2, own: ["五雷正法", "오뢰정법"], name: (q) => [`五行${q[0]}陣`, `오행${q[2]}진`] },
+    { key: "wk_invert", run: shInvert, cls: "shelter", big: true, own: ["雷雲逆轉", "뇌운역전"], name: (q) => [`${q[0]}氣逆轉`, `${q[1]}기역전`] },
+    { key: "wk_eight", run: shTrigrams, cls: "wheel", big: true, own: ["八卦天雷", "팔괘천뢰"], name: (q) => [`八卦${q[0]}陣`, `팔괘${q[2]}진`] },
+    { key: "wk_three", run: shThree, cls: "run", big: true, own: ["三雷落天", "삼뢰낙천"], name: (q) => [`三${q[0]}落天`, `삼${q[2]}낙천`] },
+  ];
+  const mixHex = (a, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+  function wokenPal(def) { // the colours his moves are laid in: a dark cloud of his own, a pale light
+    if (def.sig === "thunder") return STORM;
+    const t = fightTint(def), cloud = mixHex(t, "#1d1a17", 0.62), w = WOKEN_QI[def.sig][0];
+    return { cloud, dark: [1, 3, 5].map((i) => parseInt(cloud.slice(i, i + 2), 16)).join(","), glow: mixHex(t, "#fffaf0", 0.72), word: w };
+  }
+  function wokenKinds(def) { // what he lays awake, named and coloured for him
+    const th = def.sig === "thunder", look = { def, pal: wokenPal(def), el: th ? "bolt" : "ink", tint: th ? RJ_GOLD : fightTint(def), mote: th ? null : FX_MOTE[def.sig] };
+    return WOKEN_SHAPES.map((s) => { const name = th ? s.own : s.name(WOKEN_QI[def.sig]); return { key: s.key, label: name[1], name, cls: s.cls, k: s.k, big: !!s.big, ground: true, run: (first) => s.run({ ...look, first }) }; });
+  }
+  // the week: by the 명부's clock once it has answered (a phone's clock may be wrong), else the phone's
+  let weekNow = null, crownNote = "", wkCardSeen = -1; // (crownNote: last week's first place, said on the button till a weekly run begins; wkCardSeen: the week whose card has been shown)
+  const WEEK_SKIN = "jijon";
+  const curWeek = () => weekNow ?? raidWeek();
+  const wkDef = (wk) => BOSS_SET[raidBoss(wk)];
+  function weekLeft() { const ms = RAID_EPOCH + (curWeek() + 1) * RAID_WEEK - Date.now(), d = Math.floor(ms / 864e5); return d >= 1 ? `${d}일` : `${Math.max(1, Math.ceil(ms / 36e5))}시간`; }
+  const weekBest = (wk) => Number(store.get(`wk${wk}`, "0")) || 0;
+  function weeklyLabel() { // the start button's small line: whose week it is, your best in it and how long it has left, nothing explained (11-04)
+    const best = weekBest(curWeek()), who = `각성한 ${wkDef(curWeek()).name}`;
+    $("weekSub").textContent = crownNote || (best > 0 ? `${who}, 내 최고 ${best.toFixed(2)}초 (${weekLeft()} 남음)` : `${who} (${weekLeft()} 남음)`);
+  }
+  // his 段: a new one he does himself first of all, his own two at 二段 and 九段, a big one at 三段, 六段 and 八段, a new one at
+  // each of the others; 연환 at 十一段, the three running at 十二段, 광란. 뇌정's order is set; another master's is cast from the
+  // week's number (everyone's alike), and brings his own great one at 120 s (뇌정's, one more straight cut, is left out)
+  function weeklyPlan(wk) {
+    const def = wkDef(wk), th = def.sig === "thunder", rng = mRng(wk * 7919 + 104729), mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const all = wokenKinds(def), [L, M, H] = KITS[def.sig].map((key) => ({ key, label: CONCEPT[key].name, cls: "cut", k: 1.05, mine: true, run() { CONCEPT[key].spawn(); return null; } }));
+    let st = all.filter((x) => !x.big), bg = all.filter((x) => x.big);
+    if (!th) { st = mix(st); bg = mix(bg); const i = st.findIndex((x) => x.key === "wk_plunge" || x.key === "wk_moon"); st.unshift(...st.splice(i, 1)); } // (first of all one with him in it: it says whose week it is)
+    const rite = { key: "wk_rite", label: th ? "천벌" : "극의", name: th ? ["天罰", "천벌"] : ["極意", "극의"], cls: "rite", big: true, ground: true, run() { // three of the new ones, each as the last lets you go
+      const s = st.slice(); for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+      G.queue.push(s[0], s.find((x) => x.cls !== s[0].cls) || s[1], bg[Math.floor(Math.random() * bg.length)]); G.queueAt = G.rt + 0.5; return null;
+    } };
+    return [st[0], L, bg[0], st[1], st[2], bg[1], st[3], bg[2], M, st[4], { label: "연환", chain: true }, rite, null, ...(th ? [] : [{ ...H, big: true }])]; // (null: 광란 brings nothing new)
+  }
+  function weeklyInfo(i) {
+    const plan = G.weekly ? G.weekly.plan : [], k = plan[i], num = i + 1 < 100 ? han(i + 1) : String(i + 1); // (han() has no 百)
+    if (k) return { name: `${num}段 · ${k.label}` };
+    if (i === STAGES.length - 1) return { name: `${num}段 · 광란` };
+    const REALMS = ["절정", "초절정", "화경", "현경", "생사경", "자연경"];
+    return { name: `${num}段 · ${REALMS[i - Math.max(plan.length, STAGES.length)] || "무한"}` };
+  }
+  function weeklyNew() { const wk = curWeek(); return { wk, plan: weeklyPlan(wk), steady: [], bigs: [], opened: -1, chain: false, b: { def: wkDef(wk), x: W / 2, y: H * 0.2, t: 0, arm: 0, castT: 0, gone: 0 } }; }
+  // every 段 up to `to` opens (more than one only at the start, after ?dev&from): a steady kind joins the hands' pool and
+  // is the next thing thrown; a big one joins the turns and, when it is the 段 just reached, comes at once (or as the move
+  // under way lets you go)
+  function weeklyOpen(to, live) {
+    const Wk = G.weekly;
+    for (let i = Wk.opened + 1; i <= to; i++) {
+      const k = Wk.plan[i]; if (!k) continue;
+      if (k.chain) Wk.chain = true;
+      else if (!k.big) { Wk.steady.push(k); if (live) G.timers.wk0 = Math.min(G.timers.wk0 ?? 1, Math.max(0.5, (G.holdTo - G.rt) / EASE)); }
+      else {
+        Wk.bigs.push(k); if (!live || i !== to) continue;
+        if (G.holdTo > G.rt || G.queue.length) G.bigT = Math.max(0.2, (G.holdTo - G.rt + 0.2) / EASE); else { runBig(k); G.bigT = Math.max(G.bigT, rnd(5.5, 7) * RARE); }
+      }
+    }
+    Wk.opened = Math.max(Wk.opened, to);
+    showBanner(weeklyInfo(to)); if (live) sfx.stage();
+  }
+  // (a 段 about to open with a big one of its own: the turn waits for it, so two are never laid one on the other)
+  function weeklyBigSoon() {
+    const i = G.stage + 1, k = G.weekly.plan[i];
+    if (!k || !k.big) return false;
+    return (i < STAGES.length ? STAGES[i].at : ENDLESS_FROM + (i - STAGES.length) * ENDLESS_EVERY) - G.t < 2.5;
+  }
+  function weeklyStep(dt) { // (endlessStep's place in a weekly run: the same clocks and waits, the week's own things)
+    const Wk = G.weekly, adt = dt / EASE;
+    G.rt += dt; G.t += dt; if (G.calmT > 0) G.calmT -= dt;
+    stepWeeklyBoss(dt);
+    const st = stageIndex(G.t);
+    if (st !== G.stage) { G.stage = st; weeklyOpen(st, true); }
+    G.beat -= adt;
+    G.timers.bamboo -= adt;
+    if (G.timers.bamboo <= 0) { spawnBamboo(); G.timers.bamboo = 0.5 * pace() * calmK(); }
+    stepQueue();
+    // the steady hands: a 段's new one first, then any whose shape is not among the last thrown (pickKind)
+    for (let i = 0; i < ENDLESS_HANDS.length && G.t >= ENDLESS_HANDS[i][0]; i++) {
+      const tk = "wk" + i; G.timers[tk] = (G.timers[tk] ?? 0.6) - adt;
+      if (G.timers[tk] > 0) continue;
+      if (G.beat > 0) { G.timers[tk] = G.beat + rnd(0, 0.15); continue; } // (never two on one beat: BEAT_GAP)
+      const open = Wk.steady; if (!open.length) { G.timers[tk] = 1; continue; }
+      const x = pickKind(open, open.find((y) => !G.bigSeen.has(y.key)));
+      if (x.mine && WOKEN_LEAP.has(Wk.b.def.sig)) weeklyGone(1.8);
+      const r = throwKind(x); G.beat = BEAT_GAP;
+      if (Wk.chain) chainOn(r, x, open, 0.35 + Math.min(0.35, endless() * 0.05));
+      G.timers[tk] = Math.max(G.timers[tk], LIGHT() * KIT_GAP * ENDLESS_TEMPO * Math.max(1, kitPaceMin() / pace()) * x.k * ENDLESS_HANDS[i][1]);
+    }
+    // the big ones by turns, one not yet seen first
+    if (Wk.bigs.length) {
+      G.bigT -= adt;
+      if (G.bigT <= 0 && !G.queue.length && !weeklyBigSoon()) {
+        const open = Wk.bigs, fresh = open.find((b) => !G.bigSeen.has(b.key)), pool = open.length > 1 ? open.filter((b) => b.key !== G.lastBig) : open;
+        runBig(fresh || pool[Math.floor(Math.random() * pool.length)]);
+        G.bigT = Math.max(G.bigT, rnd(6, 8.5) * clamp(pace() * 1.4, 0.6, 1) * RARE * SHARED_THIN * ENDLESS_TEMPO);
+      }
+    }
+  }
+  // the week's master on the field. Drawn only: nothing of his is there to touch or be touched by, no blow is aimed from him.
+  // He drifts along the top on the side you are not, lifts his hands while something of his is lit and brings them down as it
+  // lands, and is gone while his own cuts carry him about
+  const wkHere = (sig) => { const b = G.weekly && G.weekly.b; return b && (!sig || b.def.sig === sig) ? b : null; };
+  function wkStrike() { const b = wkHere(); if (b) b.castT = 0.35; }
+  function weeklyGone(t) {
+    const b = wkHere(); if (!b) return;
+    const was = b.gone > 0; b.gone = Math.max(b.gone, t); if (was) return;
+    const u = bossUnit(b.def); sfx.whoosh(); if (reduced) return;
+    fxPillar(b.x, b.y + u * 2.2, u * 0.9, H * 0.3, wokenPal(b.def).glow, 0.35);
+    for (let i = 0; i < 8; i++) fxMote(b.def.sig === "thunder" ? "spark" : FX_MOTE[b.def.sig] || "ash", b.x + frnd(-u, u), b.y + u * frnd(0, 2), fightTint(b.def), true);
+  }
+  function stepWeeklyBoss(dt) {
+    const b = G.weekly.b, lit = G.warns.some((w) => w.kind !== "none" && !(w.delay > 0));
+    b.t += dt; b.y = barTop() + bossUnit(b.def) * 2.6; if (b.castT > 0) b.castT -= dt;
+    if (b.gone > 0 && (b.gone -= dt) <= 0) { b.x = W * (P.x > W / 2 ? 0.3 : 0.7); b.t = 0; } // (back, on the side you are not)
+    const down = b.castT > 0.15;
+    b.arm += ((down ? -0.6 : lit ? 0.95 : 0) - b.arm) * Math.min(1, dt * (down ? 22 : 7));
+    b.x += (W * (P.x > W / 2 ? 0.32 : 0.68) - b.x) * Math.min(1, dt * 0.35);
+  }
+  function drawWeeklyBoss(time) { // (under the warnings: draw)
+    const b = wkHere(); if (!b || b.bad || b.gone > 0 || G.mode === "menu") return;
+    const u = bossUnit(b.def), near = Math.hypot(P.x - b.x, P.y - b.y);
+    ctx.save();
+    try {
+      ctx.globalAlpha = 0.92 * Math.min(1, b.t / 0.5, clamp((near - S * 0.1) / (S * 0.14), 0.22, 1)); // (fainter as you come by him)
+      bossFigure(b.def, b.x, b.y, u, time, { side: b.x < W / 2 ? 1 : -1, last: b.plain ? 0 : 1, cast: b.castT > 0.2, pose: { sx: 1, sy: 1, lean: 0, crouch: 0, arm: b.arm, slump: 0 } });
+    } catch { ctxHome(); if (b.plain) b.bad = true; else b.plain = true; return; } // (his 종전 look failing outside a fight: plain, then not at all)
+    ctx.restore();
   }
   // A boss fight: its 비기 over and over, and between one and the next a couple of the ordinary attacks that suit it
   // (BOSS_MIX), its own element drifting behind. lv (0 for 1-5 … 14 for 15-5) makes all of it harder. Its life runs
@@ -10432,7 +11578,10 @@ sdk.initializeAsync()
         }
         d = Math.min(d, pos && neg ? e : 0);
       }
-      else if (q.o) { let h = 0; for (const [cx, cy, r] of q.o) h = Math.max(h, r - Math.hypot(x - cx, y - cy)); d = Math.min(d, h); }
+      else if (q.o) { let h = 0; for (const [cx, cy, r] of q.o) h = Math.max(h, r - Math.hypot(x - cx, y - cy)); if (q.in) h = Math.max(h, Math.hypot(x - q.in[0], y - q.in[1]) - q.in[2]); d = Math.min(d, h); } // (in: only within that one circle, 12-24)
+      else if (q.wave) d = Math.min(d, waveDist(q.wave, x, y)); // (12-24: a band with waves for its edges, half a taiji: groundMove's)
+      else if (q.yin) d = Math.min(d, yinDist(q.yin, x, y));
+      else if (q.ring) { const h = Math.hypot(x - q.ring[0], y - q.ring[1]); d = Math.min(d, h < q.ring[2] ? q.ring[2] - h : Math.max(0, h - q.ring[3])); } // (12-24: a ring, from r0 to r1)
       if (d <= 0) return 0;
     }
     return d;
@@ -10441,8 +11590,10 @@ sdk.initializeAsync()
     g.beginPath();
     for (const q of parts) {
       if (q.c) { g.moveTo(q.c[0] + q.c[2], q.c[1]); g.arc(q.c[0], q.c[1], q.c[2], 0, Math.PI * 2); continue; }
-      if (q.o) { g.rect(0, 0, W, H); for (const [cx, cy, r] of q.o) { g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, Math.PI * 2, true); } continue; } // (its holes the other way round)
-      let p = q.p;
+      if (q.o) { if (q.in) { g.moveTo(q.in[0] + q.in[2], q.in[1]); g.arc(q.in[0], q.in[1], q.in[2], 0, Math.PI * 2); } else g.rect(0, 0, W, H); for (const [cx, cy, r] of q.o) { g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, Math.PI * 2, true); } continue; } // (its holes the other way round)
+      if (q.yin) { yinPath(q.yin, g); continue; }
+      if (q.ring) { const [cx, cy, r0, r1] = q.ring; g.moveTo(cx + r1, cy); g.arc(cx, cy, r1, 0, Math.PI * 2); g.moveTo(cx + r0, cy); g.arc(cx, cy, r0, 0, Math.PI * 2, true); continue; }
+      let p = q.wave ? [...waveEdge(q.wave, q.wave[4]), ...waveEdge(q.wave, q.wave[5], true)] : q.p;
       if (q.s) {
         const [ax, ay, bx, by, h] = q.s, a = Math.atan2(by - ay, bx - ax); p = [];
         for (let i = 0; i <= 8; i++) { const g = a - Math.PI / 2 + (i / 8) * Math.PI; p.push([bx + Math.cos(g) * h, by + Math.sin(g) * h]); }
@@ -11418,6 +12569,7 @@ sdk.initializeAsync()
     }
   }
   function devBack() {
+    if (G.dev && G.dev.raid && G.raid) return raidDone(G.dev); // (주간 레이드: its result on the 결과 slip, not the 보스전 list)
     const dv = G.dev, lasted = G.st || 0;
     clearField(); G.boss = null; G.lines = []; G.onLines = null; G.card = null; G.dev = null; G.story = false; G.mode = "menu";
     setTheme("grove", true);
@@ -11430,6 +12582,9 @@ sdk.initializeAsync()
   // 보는 거지"): one attack alone, over and over, with nothing else in the air (no bamboo), at the difficulty picked on the
   // list (that level's clock ten 장 in). Its boss's foretelling is shown as at that 장's X-2. Nothing is paid or kept.
   const DEV_PATS = [
+    // (12-24) the ground moves: 무한 모드's own, and what 뇌정 lays awake in his week
+    ...[...ENDLESS_KINDS, ...ENDLESS_BIG].filter((x) => x.ground).map((x) => ({ group: "바닥 기술", name: `${x.name[1]} ${x.name[0]}`, run: () => x.run(), every: () => 4.6 })),
+    ...wokenKinds(BOSS_SET.find((d) => d.sig === "thunder")).map((x) => ({ group: "각성한 뇌정", name: `${x.name[1]} ${x.name[0]}`, run: () => x.run(), every: () => 4.6 })),
     ...Object.keys(PATTERNS).map((k) => ({ group: "칸 공격", name: ATTACK_NAMES[k], run: () => PATTERNS[k].spawn(), every: () => PATTERNS[k].every() })),
     ...BIG.map((b) => ({ group: "큰 공격", name: ATTACK_NAMES[b.key], run: () => runBig(b), every: () => 5.5 })),
     ...BOSS_SET.map((d, i) => ({ group: "보스 맛보기", name: `${d.stage} ${d.name}`, sg: bossWorld(i) * 5 + 1, run: () => foreshadow(d.sig), every: () => 4.5 })),
@@ -11879,32 +13034,52 @@ sdk.initializeAsync()
   // 무한 수련: a new 段 every so often, each bringing something, the big moves taking turns
   function endlessStep(dt) {
     if (G.kind === "mon") return monStep(dt);
+    if (G.weekly) return weeklyStep(dt); // (주간 무한 모드: the same run, its own 段 and throws)
     const adt = dt / EASE; // the attacks' own clock, a little slow: the 段 still turn on the real one
     G.rt += dt;
     G.t += dt * (hard() ? HARD.clock : 1);
+    if (G.calmT > 0) G.calmT -= dt;
     const rare = G.kind === "normal" ? RARE : 1;
     const er = endlessRun(), thin = er ? SHARED_THIN * ENDLESS_TEMPO : 1; // (무한 모드: masters in the 段, its own attacks a little rarer)
-    const st = er ? Math.floor(G.t / MASTER_SEG) : stageIndex(G.t);
+    const ms = er && ENDLESS_MASTERS, st = ms ? Math.floor(G.t / MASTER_SEG) : stageIndex(G.t);
     if (st !== G.stage) {
-      G.stage = st; showBanner(er ? endlessInfo(st) : stageInfo(st)); sfx.stage();
-      if (er) joinMasters(); // (its big moves come in by turns below, each first when its time comes: no 段 of their own now)
-      else { const b = BIG.find((x) => x.from === STAGES[st]?.at); if (b) { runBig(b); G.bigT = rnd(5.5, 7) * rare; } }
+      G.stage = st; showBanner(ms ? endlessInfo(st) : stageInfo(st)); sfx.stage();
+      if (ms) joinMasters(); // (its big moves come in by turns below, each first when its time comes: no 段 of their own now)
+      else {
+        const at = STAGES[st]?.at, b = (er ? ENDLESS_BIG : BIG).find((x) => x.from === at);
+        if (b && er && (G.holdTo > G.rt || G.queue.length)) G.bigT = Math.max(0.2, (G.holdTo - G.rt + 0.2) / EASE); // (a ground move has you: this one as that lets you go)
+        else if (b) { runBig(b); G.bigT = Math.max(G.bigT, rnd(5.5, 7) * rare); }
+        if (er && ENDLESS_KINDS.some((x) => x.from === at)) G.timers.hand0 = Math.min(G.timers.hand0 ?? 1, Math.max(0.5, (G.holdTo - G.rt) / EASE)); // (a new kind: a moment in, thrown first, pickKind)
+      }
     }
     if (er) G.beat -= adt;
     // a steady throw due while the last one is still within BEAT_GAP waits for it (a little jitter, so no two wait in step)
     const onBeat = (k) => { if (!er || G.beat <= 0) return true; G.timers[k] = G.beat + rnd(0, 0.15); return false; };
     if (G.kind !== "red") { // the bamboo never stops
       G.timers.bamboo -= adt;
-      if (G.timers.bamboo <= 0) { spawnBamboo(); G.timers.bamboo = (hard() ? 0.4 : 0.5) * pace(); }
+      if (G.timers.bamboo <= 0) { spawnBamboo(); G.timers.bamboo = (hard() ? 0.4 : 0.5) * pace() * calmK(); }
     }
     // the steady attacks (in 아수라 some come twice at once, the second somewhere else)
     for (const [k, p] of Object.entries(PATTERNS)) {
-      if (G.t < p.from || (p.only && !p.only.includes(G.kind)) || (er && ENDLESS_GONE.has(k))) continue;
+      if (G.t < p.from || (p.only && !p.only.includes(G.kind)) || (er && (ENDLESS_GONE.has(k) || ENDLESS_REST.has(k)))) continue;
       G.timers[k] -= adt;
       if (G.timers[k] <= 0 && onBeat(k)) { p.spawn(); if (hard() && Math.random() < HARD.twice) p.spawn(); G.timers[k] = p.every() * rare * thin; if (er) G.beat = BEAT_GAP; }
     }
     // 무한 모드: every master in so far throws its three, by turns (no second foreshadow, no men, no backdrop: its own moves only)
-    if (er) for (let i = 0; i < G.joined; i++) for (const k of KITS[masterAt(i).sig]) {
+    // (12-24 저녁) the steady hands, all out of one pool: a kind just opened first, else one unlike the last three (pickKind).
+    // In 광란 a ground move is now and then followed straight by another (chainOn)
+    if (er && !ms) {
+      stepQueue();
+      for (let i = 0; i < ENDLESS_HANDS.length && G.t >= ENDLESS_HANDS[i][0]; i++) {
+        const tk = "hand" + i; G.timers[tk] = (G.timers[tk] ?? 0.6) - adt;
+        if (!(G.timers[tk] <= 0 && onBeat(tk))) continue;
+        const open = ENDLESS_KINDS.filter((x) => x.from <= G.t), x = pickKind(open, open.find((y) => y.from > 0 && !G.bigSeen.has(y.key)));
+        const r = throwKind(x); G.beat = BEAT_GAP;
+        if (G.t >= FRENZY) chainOn(r, x, open, 0.2 + Math.min(0.35, endless() * 0.05));
+        G.timers[tk] = Math.max(G.timers[tk], LIGHT() * KIT_GAP * ENDLESS_TEMPO * Math.max(1, kitPaceMin() / pace()) * (x.k || 1) * ENDLESS_HANDS[i][1]);
+      }
+    }
+    if (ms) for (let i = 0; i < G.joined; i++) for (const k of KITS[masterAt(i).sig]) {
       G.timers[k] -= adt;
       if (G.timers[k] <= 0 && onBeat(k)) {
         PAT(k).spawn(); G.beat = BEAT_GAP;
@@ -11914,14 +13089,14 @@ sdk.initializeAsync()
     // the big moves take turns; in 광란 two can come at once
     if (G.t >= BIG[0].from) {
       G.bigT -= adt;
-      if (G.bigT <= 0) {
-        const open = BIG.filter((b) => b.from <= G.t && !(er && ENDLESS_GONE.has(b.key))), fresh = open.find((b) => !G.bigSeen.has(b.key)); // a newly opened one comes first
+      if (G.bigT <= 0 && !G.queue.length) {
+        const open = (er ? ENDLESS_BIG : BIG).filter((b) => b.from <= G.t), fresh = open.find((b) => !G.bigSeen.has(b.key)); // a newly opened one comes first
         const pool = open.length > 1 ? open.filter((b) => b.key !== G.lastBig) : open;
         const b = fresh || pool[Math.floor(Math.random() * pool.length)];
         runBig(b);
         if (G.t >= FRENZY && pool.length > 1 && Math.random() < 0.3 + Math.min(0.4, endless() * 0.05)) {
-          const others = pool.filter((x) => x !== b);
-          runBig(others[Math.floor(Math.random() * others.length)]);
+          const others = pool.filter((x) => x !== b && !b.ground && !x.ground); // (never two with a ground move among them)
+          if (others.length) runBig(others[Math.floor(Math.random() * others.length)]);
         }
         G.bigT = rnd(6, 8.5) * clamp(pace() * 1.4, 0.6, 1) * rare * thin;
       }
@@ -12140,6 +13315,7 @@ sdk.initializeAsync()
 
   function die(x, y, cause) { // cause: { shot } | { hazard } | { cut } | { boss } — shown as you fall, so you see what it was
     if (G.mode !== "play") return;
+    if (G.raid && raidHurt(x, y, cause)) return; // (주간 레이드: a life to spare)
     G.mode = "dying"; G.dieT = 0; G.shake = reduced ? 0 : 22;
     burstInk(x, y, 40); stain(x, y, S * 0.08); sfx.death(); buzz([60, 40, 120]);
     flash("200,50,31", 0.45); G.zoom = 0.05; G.stopT = 0.08;
@@ -12240,6 +13416,7 @@ sdk.initializeAsync()
     { const b = G.boss; if (b && b.downT <= 0 && lastOn() && !reduced && !(b.vanish > 0) && !(b.home > 0)) lastAura(b, bossUnit(b.def), bossBodies(b), time); } // (its colour burning off it, under the warnings — not while it leaps out of reach)
     fxQuiet = G.mode === "play" && G.warns.some((w) => !(w.delay > 0) && w.kind !== "none" && w.dur - w.t < 0.4) ? 0.4 : 1;
     if (G.minions.length) minionSafe(() => drawMinions(time)); // (11-11: a stage master's men, under the warnings: they cut nothing)
+    if (G.weekly) drawWeeklyBoss(time); // (12-24: the week's master, under the warnings too)
     drawGearUnder(); // (11-25 꾸미기: the 잔상 and 간발 bits, under the warnings too)
     // falling: what cut you stays as it was, everything else fades back, and a blade's whole way is drawn back to where it came from
     const K = G.mode === "dying" && G.killer && G.dieT > 0.08 ? G.killer : null;
@@ -12347,6 +13524,7 @@ sdk.initializeAsync()
     if (G.killLine) drawKillLine();
     if (G.cutin) drawCutin(time); // (its 종전's call, over the field and under the bar)
     if (G.story) { drawBossBar(); drawStageBar(); drawCine(time); drawFinSay(time); drawBark(); drawCard(time); drawKillStamp(); }
+    else if (G.weekly && G.card) drawCard(time); // (주간: 각성한 …, once as the week's first run begins)
     drawMsg();
   }
 
@@ -13231,7 +14409,8 @@ sdk.initializeAsync()
     // (11-30 밤 제작자: "무한모드 패턴들에 보스 실루엣 보이는거 있던데 보스 실루엣 빼주고") 무한 모드 has no boss on the field, so
     // every figure a master's move would draw there is its ghost at the end of a cut: none of them now. The warning and the
     // cut itself are drawn by the move, not here, so what is to be read and dodged is as it was
-    if (o.ghost && endlessRun()) return;
+    // (12-24: 주간 무한 모드 has one, the week's, on the field: his afterimages are drawn there)
+    if (o.ghost && endlessRun() && !G.weekly) return;
     const look = def.look, ink = o.hurt ? "#f7f0de" : "#1d1a17", side = o.side || 1;
     const sl = o.pose ? o.pose.slump : 0; // (11-08: spent, its hovering all but stops and its halo dims; the heavy ones hardly hover at all)
     ctx.save(); ctx.translate(x, y + (o.close ? 0 : Math.sin(time * 2.2 + side) * u * 0.08 * (BOB[look] ?? 1) * (1 - 0.7 * sl))); // breathing, hovering (a close-up, o.close, holds still)
@@ -13388,7 +14567,7 @@ sdk.initializeAsync()
     ctx.restore();
     // its name in brush, what the 강호 calls it after
     ctx.textAlign = "left"; ctx.font = `${Math.round(Math.min(S * 0.075, 32))}px "Nanum Brush Script", cursive`; ctx.fillStyle = "#1d1a17";
-    ctx.fillText(d.name, x + sz + 8, y - sz / 2 - 4);
+    ctx.fillText(G.raid ? `각성한 ${d.name}` : d.name, x + sz + 8, y - sz / 2 - 4);
     // (12-01: what it is, 파계승, is told by its card alone. At the bar's right end it sat under 잠시 멈춤 and the sound button)
     // the bar: one brush stroke, round at both ends, a dry streak along its top
     ctx.lineCap = "round";
@@ -13405,6 +14584,7 @@ sdk.initializeAsync()
       ctx.fillStyle = "#1d1a17"; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(end + 3 + i * 4, y + 4 + (i % 2 ? -3 : 3), 1.6 - i * 0.4, 0, Math.PI * 2); ctx.fill(); } // ink flicked off its end
     }
     if (d.mid && !b.mid) { ctx.fillStyle = "rgba(29,26,23,0.5)"; ctx.fillRect(x + w * 0.5 - 1, y - 2, 2, 12); }
+    if (G.raid) for (const p of RAID.phases) if (b.hp > p + 0.001) { ctx.fillStyle = "rgba(29,26,23,0.55)"; ctx.fillRect(x + 4 + (w - 8) * p - 1, y - 3, 2, 14); } // (주간 레이드: where the next act begins)
     const f = (G.stageRun || G.dev) && G.fight;
     if (f && f.last && !f.kill) {
       // 종전 (11-11, a friend: "종전이라는게 있는데 이거 몇번 버텨야되는지가 없어서 이것도 표시되면좋을듯?"; 11-16 제작자 chose
@@ -13590,7 +14770,7 @@ sdk.initializeAsync()
     chars.forEach((ch, i) => { const y = cy - S * 0.08 - ((chars.length - 1) * fs * 1.05) / 2 + i * fs * 1.05;
       ctx.fillStyle = "rgba(14,12,11,0.5)"; ctx.fillText(ch, tx + 3, y + 3); ctx.fillStyle = "#f7f0de"; ctx.fillText(ch, tx, y); });
     // its name and what it is, under it
-    ctx.font = `${Math.round(S * 0.15)}px "Nanum Brush Script", cursive`; ctx.fillStyle = "#f7f0de"; ctx.fillText(d.name, W * 0.38, cy + S * 0.33);
+    ctx.font = `${Math.round(S * (c.raid ? 0.12 : 0.15))}px "Nanum Brush Script", cursive`; ctx.fillStyle = "#f7f0de"; ctx.fillText(c.raid ? `각성한 ${d.name}` : d.name, W * 0.38, cy + S * 0.33); // (주간 레이드: woken)
     ctx.font = `700 ${Math.round(S * 0.034)}px "Noto Serif KR", serif`; ctx.fillStyle = "rgba(247,240,222,0.85)"; ctx.fillText(kor || "", W * 0.38, cy + S * 0.43);
     // the seal comes down last
     if (age > 0.55) {
@@ -13599,8 +14779,8 @@ sdk.initializeAsync()
       ctx.fillStyle = "#c8321f"; ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
       ctx.strokeStyle = "rgba(247,240,222,0.9)"; ctx.lineWidth = 2; ctx.strokeRect(-sz / 2 + 4, -sz / 2 + 4, sz - 8, sz - 8);
       // (12-01: in 스테이지 모드 the stage it is met on. On 끝없는 길 a master came stamped with its own old stage, 6-5 at 21-5)
-      ctx.fillStyle = "#f7f0de"; ctx.font = `900 ${Math.round(sz * 0.3)}px "Noto Serif KR", serif`; ctx.fillText((G.stageRun ? stageDef(G.sg).label : d.stage) || "決", 0, -sz * 0.1);
-      ctx.font = `900 ${Math.round(sz * 0.2)}px "Noto Serif KR", serif`; ctx.fillText("決戰", 0, sz * 0.22);
+      ctx.fillStyle = "#f7f0de"; ctx.font = `900 ${Math.round(sz * 0.3)}px "Noto Serif KR", serif`; ctx.fillText(c.woken ? "覺醒" : c.raid ? "討伐" : (G.stageRun ? stageDef(G.sg).label : d.stage) || "決", 0, -sz * 0.1);
+      ctx.font = `900 ${Math.round(sz * 0.2)}px "Noto Serif KR", serif`; ctx.fillText(c.woken ? "無限" : c.raid ? "覺醒" : "決戰", 0, sz * 0.22);
       ctx.restore();
     }
     ctx.restore();
@@ -14434,6 +15614,7 @@ sdk.initializeAsync()
         ctx.strokeStyle = `rgba(29,26,23,${0.2 + k * 0.45})`; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(fx, fy, S * 0.045 + S * 0.05 * (1 - k), 0, Math.PI * 2); ctx.stroke();
       }
+      if (w.tint && !reduced) { ctx.fillStyle = hexA(w.tint, 0.12 + k * 0.22); ctx.beginPath(); ctx.arc(fx, fy, S * (0.055 + 0.01 * pulse), 0, Math.PI * 2); ctx.fill(); } // (주간 레이드: the boss's colour about him)
       iaiman(fx, fy, w.ang, S * 0.036, w.from ? 0.95 : 0.35 + k * 0.6, time, w.from && g < 0.6 ? 1 : 0);
     } else if (w.kind === "silk") { // a wire, barely there, flickering into being
       const ux = Math.cos(w.ang) * D, uy = Math.sin(w.ang) * D;
@@ -14944,6 +16125,11 @@ sdk.initializeAsync()
     b_cheonan: { name: "설붕의 옷", boss: 18, tier: "보스", earn: "19-5 보스 베기", hat: "#f2e6c0", hatLine: "#c9a227", robe: "#e8dcb4", band: "#c9a227", eye: "#fffbe8", eyeGlow: "255,220,110", ghost: "201,162,39", ghostLife: 0.4, mote: "star", moteColor: "255,230,140", aura: "255,220,120", auraK: 0.4 },
     b_mumyeong: { name: "무명의 옷", boss: 19, tier: "보스", earn: "20-5 보스 베기", hat: "#b8975c", hatLine: "#e8c66a", robe: "#1d1a17", band: "#e8c66a", eye: "#fff8e0", eyeGlow: "255,225,140", ghost: "232,198,106", ghostLife: 0.5, hue: [40, 290], mote: "gold", moteColor: "255,215,110", aura: "255,215,120", auraK: 0.5, guard: "#e8c66a" },
     geomseong: { name: "검성", coin: 300000, tier: "신화", hat: "#fbf6e6", hatLine: "#d9b45a", robe: "#fbf8ef", band: "#e8c66a", eye: "#fff8e0", eyeGlow: "255,230,150", ghost: "230,200,120", ghostLife: 0.5, hue: [40, 290], mote: "star", moteColor: "255,230,150", aura: "255,225,140", auraK: 0.55, sheath: "#fbf8ef", grip: "#d9b45a", guard: "#e8c66a" },
+    // (12-24 제작자: "주간 1등에게는 히든 옷 해서 상점에서 못사는 옷을 주는방식으로") 지존: last week's first place in 주간 무한
+    // 모드 gets it (crownCheck). No price, no sku, no boss: nothing sells it and nothing else gives it. Till it is owned the
+    // shop shows only its outline and ??? (`secret`: SECRET_LOOK). A robe of gold under a black hat, a violet band: no
+    // other clothes have a golden robe (금의's is navy under a gold hat), so it is known at a glance. No red, no flicker
+    jijon: { name: "지존", tier: "주간", secret: true, earn: "주간 무한 모드 1등", hat: "#15121c", hatLine: "#f3dfa4", robe: "#e0b84a", band: "#6a3fae", eye: "#fffbe8", eyeGlow: "255,236,170", ghost: "240,206,120", ghostLife: 0.55, hue: [40, 290], mote: "star", moteColor: "255,236,170", aura: "255,226,140", auraK: 0.6, sheath: "#15121c", grip: "#6a3fae", guard: "#f3dfa4" },
   };
   const owned = new Set(["cheong", ...String(store.get("skins", "")).split(",").filter((k) => HERO_SKINS[k])]);
   const BOSS_SKIN_OF = {}; // BOSS_SET index -> the clothes it gives
@@ -15394,7 +16580,7 @@ sdk.initializeAsync()
   function hud() {
     if (G.mode === "play") {
       // (스테이지 모드, 12-01 제작자 "시간 초기화되고": this stage's seconds from 0 — enterStage. Elsewhere the run's, as ever)
-      $("time").textContent = (G.stageRun ? Math.max(0, G.st - (G.st0 || 0)) : (G.story ? G.st : G.rt) + G.bonus).toFixed(2);
+      $("time").textContent = (G.raid ? G.raid.t + G.raid.hits * RAID.hitCost : G.stageRun ? Math.max(0, G.st - (G.st0 || 0)) : (G.story ? G.st : G.rt) + G.bonus).toFixed(2); // (주간 레이드: the time its result will say, each hit's seconds on it)
       $("hud").style.opacity = G.cine > 0.5 ? "0" : "1";
     }
     requestAnimationFrame(hud);
@@ -15412,22 +16598,33 @@ sdk.initializeAsync()
     $("nickScreen").hidden = true; // (a run started some other way, ?dev for one, while the name was still being asked)
     audio(); if (ac && ac.state === "suspended") ac.resume();
   }
-  function startEndless(kind = G.kind) {
+  function startEndless(kind = G.kind, weekly = false) { // (weekly: 주간 무한 모드, 무한 모드's run with the week's own 段)
     begin();
-    G.story = false; G.stageRun = false; G.dev = null; G.kind = kind; setTheme(kind === "mon" ? "field" : "grove", true);
-    reset(); G.mode = "play"; runStart();
+    const wk = weekly && kind === "normal" ? weeklyNew() : null;
+    G.story = false; G.stageRun = false; G.dev = null; G.kind = kind; setTheme(wk ? wk.b.def.theme : kind === "mon" ? "field" : "grove", true);
+    reset(); G.weekly = wk; if (wk) crownNote = ""; G.mode = "play"; runStart();
     if (kind === "mon") showBanner({ name: "一段 · 요괴전" });
     if (hard()) { G.t = HARD.start; G.stage = stageIndex(G.t); showBanner(stageInfo(G.stage)); G.bigT = 3; } // 아수라 starts a few 段 in
     if (kind === "normal") { // (11-30) 무한 모드: the nineteen masters in an order of this run's own, the first in at once
-      const order = Array.from({ length: MASTERS }, (_, i) => i);
-      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
-      G.masters = order;
+      if (ENDLESS_MASTERS) {
+        const order = Array.from({ length: MASTERS }, (_, i) => i);
+        for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+        G.masters = order;
+      }
       // (?dev&from=N: its 段 clock starts at N s, every master due by then already in, to see the later 段 at once; the
       // time you last, and so the score and the 엽전, still count from 0)
       const from = DEV ? Number(new URLSearchParams(location.search).get("from")) || 0 : 0;
       if (from > 0) G.t = from;
       G.phase = "fight"; // (the masters' cuts and footsteps go off only in a fight, as in 패턴 보기: 14 of their 57 moves did nothing without it)
-      G.stage = Math.floor(G.t / MASTER_SEG); joinMasters(false); showBanner(endlessInfo(G.stage));
+      if (wk) { // (주간: every 段 due by now open, its first throw a moment in; the later hands' waits are there from the start, so a big move holds them off too)
+        G.stage = stageIndex(G.t); weeklyOpen(G.stage, false);
+        // (각성한 …: his card the first time this week is played here, two seconds in which nothing comes; his name called after that)
+        const first = wkCardSeen !== wk.wk; wkCardSeen = wk.wk;
+        if (first) { G.card = { at: performance.now(), boss: wk.b.def, raid: true, woken: true, life: 2 }; G.timers.bamboo = 1.2; sfx.taiko(); } else callout("覺醒", `각성한 ${wk.b.def.name}`);
+        ENDLESS_HANDS.forEach((_, i) => { G.timers["wk" + i] = i ? 0.6 : first ? 1.6 : 1.1; }); if (wk.bigs.length) G.bigT = 3;
+      }
+      else if (ENDLESS_MASTERS) { G.stage = Math.floor(G.t / MASTER_SEG); joinMasters(false); showBanner(endlessInfo(G.stage)); }
+      else { G.stage = stageIndex(G.t); showBanner(stageInfo(G.stage)); ENDLESS_HANDS.forEach((_, i) => { G.timers["hand" + i] = i ? 0.6 : 1.2; }); } // (12-24: the 段 again; every hand's wait there from the start, so a ground move holds the later ones too)
     }
     $("start").hidden = true; $("over").hidden = true; $("hud").hidden = false;
   }
@@ -15442,31 +16639,32 @@ sdk.initializeAsync()
     if (G.dev) return devBack(); // watching a 비기: straight back to the list
     G.quit = G.mode === "play"; // 그만하기 comes here still in play, a blade by way of "dying" (for the run_end log)
     G.mode = "over";
-    $("scoreUnit").hidden = false;
+    $("scoreUnit").hidden = false; $("weekRank").hidden = true; // (주간: its place in the week, written when the 명부 answers — take)
     if (G.story) return G.stageRun ? overStage() : overStory(false);
-    const score = Math.round((G.rt + G.bonus) * 100) / 100;
+    const score = Math.round((G.rt + G.bonus) * 100) / 100, wkRun = G.weekly; G.weekRank = 0;
     // (12-01: 다시 with no space in it, as a screen reader read it "다 시"; 止 and 그만뒀다 when 그만하기 ended it (G.quit). The
     // 段 alone: the master's name after it read as a place. Its 간발 only when there were some, with the seconds they won;
     // 신기록, red, only when it is one, as 신기록 공유 says)
     $("overSlip").dataset.seal = G.quit ? "止" : "敗"; $("overLabel").textContent = "버틴 시간"; $("again").textContent = "다시";
     $("score").textContent = score.toFixed(2);
     if (G.kind === "mon") $("meta").textContent = `요괴 ${G.seen.size}종을 만났다. 간발 ${G.near}번${G.bonus > 0 ? ` (+${G.bonus.toFixed(2)}초)` : ""}`;
-    else says($("meta"), `${(endlessRun() ? endlessInfo : stageInfo)(G.stage).name.split(" · ")[0]}에서 ${G.quit ? "그만뒀다" : "쓰러졌다"}.`,
+    else says($("meta"), `${(wkRun ? weeklyInfo : endlessRun() && ENDLESS_MASTERS ? endlessInfo : stageInfo)(G.stage).name.split(" · ")[0]}에서 ${wkRun && !G.quit ? `각성한 ${wkRun.b.def.name}에게 ` : ""}${G.quit ? "그만뒀다" : "쓰러졌다"}.`,
       G.bonus > 0 && `간발 ${G.near}번으로 ${G.bonus.toFixed(2)}초를 벌었다.`);
-    const myBest = Number(store.get(bestKey(G.kind), "0")) || 0, isBest = score > myBest;
-    if (isBest) store.set(bestKey(G.kind), score);
-    $("best").textContent = isBest ? "신기록" : `최고 기록 ${myBest.toFixed(2)}초`; $("best").classList.toggle("is-new", isBest);
+    const bk = wkRun ? `wk${wkRun.wk}` : bestKey(G.kind), myBest = Number(store.get(bk, "0")) || 0, isBest = score > myBest; // (주간: the week's own best, on the phone)
+    if (isBest) store.set(bk, score);
+    $("best").textContent = wkRun ? (isBest ? "이번 주 신기록" : `이번 주 최고 ${myBest.toFixed(2)}초`) : isBest ? "신기록" : `최고 기록 ${myBest.toFixed(2)}초`; $("best").classList.toggle("is-new", isBest);
     $("hud").hidden = true; $("over").hidden = false;
     syncRevive(); showGain(payRun()); syncDouble();
-    shown = G.kind; renderRank();
+    const board = wkRun ? "weekly" : G.kind; // (주간: the week's board, by /api/weekly)
+    shown = board; renderRank();
     $("again").focus({ preventScroll: true });
-    submit(G.kind, score);
+    submit(board, score, wkRun ? wkRun.wk : null);
     if (G.kind === "normal") { // 무한 모드: its seconds to Toss's ranking too, beside the 명부's
       if (isBest) logRun("new_best", { seconds: score });
       G.bestNow = isBest; // (11-30 밤 제작자 "인앱 활성화 … 돈 안쓰고 최적화 먼저": 공유 says 신기록 on this result, syncGrowth)
-      tell("submitScore", score);
+      if (!wkRun) tell("submitScore", score); // (Toss's one ranking is 무한 모드's: a week's seconds never go there)
     }
-    runEnd({ seconds: score }, score >= REVIEW_SECONDS); // (a minute in 무한 모드 may ask for a review)
+    runEnd(wkRun ? { seconds: score, week: wkRun.wk } : { seconds: score }, score >= REVIEW_SECONDS); // (a minute in 무한 모드 may ask for a review)
   }
   function overStory(cleared) {
     const ch = CHAPTERS[G.ch], score = Math.round((G.st + G.bonus) * 100) / 100;
@@ -15488,6 +16686,7 @@ sdk.initializeAsync()
     $("storyNew").hidden = true; // the story is put away: dodging is the whole game
   }
   $("goNormal").addEventListener("click", () => startEndless("normal")); // 무한 모드
+  $("goWeekly").addEventListener("click", () => startEndless("normal", true)); // 주간 무한 모드 (12-24 오후; the raid's button till then)
   $("story").addEventListener("click", () => { begin(); startStory(Number(store.get("storyCh", "0")) || 0); });
   $("storyNew").addEventListener("click", () => { begin(); store.set("storyCh", 0); startStory(0); });
   // (11-10 제작자: "dev에서는 스테이지 선택도 가능하게") with ?dev, every stage in a list to start from. A run started there
@@ -15504,6 +16703,7 @@ sdk.initializeAsync()
     $("stageSub").hidden = false;
     $("bossAgain").hidden = !bossMet(0); // (11-27: once a boss is met)
     lvlButtons("stageLvl", stageLevel);
+    weeklyLabel(); // (주간 무한 모드: your best this week, and how long the week has left)
   }
   // a difficulty row: the chosen one lit
   function lvlButtons(row, cur) {
@@ -15589,13 +16789,14 @@ sdk.initializeAsync()
   new MutationObserver(() => { if (!$("over").hidden) overShownAt = performance.now(); }).observe($("over"), { attributes: true, attributeFilter: ["hidden"] });
   $("over").addEventListener("click", (e) => { if (performance.now() - overShownAt < OVER_ARM) { e.stopPropagation(); e.preventDefault(); } }, true);
   $("again").addEventListener("click", () => adBreak(() => {
+    if (G.raidOver) return startRaid(); // (주간 레이드: this week's again)
     if (G.stageRun) { begin(); return startStage(G.sg, G.stagePicked); } // the stage you fell in, from its start
-    if (!G.story) return startEndless(G.kind);
+    if (!G.story) return startEndless(G.kind, !!G.weekly); // (주간 무한 모드: this week's again)
     begin();
     if (G.cleared) startStory(0); else startStory(G.ch, true);
   }));
   $("home").addEventListener("click", () => adBreak(() => {
-    G.mode = "menu"; G.story = false; G.stageRun = false; G.boss = null; G.lines = []; G.card = null;
+    G.mode = "menu"; G.story = false; G.stageRun = false; G.boss = null; G.lines = []; G.card = null; G.raidOver = null; G.weekly = null;
     setTheme("grove", true); storyLabels(); stageLabels();
     $("over").hidden = true; $("start").hidden = false; $("hud").hidden = true;
     P.x = W / 2; P.y = H * 0.58; G.shots = []; G.warns = []; G.cuts = []; G.hazards = []; G.mons = [];
@@ -15723,7 +16924,7 @@ sdk.initializeAsync()
     try { const r = platform()[name]?.(...args); if (r && typeof r.then === "function") r.then(null, () => {}); }
     catch { /* the host's trouble, never the game's */ }
   }
-  const modeTag = () => (G.dev ? "boss_fight" : G.stageRun ? "stage" : G.story ? "story" : G.kind === "normal" ? "endless" : G.kind);
+  const modeTag = () => (G.raid || G.raidOver ? "raid" : G.weekly ? "weekly" : G.dev ? "boss_fight" : G.stageRun ? "stage" : G.story ? "story" : G.kind === "normal" ? "endless" : G.kind);
   const logRun = (name, extra) => tell("log", name, { mode: modeTag(), ...extra }); // (ASCII names, flat values: what the console takes)
   // ---- 리뷰 (추천 기준 3). Toss's rules: ask right after a success, never twice in a session, hang nothing on it. A success
   // here is a run that felled a boss (스테이지모드), a 보스전 won, or a minute in 무한 모드 (the mark the 설산 clothes stand
@@ -15751,13 +16952,20 @@ sdk.initializeAsync()
   // ---- 공유 under the result, 토스 랭킹 there (무한 모드) and beside 상점: only where they work. Toss shares its own link to
   // the game, the web the browser's sheet with this page's address. github.io runs the 원스토어 page, whose platform has
   // no share, so the web's stands in there; Google Play's WebView has none at all (its platform is "android").
-  const shareHere = () => typeof platform().share === "function" || (platform().name === "onestore" && !!webShare);
+  // (12-24 제작자: "기록 공유하기 기능도 넣어주고") the button says what it does, 기록 공유하기 (it read 공유, small and grey, and
+  // was taken for no feature at all); 주간 무한 모드's line carries the week's place once the 명부 has answered; and where
+  // the browser has no share sheet (a PC) the line and the address are copied instead. Its size and row stay as 12-01
+  // left them (the mis-taps): the row under 다시 and 처음으로
+  const copyShare = navigator.clipboard && typeof navigator.clipboard.writeText === "function"
+    ? (text) => navigator.clipboard.writeText(`${text}\n${location.origin + location.pathname}`) : undefined;
+  const shareHere = () => typeof platform().share === "function" || (platform().name === "onestore" && !!webShare)
+    || ((platform().name === "web" || platform().name === "onestore") && !!copyShare);
   function syncGrowth() {
     const rank = typeof platform().openRanking === "function";
     $("tossRank").hidden = !rank;
-    $("shareRun").hidden = !shareHere() || (G.story && !G.stageRun);
-    $("shareRun").textContent = G.bestNow ? "신기록 공유" : "공유";
-    $("tossRankOver").hidden = !rank || G.story || G.kind !== "normal"; // (Toss has 무한 모드's seconds only)
+    $("shareRun").hidden = !shareHere() || (G.story && !G.stageRun && !G.raidOver); // (주간 레이드's result is shared too)
+    $("shareRun").textContent = G.bestNow ? "신기록 공유하기" : "기록 공유하기";
+    $("tossRankOver").hidden = !rank || G.story || G.kind !== "normal" || !!G.weekly; // (Toss has 무한 모드's seconds only)
     $("overMore").hidden = $("shareRun").hidden && $("tossRankOver").hidden;
     // (11-30, 앱인토스 UX 원칙 2) 다시 and 처음으로 say so when leaving this result shows a break ad (adBreak): only when one is
     // loaded and due, so the mark is never a promise the ad can't keep
@@ -15770,12 +16978,16 @@ sdk.initializeAsync()
   const tapOnce = () => { const t = performance.now(); if (t - growthTapAt < 1500) return false; growthTapAt = t; return true; };
   $("shareRun").addEventListener("click", () => {
     if (!tapOnce()) return;
-    const text = G.bestNow ? `죽림비살: 강호 피하기 무한 모드에서 ${$("score").textContent}초로 신기록을 세웠다` // (12-01: no "!" nor "너도 도전해 봐",
+    const ro = G.raidOver;
+    const text = ro ? (ro.won ? `죽림비살: 강호 피하기 주간 레이드에서 각성한 ${ro.name}${josa(ro.name, "을", "를")} ${ro.time.toFixed(2)}초에 베었다` : `죽림비살: 강호 피하기 주간 레이드에서 각성한 ${ro.name}에게 ${ro.phase}막까지 버텼다`)
+      : G.weekly ? `죽림비살: 강호 피하기 주간 무한 모드에서 각성한 ${G.weekly.b.def.name}${josa(G.weekly.b.def.name, "을", "를")} 상대로 ${$("score").textContent}초${G.bestNow ? "를 버텨 이번 주 신기록을 세웠다" : " 버텼다"}${G.weekRank > 0 ? ` (이번 주 ${G.weekRank}등)` : ""}`
+      : G.bestNow ? `죽림비살: 강호 피하기 무한 모드에서 ${$("score").textContent}초로 신기록을 세웠다` // (12-01: no "!" nor "너도 도전해 봐",
       : G.stageRun ? `죽림비살: 강호 피하기 스테이지 모드에서 ${stageDef(G.sg).label} ${stageDef(G.sg).world.name}까지 갔다` // and the stage's place: 3-5 alone told a friend nothing)
       : `죽림비살: 강호 피하기 ${MODE_NAME[G.kind] || "무한 모드"}에서 ${$("score").textContent}초 버텼다`;
     logRun("share_tap", {}); reviewAway = true;
     if (typeof platform().share === "function") tell("share", text);
-    else if (shareHere()) webShare(text).catch(() => { /* closed without sharing */ });
+    else if (platform().name === "onestore" && webShare) webShare(text).catch(() => { /* closed without sharing */ });
+    else if (copyShare) copyShare(text).then(() => { const b = $("shareRun"); b.textContent = "복사했어요"; setTimeout(syncGrowth, 1600); }, () => { /* not allowed here */ });
   });
   for (const id of ["tossRank", "tossRankOver"]) $(id).addEventListener("click", () => {
     if (!tapOnce()) return;
@@ -15880,7 +17092,8 @@ sdk.initializeAsync()
   }
   // 11-06 "상점도 페이징, 돌아가기가 스크롤해야 보인다": the clothes in tabs by kind, a page of 4 or 6 at a time (as many
   // rows as the screen has room for), so the whole slip, 돌아가기 with it, fits on one screen. A swipe turns the page too.
-  const SHOP_TABS = [["일반", (sk) => !sk.tier], ["희귀", (sk) => sk.tier === "희귀"], ["전설", (sk) => sk.tier === "전설"], ["신화", (sk) => sk.tier === "신화"], ["보스", (sk) => sk.tier === "보스"]];
+  const SHOP_TABS = [["일반", (sk) => !sk.tier], ["희귀", (sk) => sk.tier === "희귀"], ["전설", (sk) => sk.tier === "전설"], ["신화", (sk) => sk.tier === "신화"], ["보스", (sk) => sk.tier === "보스"], ["주간", (sk) => sk.tier === "주간"]]; // (주간, 12-24: 지존, after 보스 — renderShop counts the 보스 tab by its place)
+  const SECRET_LOOK = { hat: "#1d1a17", hatLine: "#1d1a17", robe: "#1d1a17", band: "#1d1a17", eye: "#1d1a17", eyeGlow: "29,26,23", sheath: "#1d1a17", grip: "#1d1a17", guard: "#1d1a17" }; // (clothes not yet won and not for sale: an outline, its glow about it)
   let shopTab = 0, shopPage = 0;
   // (12-01, the tab notes gone: six cards need 814 px of screen, measured 360 to 430 wide on every tab and page. Six from 780,
   // as it was, ran the slip 34 px past the bottom at 780 and 14 at 800, 돌아가기 with it; so six from 820, four below)
@@ -15964,9 +17177,10 @@ sdk.initializeAsync()
     if (shopCat !== "skin") for (const [id, g] of pages[shopPage]) grid.append(gearCard(id, g)); // (a 꾸미기 slot)
     else for (const [id, sk] of pages[shopPage]) {
       const card = document.createElement("div"); card.className = "skin" + (SKIN === sk ? " is-on" : "");
-      const pv = document.createElement("canvas"); drawSkinPreview(pv, sk);
-      const name = document.createElement("b"); name.textContent = sk.name;
-      if (sk.tier) { const t = document.createElement("small"); t.className = "skin__tier skin__tier--" + ({ 희귀: "rare", 전설: "epic", 신화: "myth", 보스: "boss" }[sk.tier] || "rare"); t.textContent = sk.tier; card.classList.add("skin--" + t.className.split("--")[1]); } // (12-01: its border's colour only; the grade's word over the name only said the tab's again)
+      const secret = !!sk.secret && !owned.has(id) && !DEV; // (지존: its outline till it is won; ?dev shows it as it is)
+      const pv = document.createElement("canvas"); drawSkinPreview(pv, secret ? { ...SECRET_LOOK, aura: sk.aura, auraK: sk.auraK } : sk);
+      const name = document.createElement("b"); name.textContent = secret ? "???" : sk.name;
+      if (sk.tier) { const t = document.createElement("small"); t.className = "skin__tier skin__tier--" + ({ 희귀: "rare", 전설: "epic", 신화: "myth", 보스: "boss", 주간: "week" }[sk.tier] || "rare"); t.textContent = sk.tier; card.classList.add("skin--" + t.className.split("--")[1]); } // (12-01: its border's colour only; the grade's word over the name only said the tab's again)
       const b = document.createElement("button"); b.type = "button";
       if (SKIN === sk) { b.textContent = "입는 중"; b.disabled = true; }
       else if (owned.has(id)) { b.textContent = "입기"; b.addEventListener("click", () => { wear(id); renderShop(); }); }
@@ -16104,7 +17318,7 @@ sdk.initializeAsync()
     const earned = Math.round((timePay(time) - timePay(time - dt) + dn * ECON.perNear * (1 + time / ECON.nearRampT)) * (!story && G.kind === "hard" ? ECON.hard : 1));
     const r = { kind: story ? "story" : G.kind, time, near, combo: G.maxCombo || 0 };
     const drills = 0; // (오늘의 수련 is gone, 11-25)
-    if (r.kind === "normal" && time >= 60) grantSkin("seol", true, true); // a minute in 무한 모드 earns the 설산 clothes (하드모드 until 11-25)
+    if (r.kind === "normal" && !G.weekly && time >= 60) grantSkin("seol", true, true); // a minute in 무한 모드 earns the 설산 clothes (하드모드 until 11-25)
     addCoins(earned);
     const chap = G.chapCoins || 0; G.chapCoins = 0;
     G.lastPay = earned;
@@ -16194,15 +17408,30 @@ sdk.initializeAsync()
     return k;
   })();
   // (11-25: one mode with a 명부 now, 무한 모드, on the "normal" board it always had; the other boards' tabs and calls are gone)
-  const boards = { normal: { rows: [], best: 0 } };
+  // (12-24 제작자: "주간 1등에게는 히든 옷 해서 상점에서 못사는 옷을 주는방식으로") a second board, 주간: this week's seconds in
+  // 주간 무한 모드, kept by the same server under a path of its own (/api/weekly: the week by its clock, the ten best, my
+  // place and how many names). Two tabs over the list; a tab only shows another board, nothing is reset by it
+  const boards = { normal: { rows: [], best: 0 }, weekly: { rows: [], best: 0, total: 0, me: null, week: null } };
+  const RANK_TABS = [["normal", "무한 모드"], ["weekly", "주간"]];
   let online = false, myId = null, rankNote = "", shown = "normal";
   function renderRank() {
-    shown = "normal";
-    const rows = boards[shown].rows;
+    if (!boards[shown]) shown = "normal";
+    const bd = boards[shown], rows = bd.rows;
     for (const id of ["rankStart", "rankOver"]) {
       const box = $(id);
       box.hidden = (!online && !rankNote) || (id === "rankOver" && G.story); // the 명부 is for the training modes
-      box.querySelector("h2").innerHTML = "죽림 명부 <small>무한 모드</small>"; // (12-01: the mode small and grey beside it, not in brackets; a space between, or a screen reader read 명부무한)
+      box.querySelector("h2").textContent = "죽림 명부";
+      let tabs = box.querySelector(".rank__tabs");
+      if (!tabs) {
+        tabs = document.createElement("div"); tabs.className = "rank__tabs";
+        for (const [m, label] of RANK_TABS) {
+          const b = document.createElement("button"); b.type = "button"; b.dataset.board = m; b.textContent = label;
+          b.addEventListener("click", () => { if (shown === m) return; shown = m; renderRank(); refresh(m); });
+          tabs.append(b);
+        }
+        box.querySelector("h2").after(tabs);
+      }
+      for (const b of tabs.children) b.classList.toggle("is-on", b.dataset.board === shown);
       const ol = box.querySelector("ol");
       ol.replaceChildren();
       rows.forEach((r, i) => {
@@ -16213,14 +17442,30 @@ sdk.initializeAsync()
         const t = document.createElement("span"); t.textContent = r.best.toFixed(2) + "초";
         li.append(n, nk, t); ol.append(li);
       });
-      box.querySelector(".rank__note").textContent = rankNote || (rows.length ? "" : "아직 기록이 없어요.");
+      // (주간: my place when it is below the ten shown, then what the week's first place is given)
+      const mine = shown === "weekly" && bd.me && bd.me.rank > rows.length && bd.me.best > 0 ? `내 순위는 ${fmt(bd.me.rank)}등이에요 (${Number(bd.me.best).toFixed(2)}초). ` : "";
+      box.querySelector(".rank__note").textContent = rankNote || (shown === "weekly"
+        ? (rows.length ? `${mine}이번 주 보스는 각성한 ${wkDef(curWeek()).name}${josa(wkDef(curWeek()).name, "이에요", "예요")}. 1등은 다음 주에 히든 옷을 받아요 (${weekLeft()} 남음)` : `아직 기록이 없어요. 이번 주 보스는 각성한 ${wkDef(curWeek()).name}${josa(wkDef(curWeek()).name, "이에요", "예요")} (${weekLeft()} 남음)`)
+        : rows.length ? "" : "아직 기록이 없어요.");
     }
   }
   function take(mode, data) {
     online = true; rankNote = "";
-    boards[mode].rows = (data.top || []).map((r) => ({ id: String(r.id), nick: String(r.nick || "무명 검객").slice(0, 10), best: Number(r.best) || 0 }))
+    const bd = boards[mode];
+    bd.rows = (data.top || []).map((r) => ({ id: String(r.id), nick: String(r.nick || "무명 검객").slice(0, 10), best: Number(r.best) || 0 }))
       .filter((r) => r.best > 0 && r.best < 100000);
     if (data.me) myId = data.me.id; // every row under this id is one of my names
+    if (mode === "weekly") {
+      if (Number.isInteger(data.now)) weekNow = data.now;
+      bd.total = Number(data.total) || 0; bd.me = data.me || null; bd.week = data.week;
+      // a weekly result in front, and this is its week's answer: its place, a line of its own under the best
+      const run = G.weekly;
+      if (G.mode === "over" && run && data.week === run.wk && data.me && data.me.rank > 0) {
+        G.weekRank = data.me.rank;
+        $("weekRank").textContent = `이번 주 ${fmt(Math.max(bd.total, data.me.rank))}명 가운데 ${fmt(data.me.rank)}등이에요.`; $("weekRank").hidden = false;
+      }
+      weeklyLabel();
+    }
     renderRank();
   }
   // 앱인토스 번들은 토스 도메인에서 뜨므로 명부 서버를 절대 주소로 가리켜야 한다.
@@ -16237,17 +17482,47 @@ sdk.initializeAsync()
     if (!r.ok) throw new Error(String(r.status));
     return r.json();
   }
+  async function apiWeekly(wk, body) { // (wk null: this week by the server's clock)
+    const r = await fetch(API_BASE + "/api/weekly" + (wk == null ? "" : "?week=" + wk), body
+      ? { method: "POST", headers: { "content-type": "application/json", "x-key": key }, body: JSON.stringify(body) }
+      : { headers: { "x-key": key } });
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }
   async function refresh(mode = shown) {
     if (API_BASE === null) return;
-    try { take(mode, await api(mode)); }
+    try { take(mode, mode === "weekly" ? await apiWeekly(null) : await api(mode)); }
     catch { if (!online) { rankNote = "명부를 불러오지 못했어요."; renderRank(); } }
   }
-  async function submit(mode, score) { // always sent: the server keeps each name's best, so a new name gets its own row
+  async function submit(mode, score, wk) { // always sent: the server keeps each name's best, so a new name gets its own row
     if (!(score > 0) || API_BASE === null) return;
-    try { take(mode, await api(mode, { nick: ($("nick").value || "무명 검객").slice(0, 10), best: score, stage: G.stage })); }
-    catch { rankNote = "기록을 올리지 못했어요."; renderRank(); }
+    const body = { nick: ($("nick").value || "무명 검객").slice(0, 10), best: score, stage: G.stage };
+    try { take(mode, mode === "weekly" ? await apiWeekly(wk, body) : await api(mode, body)); }
+    catch (e) { rankNote = mode === "weekly" && e && e.message === "409" ? "주가 바뀌어서 이 기록은 올라가지 않았어요." : "기록을 올리지 못했어요."; renderRank(); } // (409: the run ended after its week had closed)
+  }
+  // 지존: whoever stood first when a week closed gets the clothes the shop does not sell, for good, the next time the game
+  // is opened (the last four closed weeks are looked at, each once). The 명부 knows a player only by this phone's key,
+  // and the clothes are kept on the phone as all clothes are
+  async function crownCheck() {
+    if (API_BASE === null || weekNow == null || weekNow < 1) return;
+    const seen = Number(store.get("wkCrown", "-1")), from = Math.max(0, (Number.isFinite(seen) ? seen : -1) + 1, weekNow - 4);
+    for (let wk = from; wk < weekNow; wk++) {
+      let d; try { d = await apiWeekly(wk); } catch { return; } // (asked again the next time)
+      if (!d || d.week !== wk || d.final !== true) return; // (not closed for good yet: its last ten minutes still take a run begun before the turn)
+      if (d.me && d.me.rank === 1 && !owned.has(WEEK_SKIN)) { // (two with the very same seconds are both first)
+        grantSkin(WEEK_SKIN, true, true);
+        crownNote = `${wk === weekNow - 1 ? "지난주 1등이에요" : "주간 1등을 했어요"}. 상점에 히든 옷이 들어왔어요`; tell("log", "weekly_crown", { week: wk });
+      }
+      store.set("wkCrown", wk);
+    }
+    weeklyLabel();
   }
   refresh("normal");
+  (async () => { // 주간: its board once at the start (and with it the week by the server's clock), then last week's first place
+    if (API_BASE === null) return;
+    try { take("weekly", await apiWeekly(null)); } catch { return; }
+    crownCheck();
+  })();
   setInterval(() => { if (G.mode !== "play" && !document.hidden) refresh(shown); }, 15000);
 
   // ------------------------------------------------------------------ go
