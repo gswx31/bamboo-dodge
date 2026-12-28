@@ -1300,23 +1300,19 @@ sdk.initializeAsync()
   const WARN_MIN = 0.57; // no warning shorter than this, in seconds by the wall clock (stepWorld; 0.55 and a frame to spare)
   const STAGES = [
     { at: 0, name: "一段 · 첫 칼" },
-    { at: 8, name: "二段 · 매화" }, // (12-24 저녁: a 段's name is what it brings, ENDLESS_KINDS and ENDLESS_BIG)
-    { at: 16, name: "三段 · 죽순" },
-    // (11-23 제작자: "움직임을 제한하는 패턴을 최대한 빼줬으면": 장풍, a palm sweeping a lane across the whole field, and 천잠사,
-    // wires that shut the field off for three seconds, are gone from 죽림 수련. 四段 opens 도죽 in 장풍's place; 탄지신통, which
-    // opened unannounced at 36, is pushed later to open 八段 in 천잠사's place. Every 段 keeps its number and time)
-    { at: 24, name: "四段 · 먹방울" },
-    { at: 32, name: "五段 · 낙관" },
-    { at: 40, name: "六段 · 윤참" },
-    { at: 48, name: "七段 · 바둑" }, // (11-10: 따라붙는 칼 is gone from the game; 십자 발도 opens here, not at 72)
-    { at: 56, name: "八段 · 노도" }, // (11-10: 천라지망 is gone from the game, "비슷한 맥락" as 사자후; 천잠사 opened here instead of at 68, and is gone too: 11-23)
-    { at: 64, name: "九段 · 메질" },
-    { at: 72, name: "十段 · 태극" },
+    { at: 8, name: "二段 · 세 갈래" }, // (a 段's name is what it brings: ENDLESS_KINDS and ENDLESS_BIG. 12-28 저녁: 발도 and 표창 by turns)
+    { at: 16, name: "三段 · 협공" },
+    { at: 24, name: "四段 · 초승달" },
+    { at: 32, name: "五段 · 일섬" },
+    { at: 40, name: "六段 · 튕기는 표창" },
+    { at: 48, name: "七段 · 파도" }, // (11-10: 따라붙는 칼 is gone from the game)
+    { at: 56, name: "八段 · 십자" }, // (11-10: 천라지망 is gone from the game, "비슷한 맥락" as 사자후; 천잠사 opened here instead of at 68, and is gone too: 11-23)
+    { at: 64, name: "九段 · 엇갈린 표창" },
+    { at: 72, name: "十段 · 큰 표창" },
     // (11-17 제작자: "레이저가 12시에서 5시로 쓸고가면서 레이저 나오는 패턴… 너무 짜치고 별로같아 빼줘 모든곳에서": 十一段 · 검기,
-    // the rotating blade, is gone from the game; "일단 좀 멋있는 발도패턴 넣든지 해주고": 十一段 opens with 일섬 in its place,
-    // so every 段 has its number and time as before the 검기 went, and the 명부's 段 mean what they meant)
-    { at: 80, name: "十一段 · 일섬" },
-    { at: 88, name: "十二段 · 연못" }, // last of all, just before 광란
+    // the rotating blade, is gone from the game. Every 段 has its number and time as before, and the 명부's 段 mean what they meant)
+    { at: 80, name: "十一段 · 삼연참" },
+    { at: 88, name: "十二段 · 이어치기" }, // from here on one is now and then followed straight by another (ENDLESS_CHAIN)
     { at: FRENZY, name: "十三段 · 광란" },
   ];
   // no time limit: past 광란 a new 段 opens every 30 s, for as long as you last, a little harder each time
@@ -1359,7 +1355,7 @@ sdk.initializeAsync()
     flash: 0, flashC: "255,250,235", zoom: 0, stopT: 0, dark: 0,
     bigT: 0, lastBig: "",
     weekly: null, // (12-24) 주간 무한 모드's run: its week, whose it is, its order of 段, what is open
-    hist: [], holdTo: 0, calmT: 0, queue: [], queueAt: 0, bare: [], // (12-24) the shapes (cls) last thrown; till when a ground move holds the other hands (G.rt); how long yet the bamboo is thinner; moves to come one straight after another; the places a ground move leaves you to stand in, and when (crossesBare)
+    hist: [], fam: "", holdTo: 0, calmT: 0, queue: [], queueAt: 0, bare: [], // (12-24) the shapes (cls) last thrown; till when a ground move holds the other hands (G.rt); how long yet the bamboo is thinner; moves to come one straight after another; the places a ground move leaves you to stand in, and when (crossesBare)
     bigSeen: new Set(), callout: null, // which big moves this run has shown; the technique name being called out
     // 검객전 (story): chapter, phase, chapter clock, story clock, the boss, lines being spoken, the title card
     story: false, ch: 0, phase: "", pt: 0, ct: 0, st: 0, boss: null, lines: [], lineI: 0, lineT: 0, onLines: null, card: null, cine: 0, safe: false, cleared: false,
@@ -1377,12 +1373,12 @@ sdk.initializeAsync()
 
   function reset() {
     Object.assign(G, {
-      weekly: null, hist: [], holdTo: 0, calmT: 0, queue: [], queueAt: 0, bare: [], // (주간 무한 모드: startEndless sets its week after this)
+      weekly: null, hist: [], fam: "", holdTo: 0, calmT: 0, queue: [], queueAt: 0, bare: [], // (주간 무한 모드: startEndless sets its week after this)
       aug: null, // (12-28 비급: startEndless sets it after this, augStart)
       raid: null, raidOver: null, // (주간 레이드: every run starts without one; startRaid sets its own after this)
       t: 0, rt: 0, bonus: 0, near: 0, combo: 0, comboT: 0, stage: 0, slow: 1, slowT: 0, shake: 0,
       shots: [], warns: [], cuts: [], hazards: [], parts: [], texts: [], decals: [], snaps: [], timers: {}, dieT: 0, minions: [],
-      flash: 0, zoom: 0, stopT: 0, dark: 0, bigT: 0, lastBig: "",
+      flash: 0, zoom: 0, stopT: 0, dark: 0, bigT: 0, bigOwn: 0, lastBig: "", // (bigOwn: 무한 모드's big moves' own clock, which no other move's hold puts off)
       bigSeen: new Set(), callout: null, stamp: null, killer: null, killedBy: "", killerY: null, killLine: null,
       phase: "", pt: 0, ct: 0, st: 0, boss: null, lines: [], lineI: 0, lineT: 0, onLines: null, card: null, safe: false, cleared: false, banner: null,
       timeK: 1, bossK: 1, freezeT: 0, fight: null, // (a boss's fight is set after this, when it comes)
@@ -1406,29 +1402,31 @@ sdk.initializeAsync()
   // (12-24 제작자: "일반 모드에 보스만 나오는데 이 방식이 아니라, 예전 방식대로") 무한 모드 is 죽림 수련's 段 again, not the masters
   // by turns, and every 段 keeps its number and time. The masters' code stays behind ENDLESS_MASTERS.
   // (the same day, after playing it twice: "무한모드 해보니까 뭐 발도 이펙트만 다르지 패턴이 저거 하나뿐이라 좀 밍밍하네 넣을만한거
-  // 해서 보강해줘", then "무한모드 좀 더 패턴 다양하게 못하나 발도 비슷한 패턴이 너무 많아") Counted over, twelve of its twenty
-  // things were one straight cut through you, whoever's it was, each dodged by the same step to its side. So now one pool of
-  // kinds serves every hand, each marked by what it asks of your feet (cls), and none is thrown while one of its cls is among
-  // the last three (pickKind). Of the straight cuts one 발도 is left here and 일섬 among the big ones (ENDLESS_BIG): 십자 발도,
-  // 그림자, 그림자 습격, 도죽, 삼연참, 번개 발도, 미끄럼 베기, 낙뢰참 and 이화 are rested in this mode, their code kept for the
-  // stages and the bosses. Seven moves new to the game open 段 of their own (groundMove): 매화 (stay in its heart, then leave
-  // it), 먹방울 (out, and back in), 낙관 (onto the seam of the seal), 바둑 (from point to free point), 노도 (let the waves come,
-  // and through into the one just broken), 태극 (over its curve, and back) and 연못 (onto a flower, or out of the pond). No
-  // small blade, nothing that follows you, nothing left lying on the ground. (run's f: is it this one's first time in the
-  // run? then a little slower)
+  // 해서 보강해줘", then "무한모드 좀 더 패턴 다양하게 못하나 발도 비슷한 패턴이 너무 많아") So one pool of kinds serves every hand,
+  // each marked by what it asks of your feet and how it looks (cls), and none is thrown while one of its cls is among the last
+  // three (pickKind). Seven ground moves came in that evening (매화, 먹방울, 낙관, 바둑, 노도, 태극, 연못) and pushed the blades out.
+  // (12-28 저녁, 제작자: "바뀐 무한모드에 무슨 바둑 , 화면을 내리찍는 먹물 연꽃 이런 연출이 너무 많은거같아 발도랑 표창이 주가
+  // 되었으면 하늗네 너무 아쉽다") So this mode is 발도 and 표창 now, and nothing stamps the ground in it: the ground moves are out of
+  // it altogether (their code is the 주간's and stays), and the kinds below are cuts (aug/draw.js) and stars (aug/dart.js), after a
+  // cut sooner a star and after a star sooner a cut (fam). None is called out by name: only 일섬 is. (run's f: is it this one's first
+  // time in the run? then a little slower. label: for the ?dev list)
   const ENDLESS_KINDS = [
-    { from: 0, key: "c_lotus1", cls: "line", w: 0.7 }, { from: 0, key: "c_swords2", cls: "disc" },
-    { from: 8, key: "g_blossom", cls: "stay", k: 1.1, ground: true, run: (f) => shBlossom({ first: f }), name: ["梅花滿開", "매화만개"] },
-    { from: 24, key: "g_drop", cls: "inout", k: 1.1, ground: true, run: (f) => shDrop({ first: f }), name: ["潑墨", "발묵"] },
-    { from: 40, key: "c_jiryun1", cls: "arc", k: 1.2 },
-    { from: 48, key: "g_stones", cls: "grid", k: 1.15, ground: true, run: (f) => shStones({ first: f }), name: ["神之一手", "신의 한 수"] },
-    { from: 64, key: "c_myeongjang1", cls: "fan", k: 1.3 },
-    { from: 120, key: "c_gwae2", cls: "gap", k: 1.15 },
-    { from: 150, key: "c_crumble2", cls: "half", k: 1.25 },
+    { from: 0, key: "bd_one", cls: "line", fam: "cut", label: "발도", ground: true, run: () => bdOne() },
+    { from: 0, key: "pc_aim", cls: "aim", fam: "dart", w: 1.1, label: "표창", ground: true, run: () => pcAim() },
+    { from: 8, key: "pc_fan", cls: "fan", fam: "dart", label: "세 갈래 표창", ground: true, run: (f) => pcFan(f) },
+    { from: 16, key: "bd_stay", cls: "rows", fam: "cut", k: 1.05, label: "협공", ground: true, run: (f) => bdStay(f) },
+    { from: 24, key: "bd_moon", cls: "arc", fam: "cut", label: "초승달", ground: true, run: (f) => bdMoon(f) },
+    { from: 40, key: "pc_zig", cls: "zig", fam: "dart", w: 0.9, k: 1.1, label: "튕기는 표창", ground: true, run: (f) => pcZig(f) },
+    { from: 48, key: "bd_wave", cls: "rows", fam: "cut", w: 0.9, k: 1.1, label: "파도참", ground: true, run: (f) => bdWave(f) },
+    { from: 56, key: "bd_cross", cls: "line", fam: "cut", w: 0.8, label: "십자 발도", ground: true, run: (f) => bdCross(f) },
+    { from: 64, key: "pc_rank", cls: "lane", fam: "dart", w: 0.9, k: 1.1, label: "엇갈린 표창", ground: true, run: (f) => pcRank(f) },
+    { from: 80, key: "bd_chase", cls: "line", fam: "cut", w: 0.6, k: 1.1, label: "삼연참", ground: true, run: (f) => bdChase(f) },
   ];
-  // when each steady hand comes in, and how much longer its waits are: 발도's old hand (8 s) and the three of the afternoon,
-  // so about as many throws as before at every moment, less while a ground move holds them (holdHands)
-  const ENDLESS_HANDS = [[0, 1], [8, 1.6], [40, 1], [64, 1.25]];
+  const FAM_K = 0.35, ENDLESS_CHAIN = 88; // (how much seldomer one of the family just thrown; from when one may follow straight on another)
+  // when each steady hand comes in, and how much longer its waits are: in 주간 무한 모드, and here. In the first 40 s of a run here
+  // up to three tenths shorter ("10초에서 30초가 너무 밍밍한데"), and two throws further apart while they are new (endlessBeat)
+  const ENDLESS_HANDS = [[0, 1, 1], [8, 1.6, 1.4], [40, 1, 1.1], [64, 1.25, 1.4]];
+  const endlessEarly = () => 0.7 + 0.3 * clamp((G.t - 10) / 40, 0, 1), endlessBeat = () => BEAT_GAP + 0.3 * clamp(1 - (G.t - 10) / 80, 0, 1);
   const ENDLESS_REST = new Set(["draw", "cross"]); // (죽림 수련's own 발도 and 십자 발도: 발도 is one of the kinds above now)
   const calmK = () => (G.calmT > 0 ? 1.8 - 0.5 * clamp((G.t - 90) / 180, 0, 1) : 1); // (how much longer the bamboo's waits are while a ground move keeps you to a small place)
   const ENDLESS_MASTERS = false;
@@ -1479,19 +1477,14 @@ sdk.initializeAsync()
   // (독무, which slowed your feet, is gone: a dragging thumb never feels slowed, 11-06. 11-10 제작자: "사자후 패턴 그냥
   // 없애는게 좋은거같아, 저거 너무 피하는 구속을 줘서 피할 수 없게 만든다, 게임 전체적으로 빼버려", "천라지망도 그냥 빼버렸으면,
   // 비슷한 맥락": both are gone as attacks of their own, everywhere — rings that leave you one road out)
-  // 무한 모드's own big moves (12-24): 죽순 and 일섬 of the shared ones, the ground moves that take the whole field, and past
-  // 광란 two of the masters'. (The five gone on 11-30 were never to come back here, nor are 그림자, 도죽 and 삼연참 now: ENDLESS_KINDS)
-  const ENDLESS_BIG = [{ ...BIG.find((b) => b.key === "spikes"), cls: "disc" },
-    { from: 32, key: "g_seal", cls: "seam", ground: true, run: (f) => shSeal({ first: f }), name: ["落款", "낙관"] },
-    { from: 56, key: "g_wave", cls: "sweep", ground: true, run: (f) => shWave({ first: f }), name: ["怒濤", "노도"] },
-    { from: 72, key: "g_taiji", cls: "half", ground: true, run: (f) => shTaegeuk({ first: f }), name: ["太極陣", "태극진"] },
-    { ...BIG.find((b) => b.key === "iseom"), cls: "line" },
-    { from: 88, key: "g_lotus", cls: "shelter", ground: true, run: (f) => shLotus({ first: f }), name: ["蓮池", "연못"] },
-    { from: 180, key: "c_jiryun3", cls: "arc", run: () => { CONCEPT.c_jiryun3.spawn(); return null; }, name: ["回身斬", "회신참"] },
-    { from: 210, key: "c_myeongjang3", cls: "fan", run: () => { CONCEPT.c_myeongjang3.spawn(); return null; } }];
+  // 무한 모드's own big moves (12-28 저녁): the blade's and the star's, 일섬 and one great 표창, nothing else. (The five gone on 11-30
+  // were never to come back here; the ground moves that took the whole field are out: ENDLESS_KINDS)
+  const ENDLESS_BIG = [
+    { ...BIG.find((b) => b.key === "iseom"), from: 32, cls: "line", fam: "cut", ground: true, run: () => { const n = G.t >= FRENZY ? 3 : 2; bigIseom(n); return { free: 0.85 * n }; } },
+    { from: 72, key: "pc_great", cls: "great", fam: "dart", label: "큰 표창", ground: true, run: (f) => pcGreat(f) }];
   function runBig(b) {
     for (const k in G.timers) G.timers[k] = Math.max(G.timers[k], 1.4); // the ordinary throws hold off a moment: one thing to read at a time
-    const first = !G.bigSeen.has(b.key); G.lastBig = b.key; G.bigSeen.add(b.key);
+    const first = !G.bigSeen.has(b.key); G.lastBig = b.key; G.bigSeen.add(b.key); G.fam = b.fam || "";
     if (b.cls) { noteCls(b.cls); const r = groundRun(b, first); if (r && r.free) holdHands(r.free); } else b.run();
     G.dark = 1; sfx.taiko(); if (b.name) callout(...b.name);
   }
@@ -1503,8 +1496,9 @@ sdk.initializeAsync()
     for (let back = Math.min(3, new Set(open.map((x) => x.cls)).size - 1); back >= 0; back--) {
       const bar = back ? G.hist.slice(-back) : [], pool = open.filter((x) => !bar.includes(x.cls));
       if (!pool.length) continue;
-      let r = Math.random() * pool.reduce((a, x) => a + (x.w || 1), 0);
-      for (const x of pool) if ((r -= x.w || 1) <= 0) return x;
+      const w = (x) => (x.w || 1) * (x.fam && x.fam === G.fam ? FAM_K : 1); // (after a cut sooner a star, and the other way about)
+      let r = Math.random() * pool.reduce((a, x) => a + w(x), 0);
+      for (const x of pool) if ((r -= w(x)) <= 0) return x;
       return pool[pool.length - 1];
     }
     return open[0];
@@ -1513,7 +1507,7 @@ sdk.initializeAsync()
   // one throw. A ground move holds the other hands till it lets you go, and is called by its name the first time in a run
   function throwKind(x) {
     const r = x.run ? groundRun(x, !G.bigSeen.has(x.key)) : (PAT(x.key).spawn(), null);
-    noteCls(x.cls);
+    noteCls(x.cls); G.fam = x.fam || "";
     if (x.name && !G.bigSeen.has(x.key)) { G.dark = 1; sfx.taiko(); callout(...x.name); }
     G.bigSeen.add(x.key);
     if (r && r.free) holdHands(r.free);
@@ -1530,7 +1524,8 @@ sdk.initializeAsync()
   // one ground move straight after another (연환): with chance p, one of another shape, as the first lets you go
   function chainOn(r, x, open, p) {
     if (!(r && r.free) || G.queue.length || Math.random() >= p) return;
-    const next = open.filter((y) => y.ground && y.cls !== x.cls); if (!next.length) return;
+    let next = open.filter((y) => y.ground && y.cls !== x.cls); if (!next.length) return;
+    if (x.fam) { const o = next.filter((y) => y.fam !== x.fam); if (o.length) next = o; } // (a star after a cut, a cut after a star)
     G.queue.push(next[Math.floor(Math.random() * next.length)]); G.queueAt = G.rt + r.free - 0.1;
   }
   function stepQueue() { // (while any are still to come the hands wait; the bamboo goes on)
@@ -12728,8 +12723,8 @@ sdk.initializeAsync()
   // 보는 거지"): one attack alone, over and over, with nothing else in the air (no bamboo), at the difficulty picked on the
   // list (that level's clock ten 장 in). Its boss's foretelling is shown as at that 장's X-2. Nothing is paid or kept.
   const DEV_PATS = [
-    // (12-24) the ground moves: 무한 모드's own, and what 뇌정 lays awake in his week
-    ...[...ENDLESS_KINDS, ...ENDLESS_BIG].filter((x) => x.ground).map((x) => ({ group: "바닥 기술", name: `${x.name[1]} ${x.name[0]}`, run: () => x.run(), every: () => 4.6 })),
+    // (12-28) 무한 모드's own 발도 and 표창; (12-24) what 뇌정 lays awake in his week
+    ...[...ENDLESS_KINDS, ...ENDLESS_BIG].map((x) => ({ group: "무한 모드", name: x.label || x.name[1], run: () => x.run(), every: () => 4.6 })),
     ...wokenKinds(BOSS_SET.find((d) => d.sig === "thunder")).map((x) => ({ group: "각성한 뇌정", name: `${x.name[1]} ${x.name[0]}`, run: () => x.run(), every: () => 4.6 })),
     ...Object.keys(PATTERNS).map((k) => ({ group: "칸 공격", name: ATTACK_NAMES[k], run: () => PATTERNS[k].spawn(), every: () => PATTERNS[k].every() })),
     ...BIG.map((b) => ({ group: "큰 공격", name: ATTACK_NAMES[b.key], run: () => runBig(b), every: () => 5.5 })),
@@ -13202,8 +13197,8 @@ sdk.initializeAsync()
       if (ms) joinMasters(); // (its big moves come in by turns below, each first when its time comes: no 段 of their own now)
       else {
         const at = STAGES[st]?.at, b = (er ? ENDLESS_BIG : BIG).find((x) => x.from === at);
-        if (b && er && (G.holdTo > G.rt || G.queue.length)) G.bigT = Math.max(0.2, (G.holdTo - G.rt + 0.2) / EASE); // (a ground move has you: this one as that lets you go)
-        else if (b) { runBig(b); G.bigT = Math.max(G.bigT, rnd(5.5, 7) * rare); }
+        if (b && er && (G.holdTo > G.rt || G.queue.length)) { G.bigT = Math.max(0.2, (G.holdTo - G.rt + 0.2) / EASE); G.bigOwn = 0; } // (a move has you: this one as that lets you go, the hands waiting for it)
+        else if (b) { runBig(b); G.bigT = Math.max(G.bigT, rnd(5.5, 7) * rare); G.bigOwn = G.bigT; }
         if (er && ENDLESS_KINDS.some((x) => x.from === at)) G.timers.hand0 = Math.min(G.timers.hand0 ?? 1, Math.max(0.5, (G.holdTo - G.rt) / EASE)); // (a new kind: a moment in, thrown first, pickKind)
       }
     }
@@ -13222,16 +13217,20 @@ sdk.initializeAsync()
     }
     // 무한 모드: every master in so far throws its three, by turns (no second foreshadow, no men, no backdrop: its own moves only)
     // (12-24 저녁) the steady hands, all out of one pool: a kind just opened first, else one unlike the last three (pickKind).
-    // In 광란 a ground move is now and then followed straight by another (chainOn)
+    // From 十二段 one is now and then followed straight by another (chainOn)
     if (er && !ms) {
       stepQueue();
+      // (every throw here holds the others till it lets you go, so past a minute the hands are never idle: a big move due by its
+      // own clock has them wait for it, or it would never get in between them)
+      const bigDue = G.t >= ENDLESS_BIG[0].from && G.bigOwn <= 0 && !G.queue.length;
       for (let i = 0; i < ENDLESS_HANDS.length && G.t >= ENDLESS_HANDS[i][0]; i++) {
         const tk = "hand" + i; G.timers[tk] = (G.timers[tk] ?? 0.6) - adt;
-        if (!(G.timers[tk] <= 0 && onBeat(tk))) continue;
-        const open = ENDLESS_KINDS.filter((x) => x.from <= G.t), x = pickKind(open, open.find((y) => y.from > 0 && !G.bigSeen.has(y.key)));
-        const r = throwKind(x); G.beat = BEAT_GAP;
-        if (G.t >= FRENZY) chainOn(r, x, open, 0.2 + Math.min(0.35, endless() * 0.05));
-        G.timers[tk] = Math.max(G.timers[tk], LIGHT() * KIT_GAP * ENDLESS_TEMPO * Math.max(1, kitPaceMin() / pace()) * (x.k || 1) * ENDLESS_HANDS[i][1]);
+        if (bigDue || !(G.timers[tk] <= 0 && onBeat(tk))) continue;
+        const open = ENDLESS_KINDS.filter((x) => x.from <= G.t), news = open.filter((y) => !G.bigSeen.has(y.key));
+        const x = pickKind(open, news.length > 1 && !news[1].from && Math.random() < 0.5 ? news[1] : news[0]); // (each once first, as its 段 opens; a run begins with a 발도 or a 표창)
+        const r = throwKind(x); G.beat = endlessBeat();
+        if (G.t >= ENDLESS_CHAIN) chainOn(r, x, open, 0.2 + Math.min(0.35, endless() * 0.05));
+        G.timers[tk] = Math.max(G.timers[tk], LIGHT() * KIT_GAP * ENDLESS_TEMPO * endlessEarly() * Math.max(1, kitPaceMin() / pace()) * (x.k || 1) * ENDLESS_HANDS[i][2]);
       }
     }
     if (ms) for (let i = 0; i < G.joined; i++) for (const k of KITS[masterAt(i).sig]) {
@@ -13242,9 +13241,9 @@ sdk.initializeAsync()
       }
     }
     // the big moves take turns; in 광란 two can come at once
-    if (G.t >= BIG[0].from) {
-      G.bigT -= adt;
-      if (G.bigT <= 0 && !G.queue.length) {
+    if (G.t >= (er ? ENDLESS_BIG : BIG)[0].from) {
+      G.bigT -= adt; G.bigOwn -= adt;
+      if ((er && !ms ? G.bigOwn <= 0 && G.rt >= G.holdTo + 0.25 : G.bigT <= 0) && !G.queue.length) { // (무한 모드: a breath after the last throw lets you go)
         const open = (er ? ENDLESS_BIG : BIG).filter((b) => b.from <= G.t), fresh = open.find((b) => !G.bigSeen.has(b.key)); // a newly opened one comes first
         const pool = open.length > 1 ? open.filter((b) => b.key !== G.lastBig) : open;
         const b = fresh || pool[Math.floor(Math.random() * pool.length)];
@@ -13253,7 +13252,7 @@ sdk.initializeAsync()
           const others = pool.filter((x) => x !== b && !b.ground && !x.ground); // (never two with a ground move among them)
           if (others.length) runBig(others[Math.floor(Math.random() * others.length)]);
         }
-        G.bigT = rnd(6, 8.5) * clamp(pace() * 1.4, 0.6, 1) * rare * thin;
+        G.bigT = rnd(6, 8.5) * clamp(pace() * 1.4, 0.6, 1) * rare * thin; G.bigOwn = G.bigT;
       }
     }
   }
@@ -15560,7 +15559,7 @@ sdk.initializeAsync()
   }
 
   function drawWarn(w, time) {
-    if (w.delay > 0 || (w.place && !w.placed)) return;
+    if (w.delay > 0 || (w.place && !w.placed)) { if (w.hint && w.delay > 0) bdHint(w); return; } // (hint: what lands later in the same move is shown from the first, in ink)
     const k = Math.min(1, w.t / w.dur); // 0 → 1, then it fires
     const pulse = 0.55 + 0.45 * Math.sin(time * (14 + k * 26));
     const D = Math.hypot(W, H);
@@ -15576,6 +15575,7 @@ sdk.initializeAsync()
       for (let i = 1; i < n; i++) glint(pts[i][0], pts[i][1], S * 0.03 * (1 + k * 0.6), time);
     } else if (w.kind === "line") { // an aim line reaching out from the thrower
       const reach = Math.min(w.len ?? Infinity, S * 4 * Math.min(1, k * 2.5)), fa = w.faint ? 0.45 : 1; // (faint: a way home, 연화's petals; not a throw)
+      if (w.lane && !w.snap) pcLane(w, reach, k); // (무한 모드's 표창: as wide as what comes down it)
       // (len: a blade that stops short, 萬劍歸宗's at the boss's hand — 11-16 review: its line ran on past the boss, red over nothing)
       glowLine(w.x, w.y, w.x + Math.cos(w.ang) * reach, w.y + Math.sin(w.ang) * reach, Math.max(1.2, S * 0.004), (0.35 + pulse * 0.45) * fa);
       if (!w.faint) glint(clamp(w.x, S * 0.04, W - S * 0.04), clamp(w.y, S * 0.04, H - S * 0.04), S * 0.03 * (1 + k * 0.6), time);
@@ -15843,6 +15843,7 @@ sdk.initializeAsync()
       ctx.beginPath(); ctx.moveTo(-L * 0.12, -w / 2); ctx.lineTo(0, 0); ctx.lineTo(-L * 0.12, w / 2); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = "rgba(29,26,23,0.18)"; ctx.lineWidth = 1; // a little speed streak
       ctx.beginPath(); ctx.moveTo(-L * 1.5, 0); ctx.lineTo(-L, 0); ctx.stroke();
+    } else if (s.kind === "star" && s.dart) { pcArt(s); // (무한 모드's 표창: aug/dart.js)
     } else if (s.kind === "star") {
       const r = s.r * 1.25;
       ctx.fillStyle = "#2a2725";
@@ -18893,6 +18894,264 @@ sdk.initializeAsync()
     const i = clamp(n | 0, 0, 2), g = gold ? 1 : 0;
     return { stop: [0.045, 0.052, 0.068][i] + 0.016 * g, zoom: reduced ? 0 : [0.006, 0.008, 0.0125][i] + 0.005 * g, shake: reduced ? 0 : [1.4, 2, 3.4][i] + 1.4 * g };
   }
+  // ---- aug/dart.js 215fbbe8
+  // ---- 무한 모드의 표창 (12-28 저녁 제작자: "발도랑 표창이 주가 되었으면"). Not the old ones: three in a row down one line went on 11-11 ("표창
+  // 3발 연속으로 일직선으로 나가는 그 패턴 없애달라니까"), and of a field full of little ones he said "가장 어려웠어 그런 패턴에 발도 섞이니까
+  // 사람은 그게 피할수있는거라고 느껴지지 않아", "작은 표창이 너무 과하게 화면에 있으면 너무 어렵다" (11-17). So they are big and few, one down
+  // a line and three in the air at the most (five in 광란); each one's whole way is lit before it is thrown, as wide as what comes
+  // down it cuts; and no blade is lit while they are still on their way to you (each says when the last has gone by: holdHands).
+  // Nobody is drawn throwing them ("보스 실루엣 빼주고"). (the same evening, 제작자: "시간 지나면 이제 말도안되게 표창 막고 하니까 그런 비율을
+  // 어떻게 조절 잘 해야할꺼같은데") No 비급 breaks one: they are not `plain`, and only the plain kunai can be broken (augAir). A star, like a
+  // 발도, is dodged
+  const PC = { r: 0.024, zig: 0.027, big: 0.08 }; // (how big, of S: a star, the one off the walls, the great one)
+  const pcHalf = (r) => S * r * 0.6 + S * 0.012; // (half the way a star of that size cuts: stepWorld's own measure)
+  const pcFast = () => 1 + Math.min(1.2, endless() * 0.07); // (as shoot() throws it)
+  function pcEdge(min, max, not = []) { // a place just past the edge, that far from you (of S), away from the others'
+    let best = null, top = -1;
+    for (let i = 0; i < 18; i++) {
+      const [x, y] = edgePoint(), d = Math.hypot(P.x - x, P.y - y), o = Math.min(9 * S, ...not.map(([a, b]) => Math.hypot(a - x, b - y)));
+      if (d >= S * min && d <= S * max && o > S * 0.45) return [x, y];
+      const v = Math.min(d, o, S * max); if (v > top) { top = v; best = [x, y]; }
+    }
+    return best;
+  }
+  function pcShot(o) { // one star. Its way: o.x, o.y, o.ang; o.on, o.dur when it is lit and for how long; o.sp how fast, of S a second. o.quiet: one of several lit together
+    G.warns.push({ kind: "line", x: o.x, y: o.y, ang: o.ang, lane: pcHalf(PC.r), hint: true, t: 0, dur: o.dur, delay: o.on || 0,
+      place() { if (!o.quiet) sfx.warn(); },
+      fire(w) { shoot("star", w.x, w.y, w.ang, S * o.sp, { spin: 18, r: S * PC.r, dart: true }); sfx.whoosh(); } });
+  }
+  function pcLane(w, reach, k) { // (drawWarn, a star's line) as wide as the star that comes down it cuts
+    ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.ang);
+    ctx.fillStyle = `rgba(200,50,31,${(0.07 + 0.12 * k).toFixed(3)})`; ctx.fillRect(0, -w.lane, reach, w.lane * 2);
+    if (k >= 0.85) { ctx.strokeStyle = "rgba(200,50,31,0.8)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -w.lane); ctx.lineTo(reach, -w.lane); ctx.moveTo(0, w.lane); ctx.lineTo(reach, w.lane); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  // 표창: one at you out of the edge. Two from 40 s, three in 광란, lit and thrown together from different sides
+  function pcAim() {
+    const n = G.t >= FRENZY ? 3 : G.t >= 40 ? 2 : 1, dur = 0.84 - Math.min(0.22, G.t / 400), sp = 1.35, from = []; let far = 0;
+    for (let i = 0; i < n; i++) { const [x, y] = pcEdge(0.5, 1.5, from); from.push([x, y]); far = Math.max(far, Math.hypot(P.x - x, P.y - y)); pcShot({ x, y, ang: Math.atan2(P.y - y, P.x - x), dur, sp, quiet: i > 0 }); }
+    return { free: dur + far / (S * sp * pcFast()) };
+  }
+  // 세 갈래 표창: three out of one place, spread. Between two of them
+  function pcFan(f) {
+    const dur = (0.96 - Math.min(0.22, G.t / 450)) * (f ? 1.1 : 1), sp = 1.15, [x, y] = pcEdge(0.6, 1.7), a = Math.atan2(P.y - y, P.x - x), free = dur + Math.hypot(P.x - x, P.y - y) / (S * sp * pcFast());
+    for (const i of [0, -1, 1]) pcShot({ x, y, ang: a + i * 0.3, dur, sp, quiet: i !== 0 });
+    bdCalm(free); return { free };
+  }
+  // 엇갈린 표창: one down either side of you, and then one down the middle. Still, then over onto where one of the two went (in 광란 the two once more, and back)
+  function pcRank(f) {
+    const q = f ? 1.1 : 1, sp = 1.0, m = S * 0.06, g = S * 0.12, side = Math.random() < 0.4 ? 0 : P.x < S * 0.45 ? 1 : P.x > W - S * 0.45 ? 3 : Math.random() < 0.5 ? 1 : 3; // (from the top, the right or the left, never from right beside you)
+    const a = [Math.PI / 2, Math.PI, 0, 0][side], far = side === 0 ? P.y + m : side === 1 ? W + m - P.x : P.x + m;
+    const lane = (d, on, quiet) => pcShot({ x: side === 0 ? P.x + d : side === 1 ? W + m : -m, y: side === 0 ? -m : P.y + d, ang: a, on: on * q, dur: 0.86 * q, sp, quiet }), more = G.t >= FRENZY;
+    lane(-g, 0, false); lane(g, 0, true); lane(0, 0.6, false); if (more) { lane(-g, 1.2, false); lane(g, 1.2, true); }
+    const free = ((more ? 1.2 : 0.6) + 0.86) * q + far / (S * sp * pcFast());
+    bdCalm(free); return { free };
+  }
+
+  // 튕기는 표창: one star in at a side, off the far wall, through where you stand, off the near one and out. Its whole way is lit, and stays
+  // faintly there while it flies
+  function pcZig(f) {
+    const tall = H >= W, wide = tall ? W : H, r = S * PC.zig, lo = r, span = wide - 2 * r, step = S * rnd(0.6, 0.85), back = Math.random() < (tall ? (P.y > H * 0.7 ? 0.3 : 0.12) : 0.5); // (down the long side of the field; seldom up it, the thumb is there)
+    const len = tall ? H : W, u0 = tall ? (back ? H - P.y : P.y) : back ? W - P.x : P.x, x0 = (clamp(tall ? P.x : P.y, lo, lo + span) - lo) / span, g = Math.random() < 0.5 ? 1 : -1, m = S * 0.1;
+    const at = (z) => { const y = ((z % 2) + 2) % 2, v = lo + span * (1 - Math.abs(y - 1)), u = u0 + g * (z - x0) * step, w = back ? len - u : u; return tall ? [v, w] : [w, v]; }; // (z: how many times across the field it has been, a wall at every whole one; you are between two)
+    const j = Math.floor(x0 + 1e-6), pts = (g > 0 ? [j - 1, j, j + 1, j + 2] : [j + 2, j + 1, j, j - 1]).map(at), seen = ([x, y]) => x >= -m && x <= W + m && y >= -m && y <= H + m;
+    const past = (p, q) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; return [p[0] + ((p[0] - q[0]) / d) * m, p[1] + ((p[1] - q[1]) / d) * m]; }; // (it comes from beyond the wall and goes out beyond it)
+    pts[0] = past(pts[0], pts[1]); pts[3] = past(pts[3], pts[2]);
+    let leg = 1; while (leg > 0 && !seen(pts[1])) { pts.shift(); leg--; } // (a wall it would have come off above the field: it comes in later)
+    for (let i = 0; i < 60 && !seen(pts[0]); i++) pts[0] = [pts[0][0] + (pts[1][0] - pts[0][0]) * 0.05, pts[0][1] + (pts[1][1] - pts[0][1]) * 0.05]; // (from just out of sight, no farther)
+    const n = pts.length, end = pts[n - 1], sp = 1.55, dur = 1.05 * (f ? 1.12 : 1), half = pcHalf(PC.zig), run = [0]; for (let i = 1; i < n; i++) run.push(run[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const dir = (i) => Math.atan2(pts[i + 1][1] - pts[i][1], pts[i + 1][0] - pts[i][0]), walls = Array.from({ length: n - 2 }, (_, i) => i + 1);
+    G.warns.push({ kind: "shape", faint: true, parts: [0, ...walls].map((i) => ({ s: [...pts[i], ...pts[i + 1], half] })), x: pts[0][0], y: pts[0][1], t: 0, dur, delay: 0, drawW: (w, k, pulse, time) => pcWay(pts, run, half, k, pulse, time),
+      place() { sfx.warn(); },
+      fire() {
+        const s = shoot("star", pts[0][0], pts[0][1], dir(0), S * sp, { spin: 18, r, dart: true, turns: walls.map((i) => ({ d: run[i], ang: dir(i), x: pts[i][0], y: pts[i][1], on: () => { sfx.clang(); s.ox = pts[i][0]; s.oy = pts[i][1]; } })) }); // (off a wall: from there on, that wall is where it came from — what is drawn back from it as you fall)
+        sfx.whoosh(); pcTrace(() => !s.dead && G.shots.includes(s), () => [[s.x, s.y], ...s.turns.map((t) => [t.x, t.y]), end]);
+      } });
+    return { free: dur + (run[leg] + Math.hypot(P.x - pts[leg][0], P.y - pts[leg][1])) / (S * sp * pcFast()) };
+  }
+  function pcLine(pts) { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); }
+  function pcWay(pts, run, half, k, pulse, time) { // the way it will go, drawn out from where it comes in, all of it by six tenths of the warning; a glint at each wall it comes off
+    const set = k >= 0.85, d = run[run.length - 1] * Math.min(1, k / 0.6), L = [pts[0]];
+    for (let i = 1; i < pts.length; i++) { if (run[i] <= d) { L.push(pts[i]); continue; } const e = (d - run[i - 1]) / (run[i] - run[i - 1]); L.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * e, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * e]); break; }
+    ctx.lineJoin = "round"; ctx.lineCap = "butt"; pcLine(L); ctx.strokeStyle = `rgba(200,50,31,${(0.07 + 0.12 * k).toFixed(3)})`; ctx.lineWidth = half * 2; ctx.stroke();
+    ctx.strokeStyle = `rgba(200,50,31,${set ? 0.95 : (0.4 + pulse * 0.45).toFixed(3)})`; ctx.lineWidth = Math.max(1.4, S * 0.0045); ctx.stroke();
+    for (let i = 1; i < pts.length - 1; i++) if (run[i] <= d) glint(pts[i][0], pts[i][1], S * 0.028 * (1 + k * 0.5), time);
+  }
+  function pcTrace(live, pts) { // what is left of its way, faint, till it is gone (drawn only)
+    G.hazards.push({ kind: "ctl", x: 0, y: 0, t: 0, dur: 6, best: Infinity, near: true, dist: () => Infinity, spent: () => true, step() { if (!live()) this.dur = 0; },
+      draw() { if (!live()) return; ctx.save(); pcLine(pts()); ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(200,50,31,0.34)"; ctx.lineWidth = Math.max(1.2, S * 0.0035); ctx.setLineDash([S * 0.02, S * 0.014]); ctx.stroke(); ctx.setLineDash([]); ctx.restore(); } });
+  }
+
+  // 큰 표창 (its big move, as 일섬 is the blade's): one great star straight across the field through where you stand, once, and gone. In
+  // 광란 another after it, from another side. A thing of the ground to the game (a hazard)
+  function pcGreat(f) {
+    const n = G.t >= FRENZY ? 2 : 1, dur = 1.05 * (f ? 1.1 : 1), sp = 1.5, from = []; let free = 0;
+    for (let i = 0; i < n; i++) {
+      const [x, y] = pcEdge(0.55, 1.4, from), on = i * 0.7; from.push([x, y]);
+      free = Math.max(free, on + dur + Math.hypot(P.x - x, P.y - y) / (S * sp));
+      G.warns.push({ kind: "line", x, y, ang: Math.atan2(P.y - y, P.x - x), lane: S * (PC.big * 0.8 + 0.012), t: 0, dur, delay: on,
+        place(w) { w.ang = Math.atan2(P.y - y, P.x - x); sfx.warn(); },
+        fire(w) { pcRoll(w.x, w.y, w.ang, S * sp * pcFast()); sfx.whoosh(); sfx.rush(); } });
+    }
+    return { free };
+  }
+  function pcRoll(x0, y0, ang, v) {
+    const r = S * PC.big, ux = Math.cos(ang), uy = Math.sin(ang), x1 = x0 - ux * r, y1 = y0 - uy * r, turn = ux < 0 ? -1 : 1;
+    G.hazards.push({ kind: "greatStar", x: x1, y: y1, t: 0, dur: (Math.hypot(W, H) + S * 0.6) / v, best: Infinity, near: false,
+      step() { this.x = x1 + ux * v * this.t; this.y = y1 + uy * v * this.t; },
+      dist() { return Math.max(0, Math.hypot(P.x - this.x, P.y - this.y) - r * 0.8); },
+      draw(h) {
+        ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(ang); ctx.lineCap = "round"; // the air it leaves behind it: three strokes of ink, dying out
+        if (!reduced) for (const [y, L, a] of [[0, 3.6, 0.2], [-0.62, 2.5, 0.14], [0.62, 2.5, 0.14]]) { const g = ctx.createLinearGradient(-r * L, 0, 0, 0); g.addColorStop(0, "rgba(29,26,23,0)"); g.addColorStop(1, `rgba(29,26,23,${a})`); ctx.strokeStyle = g; ctx.lineWidth = r * 0.34; ctx.beginPath(); ctx.moveTo(-r * L, y * r); ctx.lineTo(-r * 0.3, y * r); ctx.stroke(); }
+        ctx.rotate(h.t * 13 * turn); ctx.fillStyle = "rgba(29,26,23,0.12)"; ctx.beginPath(); ctx.arc(0, 0, r * 1.12, 0, TAU); ctx.fill(); pcBlade(r * 1.12); ctx.restore();
+      } });
+  }
+
+  // a star of four blades about (0, 0): dark iron, one face of each catching the light, its edges ground bright, a hole through the middle
+  function pcBlade(r) {
+    const pt = (a, d) => [Math.cos(a) * r * d, Math.sin(a) * r * d], Q = Math.PI / 2;
+    ctx.beginPath(); ctx.moveTo(...pt(0, 1)); for (let i = 0; i < 4; i++) { const a = i * Q; ctx.quadraticCurveTo(...pt(a + 0.22, 0.5), ...pt(a + Q / 2, 0.36)); ctx.quadraticCurveTo(...pt(a + Q - 0.22, 0.5), ...pt(a + Q, 1)); }
+    ctx.closePath(); ctx.fillStyle = "#2a2725"; ctx.fill(); ctx.strokeStyle = "#b4babf"; ctx.lineWidth = Math.max(1, r * 0.06); ctx.lineJoin = "round"; ctx.stroke();
+    ctx.fillStyle = "#6d7378"; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Q; ctx.moveTo(0, 0); ctx.lineTo(...pt(a, 0.9)); ctx.quadraticCurveTo(...pt(a + 0.22, 0.46), ...pt(a + Q / 2, 0.32)); ctx.closePath(); } ctx.fill();
+    ctx.fillStyle = "#efe6d2"; ctx.beginPath(); ctx.arc(0, 0, r * 0.15, 0, TAU); ctx.fill(); ctx.strokeStyle = "#1d1a17"; ctx.lineWidth = 1; ctx.stroke();
+  }
+  function pcArt(s) { const r = s.r * 1.45; ctx.fillStyle = "rgba(29,26,23,0.1)"; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); pcBlade(r); } // (drawShot, turned with the star already)
+  // ---- aug/draw.js beceebae
+  // ---- 무한 모드의 발도 (12-28 저녁 제작자: "바뀐 무한모드에 무슨 바둑 , 화면을 내리찍는 먹물 연꽃 이런 연출이 너무 많은거같아 발도랑
+  // 표창이 주가 되었으면"). Nothing stamps the ground in this mode any more: what comes is a blade's way or a star's (dart.js), by
+  // turns. On 12-24 "발도 이펙트만 다르지 패턴이 저거 하나뿐이라" was said of a run of 발도, 십자 발도, 삼연참 and 일섬: to the eye all one
+  // thing, a red line and a cut down it. So those are one shape here (cls "line": pickKind never has two of a shape within three
+  // throws), and beside them stand cuts that look and ask otherwise: three abreast, the sides first or the middle (협공: still,
+  // then out; or out, and back in), a round one (초승달: in toward its middle, or out past it) and a row coming on (파도참: through
+  // into the one just fallen). Rules kept: none lit for less than WARN_MIN, two ways out of each, what comes next in a move shown
+  // from the first as a thin dashed line of ink, and no shake, no white flash over the screen and no stop as they land (멀미), no
+  // names called out and no figure of anyone. 주간 무한 모드 keeps its own floor
+  const BD = { w: 0.075, span: 1.1 }; // (a cut's width, of S; how far round a crescent goes either way, rad)
+  const BD_GO = Array.from({ length: 16 }, (_, i) => [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)]);
+  const bdK = (f) => beatK() * (f ? 1.12 : 1); // (a run's first of each a little slower; all of them a fifth closer together by 300 s)
+  // an angle for a band through (x, y) that you can step off to either side of, walls and corners counted, turned well off the last (prev)
+  function bdAngle(x, y, prev = null) {
+    const e = edge(), d = S * 0.16, go = BD_GO.filter(([ux, uy]) => x + ux * d >= e && x + ux * d <= W - e && y + uy * d >= e && y + uy * d <= H - e), a0 = rnd(0, Math.PI), ok = [];
+    for (let i = 0; i < 12; i++) {
+      const a = a0 + (i * Math.PI) / 12, nx = -Math.sin(a), ny = Math.cos(a);
+      if (go.some(([ux, uy]) => ux * nx + uy * ny > 0.5) && go.some(([ux, uy]) => ux * nx + uy * ny < -0.5)) ok.push(a);
+    }
+    const far = prev === null ? ok : ok.filter((a) => Math.abs(Math.sin(a - prev)) >= 0.7), from = far.length ? far : ok; // (0.7: at least 45° off it)
+    return from.length ? from[Math.floor(Math.random() * from.length)] : a0;
+  }
+  // a band at angle a, d (of S) off (x, y) to its side, lit from `on` and landing at `at`, s from now
+  const bdOff = (x, y, a, d, w, on, at) => ({ x: x - Math.sin(a) * d * S, y: y + Math.cos(a) * d * S, ang: a, w, on, at });
+  function bdBare(x, y, r, from, to) { // a place this one leaves you to stand in, and when: no kunai is thrown through it (crossesBare)
+    G.bare = G.bare.filter((b) => b.to > G.rt).slice(-24); G.bare.push({ x, y, r: S * r, from: G.rt + from, to: G.rt + to });
+  }
+  const bdCalm = (sec) => { G.calmT = Math.max(G.calmT || 0, sec); }; // (the kunai come thinner that long: calmK)
+  // lay one move, L its bands (bdOff; or { w, on, at, spot }, where it goes settled only as it is lit). Those that land together land
+  // as one: one sound, one click of the lock. Returns when it lets you go: the other hands wait for that (holdHands)
+  function bdLay(L, o = {}) {
+    const end = Math.max(...L.map((b) => b.at));
+    L.forEach((b, i) => {
+      const opens = L.findIndex((q) => q.on === b.on) === i, leads = L.findIndex((q) => q.at === b.at) === i;
+      G.warns.push({ kind: "band", x: b.x ?? 0, y: b.y ?? 0, ang: b.ang ?? 0, w: b.w * S, t: 0, dur: b.at - b.on, delay: b.on, faint: true, beat: !leads, hint: !b.spot,
+        place(w) { if (b.spot) [w.x, w.y, w.ang] = b.spot(); if (opens) sfx.warn(); },
+        fire(w) { bdCut(w, leads, leads && b.at === end); } });
+    });
+    const free = o.free ?? end; if (o.calm) bdCalm(free);
+    return { len: end, free };
+  }
+  function bdCut(w, leads, last) { // it lands: the blade's white and the ink are drawCut's; here the light along it and what flies off
+    G.cuts.push({ x: w.x, y: w.y, ang: w.ang, w: w.w, t: 0, checked: false });
+    G.decals.push({ line: true, x: w.x, y: w.y, ang: w.ang, w: Math.max(2, w.w * 0.1), t: 0, life: 1.4 });
+    if (leads) { sfx.slash(); buzz(18); }
+    if (last) later(0.18, () => sfx.sheath()); // (納刀)
+    if (reduced) return;
+    fxSlash(w.x, w.y, w.ang, w.w * 0.5, "#e3e6e8", 0.3);
+    const ux = Math.cos(w.ang), uy = Math.sin(w.ang);
+    for (let i = 0; i < 12; i++) { // (off both sides of the line, near where you are, where it is seen)
+      const d = frnd(-0.7, 0.7) * S, x = w.x + ux * d, y = w.y + uy * d, side = i % 2 ? 1 : -1, v = frnd(0.2, 0.7) * S; if (x < 0 || x > W || y < 0 || y > H) continue;
+      G.parts.push({ kind: "ink", x, y, vx: -uy * side * v, vy: ux * side * v, r: frnd(1.2, 3.4), life: frnd(0.3, 0.6), t: 0 });
+    }
+  }
+  function bdHint(w) { // what lands later in the same move, till its turn to redden: a thin dashed line of ink along it
+    const now = performance.now(), a = 0.34 * clamp((now - (w.seenAt || (w.seenAt = now))) / 250, 0, 1), L = Math.hypot(W, H) * 1.2, h = w.kind === "band" ? w.w / 2 : 0;
+    ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.ang); ctx.strokeStyle = `rgba(29,26,23,${a.toFixed(3)})`; ctx.lineWidth = 1.3; ctx.setLineDash([S * 0.018, S * 0.014]);
+    ctx.beginPath(); if (h) { ctx.moveTo(-L, -h); ctx.lineTo(L, -h); ctx.moveTo(-L, h); ctx.lineTo(L, h); } else { ctx.moveTo(0, 0); ctx.lineTo(L * 2, 0); }
+    ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  }
+
+  // 발도: one, through you
+  function bdOne() { return bdLay([{ x: P.x + rnd(-0.03, 0.03) * S, y: P.y + rnd(-0.03, 0.03) * S, ang: bdAngle(P.x, P.y), w: BD.w, on: 0, at: 0.92 - Math.min(0.22, G.t / 400) }]); }
+  // 십자 발도: two across each other on you, and you step into one of the quarters. In 광란 the other cross after it, through the same place
+  function bdCross(f) {
+    const q = bdK(f), x = P.x, y = P.y, m = S * 0.16, wall = x < m || x > W - m || y < m || y > H - m, a = (wall || Math.random() < 0.6 ? Math.PI / 4 : 0) + rnd(-0.12, 0.12); // (by a wall only the ×: a + would lie along it)
+    const by = (turn, on, at) => ({ x, y, ang: a + turn, w: BD.w, on, at }), L = [by(0, 0, 0.9 * q), by(Math.PI / 2, 0, 0.9 * q)];
+    if (G.t >= FRENZY) L.push(by(Math.PI / 4, 0.5 * q, 1.25 * q), by(Math.PI * 0.75, 0.5 * q, 1.25 * q));
+    return bdLay(L);
+  }
+  // 협공: three abreast, you in the middle. The two sides first and then the middle (still, and out onto where the two fell), or the
+  // middle first and then the sides (out, and straight back in): which, by the order they redden. In 광란 whichever was first once more
+  function bdStay(f) {
+    const q = bdK(f), x = P.x, y = P.y, a = bdAngle(x, y), more = G.t >= FRENZY, sides = (on, at) => [bdOff(x, y, a, -0.12, 0.085, on * q, at * q), bdOff(x, y, a, 0.12, 0.085, on * q, at * q)], mid = (on, at) => [bdOff(x, y, a, 0, 0.11, on * q, at * q)];
+    if (f || Math.random() < 0.5) { bdBare(x, y, 0.05, 0.4 * q, 0.9 * q); return bdLay([...sides(0, 0.85), ...mid(0.5, 1.27), ...(more ? sides(0.95, 1.7) : [])], { calm: true }); }
+    bdBare(x, y, 0.05, 0.95 * q, 1.4 * q); return bdLay([...mid(0, 0.8), ...sides(0.45, 1.32), ...(more ? mid(1.0, 1.78) : [])], { calm: true });
+  }
+  // 파도참: a row of them coming on from one side, cut by cut. Let them come, and through into the one just fallen; or stand your
+  // ground in the narrow gap between two, for whoever wants the 간발
+  function bdWave(f) {
+    const q = bdK(f), n = G.t >= FRENZY ? 7 : 5, m = (n - 1) / 2, a = bdAngle(P.x, P.y), s = Math.random() < 0.5 ? -1 : 1, x = P.x, y = P.y;
+    return bdLay(Array.from({ length: n }, (_, i) => bdOff(x, y, a, (i - m) * 0.15 * s, 0.095, i * 0.22 * q, (i * 0.22 + 0.82) * q)), { free: ((m + 1) * 0.22 + 0.82) * q, calm: true });
+  }
+  // 삼연참: three (four in 광란), each through where you are as it is lit. Keep going
+  function bdChase(f) {
+    const q = bdK(f), gap = 0.48 * q, lit = Math.max(0.6, 0.72 * q); let prev = null;
+    return bdLay(Array.from({ length: G.t >= FRENZY ? 4 : 3 }, (_, i) => ({ w: BD.w, on: i * gap, at: i * gap + lit, spot: () => [P.x, P.y, (prev = bdAngle(P.x, P.y, prev))] })));
+  }
+
+  // 초승달: one round cut through you, thickest where you are. In toward its middle, or out past it. In 광란 a second, through where
+  // you are by then
+  const bdHalf = (u) => S * 0.062 * Math.sin(Math.PI * clamp(u, 0.05, 0.95)) ** 0.5; // (half its width, u of the way round)
+  function bdMoonParts(cx, cy, r, mid) { // about (cx, cy), its thickest at the angle mid
+    const n = 14, at = (i) => { const a = mid + (i / n - 0.5) * 2 * BD.span; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }, out = [];
+    for (let i = 0; i < n; i++) out.push({ s: [...at(i), ...at(i + 1), (bdHalf(i / n) + bdHalf((i + 1) / n)) / 2] });
+    out.moon = [cx, cy, r, mid];
+    return out;
+  }
+  function bdMoonPath([cx, cy, r, mid], k = 1) { // its outline, its width k of itself
+    const N = 24, pt = (u, s) => { const a = mid + (u - 0.5) * 2 * BD.span, d = r + s * bdHalf(u) * k; ctx.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d); };
+    ctx.beginPath(); pt(-0.03, 0); for (let i = 0; i <= N; i++) pt(i / N, 1); pt(1.03, 0); for (let i = N; i >= 0; i--) pt(i / N, -1); ctx.closePath();
+  }
+  function bdMoon(f) {
+    const q = bdK(f), r = S * 0.3, m = S * 0.05, two = G.t >= FRENZY;
+    const lay = () => {
+      const b = rnd(0, TAU), c = [];
+      for (let i = 0; i < 12; i++) { const a = b + (i * Math.PI) / 6, cx = P.x + Math.cos(a) * r, cy = P.y + Math.sin(a) * r; if (cx > m && cx < W - m && cy > m && cy < H - m) c.push(bdMoonParts(cx, cy, r, a + Math.PI)); }
+      return c.length ? dropLay(c, null) : bdMoonParts(P.x, P.y + r, r, -Math.PI / 2); // (the first that leaves two ways out with all else lit)
+    };
+    const one = (on, at) => G.warns.push({ kind: "shape", faint: true, parts: [], x: P.x, y: P.y, t: 0, dur: at - on, delay: on, dir: Math.random() < 0.5 ? 1 : -1, drawW: bdMoonWarn,
+      place(w) { w.parts = lay(); w.x = P.x; w.y = P.y; sfx.warn(); }, fire(w) { bdMoonCut(w); } });
+    one(0, 0.92 * q); if (two) one(0.55 * q, 1.4 * q);
+    return { len: (two ? 1.4 : 0.92) * q, free: (two ? 1.4 : 0.92) * q };
+  }
+  function bdMoonWarn(w, k, pulse) { // reddening as a band's way does, the glint running round it
+    const m = w.parts.moon, set = k >= 0.85; if (!m) return;
+    bdMoonPath(m); ctx.lineJoin = "round"; ctx.fillStyle = `rgba(200,50,31,${(0.07 + k * 0.17).toFixed(3)})`; ctx.fill();
+    ctx.strokeStyle = `rgba(200,50,31,${set ? 0.95 : (0.45 + pulse * 0.45).toFixed(3)})`; ctx.lineWidth = set ? 2.5 : 1.8; ctx.stroke();
+    const a = m[3] + (((k * 2) % 1) - 0.5) * 2 * BD.span * w.dir; ctx.strokeStyle = "rgba(255,250,235,0.9)"; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(m[0], m[1], m[2], a - 0.17, a + 0.17); ctx.stroke();
+  }
+  function bdMoonCut(w) {
+    const m = w.parts.moon, [cx, cy, r, mid] = m;
+    G.hazards.push({ kind: "finBlow", x: w.x, y: w.y, parts: w.parts, t: 0, dur: 0.45, best: Infinity, near: false,
+      dist() { return this.t < SHAPE_LIVE ? finDist(this.parts, P.x, P.y) : Infinity; },
+      draw(h) { // (as drawCut has a straight one: the blade's white, then a brush stroke of ink that dries)
+        const e = clamp(h.t / h.dur, 0, 1); ctx.save();
+        if (e < 0.3) { bdMoonPath(m, 1.3); ctx.fillStyle = `rgba(255,252,240,${(1 - e / 0.3).toFixed(3)})`; ctx.fill(); }
+        bdMoonPath(m, 0.36); ctx.fillStyle = `rgba(29,26,23,${(0.85 * (1 - e)).toFixed(3)})`; ctx.fill(); ctx.restore();
+      } });
+    sfx.slash(); buzz(18); later(0.18, () => sfx.sheath());
+    if (reduced) return;
+    for (let i = 0; i < 12; i++) { const a = mid + frnd(-BD.span, BD.span), v = frnd(0.25, 0.7) * S * (i % 3 ? 1 : -1); G.parts.push({ kind: "ink", x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: frnd(1.2, 3.4), life: frnd(0.3, 0.6), t: 0 }); }
+    const a = mid + BD.span * w.dir; fxStreaks(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 5, "#e3e6e8", S * 0.7, S * 0.04, 0.25, 0.8, a + (Math.PI / 2) * w.dir);
+  }
   // ---- aug/fx.js 14312abe
   // ---- 부수는 맛 (12-28 제작자: "A만 먹으면 별로지맘ㄴ B 먹었을떄 포텐 잘 나올수있게?"): the bolts, the blades that break, the ink he
   // trails, the wind he runs up, the 간발 that pays, and how long a chain has gone on. They go off hundreds of times a run, so each
@@ -19990,7 +20249,7 @@ sdk.initializeAsync()
     list.replaceChildren(all); $("trainNote").textContent = "무한 모드에서만 힘을 내요."; if (held) (hand || $("trainClose")).focus({ preventScroll: true });
     trainLook(); // (nothing but buying changes them here, so this is what he has as he leaves)
   }
-  // ---- aug/school.js a897f496
+  // ---- aug/school.js d73eb08f
   // ------------------------------------------------------------------ 비급 (12-28): what 무한 모드 is played for
   // (제작자: "좋아 이걸 기준으로 업로드 다 할껀데 … 고르는것도 그냥 터치로 골라지게 해줬으면하고 좀 더 다양하게 증강 종류 해줘", "시너지로 해서
   // A만 먹으면 별로지맘ㄴ B 먹었을떄 포텐 잘 나올수있게?", "간발에 대한 최적화라던가 … 초반에는 불리하지만 나중에는 좀 많이 득점할수있다던가,
@@ -19999,12 +20258,16 @@ sdk.initializeAsync()
   // second; and what one does sets off the next: a broken blade flowers, a trodden flower calls a bolt, a bolt breaks a blade.
   // A new 비급: a row in AUG_BOOK (what its card says, when it may come) and one in AUG_DO (what it does, by what happens: AUG_EV).
   // A new 합: a row in AUG_SETS and, where it does something of its own, one in AUG_DO under "a+b".
-  // Nothing here stands between you and a blade; and of all that comes, only the plain kunai in the air can be broken.
+  // Nothing here stands between you and a blade; and of all that comes, only the plain kunai in the air can be broken: a 발도 and a
+  // 표창 are dodged (12-28 저녁, 제작자: "시간 지나면 이제 말도안되게 표창 막고 하니까 그런 비율을 어떻게 조절 잘 해야할꺼같은데", "빨간
+  // 워닝사인은 못부시던가 해야할꺼같은데"): what is lit red before it comes is yours to dodge, what comes unlit is the 비급's to break
+  // (but for one about to go through you: augMine, AUG_N.mine).
   const AUG_N = { // reaches in S, times in seconds fought; by level, [0] being a root's seed
     stack: [0, 1, 4, 9], most: 999, merge: 99, // how high a root stacks; the multiplier's roof, and 만류귀종's own
     level: { up: 0.8, add: 12, late: 25, once: 3, news: 1.3, sure: 3 }, // the next scrolls: at 1.8 times the points of the last step and 12 more (12, 34, 72, 142 …), or so long since; so many layings at most, one straight after another; a 경지 told before them so long; the first runs on a phone in which two are surely shown (augOffer)
     fight: { from: 3, sec: [6, 10], each: [0.2, 0.5], top: 15 }, // but never before so much fighting: 6 s and 0.2 for each scroll had, from the fourth 10 and 0.5, to 15
     chain: { hold: 2, more: [0.1, 0.15, 0.2], top: 41, step: 10, back: 3.5 }, breath: [1, 1.5, 2],
+    mine: 0.3, // a kunai that will be through you within so long is yours to dodge, and nothing of yours breaks it. (제작자 12-28: "빨간 워닝사인은 못부시던가 해야할꺼같은데,그런데 그러면 뭐 증강 고르는 의미가 없어져서": what is lit red is never broken, the kunai are the 비급's as before. Longer, and less of what comes at you is broken for you: the one number for that)
     seen: 0.35, frame: 6, deep: 4, // a blade is in the air this long before it can be broken; so many go in one frame; so many things may lead on from one
     thick: { pick: 0.03, base: 4.5, busy: 7, low: 0.5, crowd: 26, many: 1.5, least: 0.09 }, first: 0.4,
     clone: { n: [1, 1, 4, 9], out: 5 }, sword: { n: [1, 1, 4, 9] },
@@ -20042,7 +20305,7 @@ sdk.initializeAsync()
     shard: { name: "파편", of: "link", tier: 2, at: 300, lines: [["부서진 칼이 튀어", "옆 칼을 부숴요"]] },
     tail: { name: "꼬리바람", of: "link", tier: 0, home: "wind", best: 500, lines: [["달리면 뒤쪽 칼이", "바람에 부서져요"], ["바람 꼬리가", "더 길어져요"]], how: "멈추지 않고 달려야 바람 꼬리가 생겨요" },
     inkbloom: { name: "먹꽃", of: "link", tier: 0, home: "ink", lines: [["먹줄을 닫으면", "꽃이 셋 피어요"], ["먹줄을 닫으면", "꽃이 다섯 피어요"]] },
-    quake: { name: "어부지리", of: "link", tier: 0, lines: [["바닥 기술에", "칼도 부서져요"], ["바닥 기술에", "칼이 더 부서져요"]] },
+    quake: { name: "어부지리", of: "link", tier: 0, lines: [["발도가 베고 가면", "칼도 부서져요"], ["발도가 베고 가면", "칼이 더 부서져요"]] },
 
     vital: { name: "급소", of: "up", tier: 0, lines: [["부순 칼 점수가", "두 배로 붙어요"], ["부순 칼 점수가", "세 배로 붙어요"]] },
     breath: { name: "긴숨", of: "up", tier: 0, lines: [["연쇄와 쌓은 수가", "더 오래 가요"], ["연쇄와 쌓은 수가", "두 배로 오래 가요"]] },
@@ -20077,7 +20340,7 @@ sdk.initializeAsync()
     ["clone", "blast", "되살이", "칼을 부술 때마다 분신이 빨리 돌아와요"], ["sword", "fly", "이기어검", "날아간 칼이 둘을 꿰뚫어요"], ["fly", "forge", "만검", "하나 덜 부숴도 칼이 생겨요"],
     ["wind", "tail", "회오리", "바람 꼬리가 두 배로 길어져요"], ["clone", "dust", "그림자춤", "분신이 스친 것도 내 간발이에요"], ["ink", "inkbloom", "먹꽃밭", "가둔 칼마다 꽃이 둘 더 피어요"],
     ["giant", "dust", "거인춤", "간발이 두 배로 빨리 커져요"], ["swift", "edge", "칼날 위", "스친 칼을 둘로 세요"], ["ambush", "shard", "불꽃놀이", "파편이 셋으로 튀어요"],
-    ["ambush", "quake", "이이제이", "바닥 기술이 칼을 훨씬 많이 부숴요"], ["combo", "breath", "연환", "연쇄가 끊겨도 반은 남아요"], ["late", "leap", "하루아침", "대기만성이 바로 뒤집혀요"],
+    ["ambush", "quake", "이이제이", "발도가 칼을 훨씬 많이 부숴요"], ["combo", "breath", "연환", "연쇄가 끊겨도 반은 남아요"], ["late", "leap", "하루아침", "대기만성이 바로 뒤집혀요"],
     ["late", "seclude", "면벽", "뒤집히면 네 배가 돼요"], ["jar", "vow", "한탕", "항아리가 여섯 배로 돌아와요"],
   ];
   const AUG_SET = {}; for (const [a, b, name, how] of AUG_SETS) AUG_SET[`${a}+${b}`] = { need: [a, b], name, how };
@@ -20260,7 +20523,7 @@ sdk.initializeAsync()
   function augGo() { // the fight again: the first blade in a blink, the hands one after another, the great moves last. What was running has time to be taken up again
     const A = G.aug, N = AUG_N; A.phase = "fight"; A.pt = A.fought = 0;
     if (A.ct > 0) A.ct = Math.max(A.ct, N.chain.back); if (A.chainT > 0) A.chainT = Math.max(A.chainT, N.chain.back); A.idle = A.heap.bolt.t = A.heap.ink.t = 0; A.slack = -0.6;
-    G.timers.bamboo = N.first / EASE; G.bigT = Math.max(G.bigT, 1.6);
+    G.timers.bamboo = N.first / EASE; G.bigT = Math.max(G.bigT, 1.6); G.bigOwn = Math.max(G.bigOwn || 0, 1.6);
     ENDLESS_HANDS.forEach((_, i) => { const k = "hand" + i; G.timers[k] = Math.max(G.timers[k] ?? 0, 0.7 + i * 0.3); });
     showBanner(stageInfo(G.stage)); if (A.picks > 1) G.banner = null;
     if (A.vowNext) { A.vowNext = false; A.vow = N.vow.sec; callout("生死決", `목숨 건 ${N.vow.sec}초`); }
@@ -20541,7 +20804,7 @@ sdk.initializeAsync()
   // ---- a blade in the air
   function augMine(s) { // about to go through you: that one is yours to get out of the way of (제작자 took every shield out). Once it has grazed you it is past
     if (s.near) return false; const x = P.x - s.x, y = P.y - s.y, to = x * s.vx + y * s.vy, v = s.vx * s.vx + s.vy * s.vy; if (!(to > 0 && v > 0)) return false;
-    const t = Math.min(0.3, to / v); return Math.hypot(x - s.vx * t, y - s.vy * t) < HIT() + s.r * 0.6 + S * 0.02;
+    const t = Math.min(AUG_N.mine, to / v); return Math.hypot(x - s.vx * t, y - s.vy * t) < HIT() + s.r * 0.6 + S * 0.02;
   }
   const augAir = (s) => !s.dead && !s.due && s.plain && s.kind === "kunai" && !(s.hold > 0) && s.age >= AUG_N.seen && s.x > 0 && s.x < W && s.y > 0 && s.y < H; // (one that can be broken)
   function augNearest(x, y, R, not, free) { // the nearest that can be, within R. free: none of yours on its way to it yet
@@ -20782,7 +21045,7 @@ sdk.initializeAsync()
 
   // ---- 승부
   function augVowStep(dt) { // twenty seconds with the blades twice as thick, the hands half as quick again, the big ones a third
-    const A = G.aug, a = dt / EASE; G.timers.bamboo -= a; if (G.holdTo <= G.rt) { ENDLESS_HANDS.forEach((_, i) => { const k = "hand" + i; if (G.timers[k] != null) G.timers[k] -= a * 0.5; }); G.bigT -= a * 0.35; }
+    const A = G.aug, a = dt / EASE; G.timers.bamboo -= a; if (G.holdTo <= G.rt) { ENDLESS_HANDS.forEach((_, i) => { const k = "hand" + i; if (G.timers[k] != null) G.timers[k] -= a * 0.5; }); G.bigT -= a * 0.35; G.bigOwn -= a * 0.35; }
     if ((A.vow -= dt) > 0) return; const p = A.score; A.vow = 0; augGain(p, "vow"); augCall("倍", "모은 점수가 두 배"); augSnd("vowWon"); buzz([20, 30, 60]); augSay(P.x, P.y - S * 0.1, `+${augShort(p)}`, 0.085);
   }
   function augThick() { // how long the next kunai waits, times this: what is broken comes back
