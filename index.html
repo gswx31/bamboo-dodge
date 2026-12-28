@@ -20249,7 +20249,7 @@ sdk.initializeAsync()
     list.replaceChildren(all); $("trainNote").textContent = "무한 모드에서만 힘을 내요."; if (held) (hand || $("trainClose")).focus({ preventScroll: true });
     trainLook(); // (nothing but buying changes them here, so this is what he has as he leaves)
   }
-  // ---- aug/school.js 6e787719
+  // ---- aug/school.js 469d59cd
   // ------------------------------------------------------------------ 비급 (12-28): what 무한 모드 is played for
   // (제작자: "좋아 이걸 기준으로 업로드 다 할껀데 … 고르는것도 그냥 터치로 골라지게 해줬으면하고 좀 더 다양하게 증강 종류 해줘", "시너지로 해서
   // A만 먹으면 별로지맘ㄴ B 먹었을떄 포텐 잘 나올수있게?", "간발에 대한 최적화라던가 … 초반에는 불리하지만 나중에는 좀 많이 득점할수있다던가,
@@ -20261,18 +20261,19 @@ sdk.initializeAsync()
   // Nothing here stands between you and a blade; and of all that comes, only the plain kunai in the air can be broken: a 발도 and a
   // 표창 are dodged (12-28 저녁, 제작자: "시간 지나면 이제 말도안되게 표창 막고 하니까 그런 비율을 어떻게 조절 잘 해야할꺼같은데", "빨간
   // 워닝사인은 못부시던가 해야할꺼같은데"): what is lit red before it comes is yours to dodge, what comes unlit is the 비급's to break
-  // (and never one that is still coming at you: augMine, AUG_N.mine. 12-28 밤, 제작자가 해 보고: "갈수록 난이도가 쉬워지는듯한 체감이
-  // 들어, 여러 장애물들을 다 부시면서 하니까". What you have got out of the way of is what breaks, and that is where the points are:
-  // the 비급 never clear the way in front of you).
+  // (and never one that is still coming: augMine, AUG_N.mine. 12-28 밤, 제작자가 해 보고: "갈수록 난이도가 쉬워지는듯한 체감이
+  // 들어, 여러 장애물들을 다 부시면서 하니까". A kunai on its way is not broken but lit (불씨, augLight): it comes on as sharp as
+  // any, and goes off as it goes by you. What you have got out of the way of is what breaks, and that is where the points are: the
+  // 비급 never clear the way in front of you, they say how much of what you dodge pays, and how).
   const AUG_N = { // reaches in S, times in seconds fought; by level, [0] being a root's seed
     stack: [0, 1, 4, 9], most: 999, merge: 99, // how high a root stacks; the multiplier's roof, and 만류귀종's own
     level: { up: 0.8, add: 12, late: 30, once: 3, news: 1.3, sure: 3 }, // the next scrolls: at 1.8 times the points of the last step and 12 more (12, 34, 72, 142 …), or so long since; so many layings at most, one straight after another; a 경지 told before them so long; the first runs on a phone in which two are surely shown (augOffer)
     fight: { from: 3, sec: [11, 13], each: [1.5, 1], top: 20 }, // but never before so much fighting: 12.5 s after the first scroll, 14, 16, and a second more each time, to 20. (It was 6 s. 제작자 12-28 밤: "첫번쨰 증강과 두번쨰증강 사이가 너무 짧다고 해야하나? … 처음 증강 고르고 뭐 몇개 피하지도않았늗네 두번쨰고르고 이 틈이 너무 지루하다": a fight is long enough to be one, and the points passed meanwhile lay two or three one after another, level.once)
     chain: { hold: 2, more: [0.1, 0.15, 0.2], top: 41, step: 10, back: 3.5 }, breath: [1, 1.5, 2],
-    mine: { sec: 2.5, r: 0.1 }, // a kunai still coming at you is yours to dodge, and nothing of yours breaks it: one that will pass within r (of S, beyond your own body) of where you stand, looked so many seconds ahead. One going away, or that has grazed you, is the 비급's. (제작자 12-28: "빨간 워닝사인은 못부시던가 해야할꺼같은데,그런데 그러면 뭐 증강 고르는 의미가 없어져서": what is lit red is never broken, the kunai are the 비급's; and that night, having played it: "갈수록 난이도가 쉬워지는듯한 체감이 들어, 여러 장애물들을 다 부시면서 하니까". r wider, and less of the way before you is cleared for you: the one number for that)
+    mine: { past: 0.08, clean: 2 }, // a kunai still coming is yours to dodge, and nothing of yours breaks it. It is coming until it has gone by the place on its own way that is level with you, and so long after (a 간발's blade comes apart 0.05 s on: the graze is first). What touches it meanwhile lights it (불씨), and it goes off as it goes by; one that grazes you lit pays clean times over. (제작자 12-28: "빨간 워닝사인은 못부시던가 해야할꺼같은데,그런데 그러면 뭐 증강 고르는 의미가 없어져서": what is lit red is never broken, the kunai are the 비급's; and that night, having played it: "갈수록 난이도가 쉬워지는듯한 체감이 들어, 여러 장애물들을 다 부시면서 하니까". For one upload, 1.5.17, it was only those that would pass within 0.1 S of where you stood: three in four of those coming were still broken on their way, and the room to step aside into was cleared beforehand)
     seen: 0.35, frame: 6, deep: 4, // a blade is in the air this long before it can be broken; so many go in one frame; so many things may lead on from one
-    thick: { pick: 0.03, base: 4.5, busy: 3, low: 0.5, crowd: 26, many: 1.5, least: 0.09 }, first: 0.4, // (busy was 7 while whatever came at you was broken for you: now each of them is to be dodged, and 제작자 11-17: "작은 표창이 너무 과하게 화면에 있으면 너무 어렵다")
-    press: { busy: 0.03, top: 0.3 }, // what the 비급 cannot break comes the sooner for what they do break: a 발도's and a 표창's wait is shorter by so much for each blade lately broken (A.busy), by three tenths at most (augPress. 제작자: "갈수록 난이도가 쉬워지는듯한 체감", "발도랑 표창이 주가 되었으면")
+    thick: { pick: 0.03, base: 3, busy: 3, more: 1, low: 0.5, crowd: 26, many: 1.5, least: 0.09 }, first: 0.4, // kunai come twice as fast while fewer than base are on their way to you (about what 무한 모드 without 비급 has in its first minute), one more while over busy have gone off in the last three seconds or so. (It counted every kunai in the field, 4.5 and some for the broken, while those coming were broken for you. Not one is now, so each is to be dodged: 제작자 11-17: "작은 표창이 너무 과하게 화면에 있으면 너무 어렵다". The one number for how thick they come: base)
+    press: { busy: 0.03, top: 0.2 }, // a 발도's and a 표창's wait is shorter by so much for each blade lately gone off (A.busy), by a fifth at most (augPress. 제작자: "갈수록 난이도가 쉬워지는듯한 체감", "발도랑 표창이 주가 되었으면". It was three tenths while the 비급 still cleared most of the kunai out of the way)
     clone: { n: [1, 1, 4, 9], out: 5 }, sword: { n: [1, 1, 4, 9] },
     flower: { gap: [3, 0.8, 0.5, 0.36], life: 5, most: 24, apart: 0.07, near: 0.3, pull: 0.35 },
     bolt: { every: [4, 2, 1.5, 1], r: [0.15, 0.18, 0.21, 0.24], n: [2, 3, 5, 8], late: 1, seen: 0.5, rod: 0.05 },
@@ -20527,7 +20528,7 @@ sdk.initializeAsync()
     const A = G.aug, N = AUG_N; A.phase = "fight"; A.pt = A.fought = 0;
     if (A.ct > 0) A.ct = Math.max(A.ct, N.chain.back); if (A.chainT > 0) A.chainT = Math.max(A.chainT, N.chain.back); A.idle = A.heap.bolt.t = A.heap.ink.t = 0; A.slack = -0.6;
     G.timers.bamboo = N.first / EASE; G.bigT = Math.max(G.bigT, 1.6); G.bigOwn = Math.max(G.bigOwn || 0, 1.6);
-    ENDLESS_HANDS.forEach((_, i) => { const k = "hand" + i; G.timers[k] = Math.max(G.timers[k] ?? 0, 0.7 + i * 0.3); });
+    ENDLESS_HANDS.forEach((_, i) => { const k = "hand" + i; G.timers[k] = Math.max(G.timers[k] ?? 0, 0.4 + i * 0.25); }); // (it was 0.7 and 0.3: 제작자 12-28 밤 "처음 증강 고르고 뭐 몇개 피하지도않았늗네 두번쨰고르고 이 틈이 너무 지루하다": less of every fight is spent waiting for it to begin)
     showBanner(stageInfo(G.stage)); if (A.picks > 1) G.banner = null;
     if (A.vowNext) { A.vowNext = false; A.vow = N.vow.sec; callout("生死決", `목숨 건 ${N.vow.sec}초`); }
   }
@@ -20669,7 +20670,7 @@ sdk.initializeAsync()
     augPT("event", "pick", { id: c.id, lv: c.lv, n: A.picks, at: Math.round(G.rt), score: Math.round(A.score) });
     const more = A.more > 0; if (more) A.more--;
     augHint(""); if (A.picks === 1) { moveHint(); A.hint = null; } // (the finger has to go down again now: the game's own first line, for one who has never dragged)
-    augGive(c.id); augRest(more ? (A.tell.length ? 1.1 : 0.5) : 1, more ? augLay : augGo); // (a second with nothing in the air, to lay it down in; and the next laying lets a 합 be seen first)
+    augGive(c.id); augRest(more ? (A.tell.length ? 1.1 : 0.5) : 0.6, more ? augLay : augGo); // (a moment with nothing in the air, to lay it down in: it was a second, and that and the hands' own wait made every fight begin with two and a half seconds of nothing; and the next laying lets a 합 be seen first)
   }
   function augGive(id) { // it is yours, or a step further
     const A = G.aug, b = AUG_BOOK[id], first = !A.lv[id], d = AUG_DO[id];
@@ -20806,22 +20807,34 @@ sdk.initializeAsync()
   }
 
   // ---- a blade in the air
-  function augMine(s) { // still coming at you: that one is yours to get out of the way of (제작자 took every shield out). Going away, or once it has grazed you, it is past and may be broken
-    if (s.near) return false; const x = P.x - s.x, y = P.y - s.y, to = x * s.vx + y * s.vy, v = s.vx * s.vx + s.vy * s.vy; if (!(to > 0 && v > 0)) return false;
-    const N = AUG_N.mine, t = Math.min(N.sec, to / v); return Math.hypot(x - s.vx * t, y - s.vy * t) < HIT() + s.r * 0.6 + S * N.r;
-  }
+  // Still coming: that one is yours to get out of the way of (제작자 took every shield out), and nothing of yours breaks it. It is coming until it has gone by: past the place on
+  // its own way that is level with where you are now, and a moment more. Measured again every frame (run round in front of one that has gone by, and it is coming again); and one
+  // that has grazed you has gone by
+  const augComing = (s) => { const v = s.vx * s.vx + s.vy * s.vy; return v > 0 && (P.x - s.x) * s.vx + (P.y - s.y) * s.vy > -AUG_N.mine.past * v; };
+  const augGoing = (s) => { const m = S * 0.04; return (s.x < m && s.vx < 0) || (s.x > W - m && s.vx > 0) || (s.y < m && s.vy < 0) || (s.y > H - m && s.vy > 0); }; // (on its way out of the field: as good as gone by)
+  const augMine = (s) => !s.near && augComing(s);
   const augAir = (s) => !s.dead && !s.due && s.plain && s.kind === "kunai" && !(s.hold > 0) && s.age >= AUG_N.seen && s.x > 0 && s.x < W && s.y > 0 && s.y < H; // (one that can be broken)
-  function augNearest(x, y, R, not, free) { // the nearest that can be, within R. free: none of yours on its way to it yet
-    let best = null, d = R; for (const s of G.shots) { if (s === not || (free && s.sent) || !augAir(s)) continue; const q = Math.hypot(s.x - x, s.y - y); if (q < d && !augMine(s)) { d = q; best = s; } }
+  function augNearest(x, y, R, not, free) { // the nearest that can be broken or lit, within R (one lit already and still coming is nobody's till it has gone by). free: none of yours on its way to it yet
+    let best = null, d = R; for (const s of G.shots) { if (s === not || (free && s.sent) || !augAir(s)) continue; const q = Math.hypot(s.x - x, s.y - y); if (q < d && !(s.ember && augMine(s))) { d = q; best = s; } }
     return best;
   }
   // the one place a blade is broken. by: how it looks, who: the scroll it is counted to, d: how many things led here, strike: by a bolt
-  // out of the sky. True: it is gone, or will be in a moment (so many in one frame, and no more)
-  function augBreak(s, by, who, d = 0, strike = false) {
-    const A = G.aug; if (A.phase !== "fight" || !augAir(s) || augMine(s)) return false;
-    if (A.frame >= AUG_N.frame) return (s.due = augAfter(0.06, () => { s.due = false; augBreak(s, by, who, d, strike); }));
-    s.dead = true; A.frame++; A.broke++; A.busy++; A.cn = A.ct > 0 ? A.cn + 1 : 1; A.ct = augHoldSec(); if (A.cn > A.long) A.long = A.cn;
-    const n = A.cn, k = augChainK(n), v = augEarn(A.rate * A.pay * k, who, 1 + Math.log(k), true), e = { x: s.x, y: s.y, ang: s.rot, by, who, n, d, strike };
+  // out of the sky, mul: its points so many times over. True: it is gone, or will be in a moment (so many in one frame, and no more);
+  // or, still coming, it is lit now and goes off as it goes by you
+  function augBreak(s, by, who, d = 0, strike = false, mul = 1) {
+    const A = G.aug; if (A.phase !== "fight" || !augAir(s)) return false;
+    return augMine(s) ? augLight(s, by, who, d, strike) : augBroke(s, by, who, d, strike, mul);
+  }
+  function augLight(s, by, who, d, strike) { // 불씨: one a blade, and what lit it is whose it is when it goes off (augShot). The blade is no less sharp for it
+    const A = G.aug; if (s.ember) return false; s.ember = { by, who, d, strike }; A.embers = (A.embers || 0) + 1;
+    if (A.looks++ < 8) augDo("ember", () => fxFlare(s.x, s.y, S * 0.022, "#f0c85a", 0.16));
+    if (A.embers === 1) { const n = Number(store.get("augLit", "0")) || 0; if (n < 3) { store.set("augLit", n + 1); augHow("불씨 붙은 칼은 피하면 터져요"); } } // (said in the first three runs that light one)
+    return true;
+  }
+  function augBroke(s, by, who, d, strike, mul) { // (gone by, or grazed: it comes apart)
+    const A = G.aug; if (A.frame >= AUG_N.frame) return (s.due = augAfter(0.06, () => { s.due = false; if (!s.dead && G.aug === A && A.phase === "fight") augBroke(s, by, who, d, strike, mul); }));
+    s.dead = true; s.ember = null; A.frame++; A.broke++; A.busy++; A.cn = A.ct > 0 ? A.cn + 1 : 1; A.ct = augHoldSec(); if (A.cn > A.long) A.long = A.cn;
+    const n = A.cn, k = augChainK(n), v = augEarn(A.rate * A.pay * k * mul, who, 1 + Math.log(k), true), e = { x: s.x, y: s.y, ang: s.rot, by, who, n, d, strike };
     A.cv += v; A.popN += v; A.popX = e.x; A.popY = e.y; if (v > A.blow) A.blow = v;
     if (by !== "take") { if (A.looks++ < 8) augDo("break", () => augBreakFx(e.x, e.y, e.ang, { n, by }), () => { shatter(s); fxFlare(e.x, e.y, S * 0.03, "#f0c85a", 0.2); }); augSnd("break", n); } // (take: it comes with you, and augSwordGet shows it)
     augPush("break", e); return true;
@@ -20975,6 +20988,7 @@ sdk.initializeAsync()
   // ---- what the attacks do on their way (called out of stepWorld's own loops). Every body, yours and each clone's, is grazed once by a thing at most
   function augShot(s, dt) { // one in the air
     const A = G.aug, lv = A.lv.flower, B = A.burst; if (A.phase !== "fight" || s.hold > 0) return;
+    if (s.ember && !s.dead && !s.due && (!augComing(s) || augGoing(s))) { const m = s.ember; augBroke(s, m.by, m.who, m.d, m.strike, 1); if (s.dead) return; } // 불씨: lit, and it has gone by you: it goes off, as what lit it would have broken it
     if (A.lv.swift && s.plain && !s.swift) { s.swift = true; const v = Math.hypot(s.vx, s.vy), f = v > 0 ? clamp(Math.hypot(P.x - s.ox, P.y - s.oy) / (0.55 * v), 1, AUG_N.swift.v) : 1; s.vx *= f; s.vy *= f; } // 쾌검: a third quicker, and still never here sooner than 0.55 s (reachable)
     if (lv) { const gap = S * (lv > 1 ? 0.15 : 0.26); s.fl = (s.fl ?? rnd(0, gap)) + Math.hypot(s.vx, s.vy) * dt; if (s.fl > gap && A.bloomT <= 0 && augBloom(s.x, s.y)) { s.fl = 0; A.bloomT = AUG_N.flower.gap[lv]; } } // 꽃길: it leaves a flower behind it now and then
     if (A.on.shot.length) { augFire("shot", s); if (s.dead) return; }
@@ -21022,8 +21036,8 @@ sdk.initializeAsync()
     if (!q) augAfter(0.05, () => augGrazed(e));
   }
   function augGrazed(e) { // a blink on: the blade that grazed you comes apart, or comes with you (어검류: so does one out of anything else that grazed you)
-    const A = G.aug, s = e.s, own = A.at.sword !== undefined, room = own && A.swords.length < augSwordMost();
-    if (s) augBreak(s, room ? "take" : "sword", own ? "sword" : ""); // (a bolt may have had it already: the sword is yours all the same)
+    const A = G.aug, s = e.s, own = A.at.sword !== undefined, room = own && A.swords.length < augSwordMost(), m = s && !s.dead ? s.ember : null; // (m: it was lit, and you let it by that close: its points twice over, AUG_N.mine.clean, to what lit it)
+    if (s) augBreak(s, room ? "take" : "sword", m ? m.who : own ? "sword" : "", m ? m.d : 0, false, m ? AUG_N.mine.clean : 1); // (a bolt may have had it already: the sword is yours all the same)
     if (room) for (let i = A.at["swift+edge"] ? 2 : 1; i > 0; i--) augSwordGet(s ? s.x : e.x, s ? s.y : e.y, s);
   }
 
@@ -21053,10 +21067,10 @@ sdk.initializeAsync()
     if ((A.vow -= dt) > 0) return; const p = A.score; A.vow = 0; augGain(p, "vow"); augCall("倍", "모은 점수가 두 배"); augSnd("vowWon"); buzz([20, 30, 60]); augSay(P.x, P.y - S * 0.1, `+${augShort(p)}`, 0.085);
   }
   const augPress = () => { const A = G.aug, N = AUG_N.press; return A && A.phase === "fight" ? 1 / (1 + Math.min(N.top, N.busy * A.busy)) : 1; }; // how long the next 발도 or 표창 waits, times this (endlessStep): a build that breaks much is thrown at the more
-  function augThick() { // how long the next kunai waits, times this: what is broken comes back
-    const A = G.aug, N = AUG_N.thick; if (!A) return 1; let live = 0; for (const s of G.shots) if (!s.dead && s.plain) live++;
-    let k = 1 / (1 + N.pick * Math.max(0, A.picks - 1)); if (!(G.calmT > 0) && live < N.base + Math.min(N.busy, A.busy)) k *= N.low;
-    if (A.lv.ambush) k *= AUG_N.ambush.thick; if (live > N.crowd) k *= N.many;
+  function augThick() { // how long the next kunai waits, times this: there are always so many on their way to you (live: those still coming; all: every one in the field)
+    const A = G.aug, N = AUG_N.thick; if (!A) return 1; let live = 0, all = 0; for (const s of G.shots) if (!s.dead && s.plain) { all++; if (augComing(s)) live++; }
+    let k = 1 / (1 + N.pick * Math.max(0, A.picks - 1)); if (!(G.calmT > 0) && live < N.base + (A.busy > N.busy ? N.more : 0)) k *= N.low;
+    if (A.lv.ambush) k *= AUG_N.ambush.thick; if (all > N.crowd) k *= N.many;
     return Math.max(k, (N.least * (A.vow > 0 ? 2 : 1)) / Math.max(0.02, EASE * 0.5 * pace() * calmK()));
   }
 
@@ -21124,9 +21138,16 @@ sdk.initializeAsync()
     if (span > 0) { const T = A.tail; T.length = 0; for (const p of A.path) if (p.t <= span) T.push(p); augTry("tail", () => augDrawTail(T, time, A.wind, !!art), () => { ctx.globalAlpha = 0.25; ctx.strokeStyle = "#56757a"; ctx.lineWidth = S * N.tail.r * 2; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); for (const p of T) ctx.lineTo(p.x, p.y); ctx.stroke(); }); }
     augEach("mark", A.marks, (m) => { const k = (m.t - N.bolt.late + N.bolt.seen) / N.bolt.seen; if (k > 0) augDrawMark(m.x, m.y, k, time, augBoltR(m.r)); }, (m) => { if (m.t < N.bolt.late - N.bolt.seen) return; ctx.globalAlpha = 0.5; ctx.strokeStyle = "#3d5a73"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, augBoltR(m.r), 0, TAU); ctx.stroke(); });
     augEach("flower", A.flowers, (f) => augDrawFlower(f, time), (f) => { ctx.fillStyle = "#fffaf0"; ctx.strokeStyle = "#5b5248"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); ctx.stroke(); });
+    if (on && A.embers) augTry("emberOn", () => { for (const s of G.shots) if (s.ember && !s.dead) augDrawEmber(s, time); });
     if (!on) return;
     if (A.big > 1.3) augTry("giant", () => augDrawGiant(time));
     if (A.trail.length > 2) augTry("brush", () => augDrawBrush(time));
+  }
+  function augDrawEmber(s, time) { // 불씨: gold about a blade that is lit, and a short gold line after it. The blade is drawn over this as dark as any other: it cuts as any other (no red: that is a warning's)
+    const v = Math.hypot(s.vx, s.vy); if (!(v > 0)) return; const ux = s.vx / v, uy = s.vy / v, r = S * 0.036, f = reduced ? 1 : 0.85 + 0.15 * Math.sin(time * 20 + s.x * 0.05);
+    ctx.globalAlpha = 0.42 * f; ctx.fillStyle = "#f0c85a"; ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = "#c9a24a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, TAU); ctx.stroke();
+    ctx.lineCap = "round"; ctx.lineWidth = Math.max(3, S * 0.009); ctx.beginPath(); ctx.moveTo(s.x - ux * r, s.y - uy * r); ctx.lineTo(s.x - ux * (r + S * 0.06), s.y - uy * (r + S * 0.06)); ctx.stroke();
   }
   const augPlainSword = (q) => { ctx.translate(q.x, q.y); ctx.rotate(q.ang); ctx.strokeStyle = "#1d1a17"; ctx.lineWidth = S * 0.012; ctx.beginPath(); ctx.moveTo(-S * 0.035, 0); ctx.lineTo(S * 0.035, 0); ctx.stroke(); ctx.strokeStyle = "#d9dcdd"; ctx.lineWidth = S * 0.006; ctx.stroke(); };
   function augFront(time) { // just under you: the wind about your feet, the clones, the swords at your back
