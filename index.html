@@ -303,415 +303,252 @@
 
   @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
   /* ==== 비급 모양 시작 (aug/style.css, tools/aug-build.mjs) ==== */
-  /* aug/lobby.css 9476c2ce */
-  /* ---- 첫 화면 (12-29 오후 as 시안; from 2.0.3, 12-30, the first of them is the game's own; aug/lobby.js): the frame the three share. What is
-     one's alone: aug/lobby1.css (로비, the one that opens), lobby2.css, lobby3.css. On the old menu (#start without data-lobby) nothing here
-     shows but the row to pick with, and that on the 시안 page and with ?lobby or ?dev alone */
+  /* aug/lobby.css 5ce39b25 */
+  /* ---- 로비 (12-29 오후 a 시안; the first screen from 2.0.3; from 2.0.4, 12-30, every screen outside a run; aug/lobby.js). All of it is on #app[data-lobby]:
+     without that the old menu and the old slips are there. The first screen: his name and his 엽전, the title, three modes as three pictures that
+     take all the height there is, and the bar of doors along the foot of the screen. (Till 2.0.4 he stood large over his name between the title and
+     the modes; 제작자, of that room: "지금 이 영역이 좀 불필요해보이는데 어떻게 안되나". He is in 일반 모드's picture now: aug/scene.js)
+     --lb-g: the gap between two blocks. --lb-bar: how high the doors are, without the phone's own strip under them. --lb-kit: what the 시안 page
+     has under them. --lb-corner, --lb-under: what a store's own buttons take of the top row, from its right end or all of it (juklim/toss/build.mjs) */
   #start:not([data-ready]) > .slip { visibility: hidden; animation: lobbyLate 0s 4s forwards; } /* (till aug/lobby.js has laid the screen out: the old slip was seen for a moment first. Should it never do so, the old menu is there after four seconds) */
   @keyframes lobbyLate { to { visibility: visible; } }
-  #start:not([data-lobby]) .lobby-only { display: none !important; }
-  .lobby-pick { position: absolute; z-index: 3; top: calc(6px + var(--sa-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px;
-    border: 1px solid var(--ink-soft); background: var(--slip); font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
-  .lobby-pick button { font: inherit; min-width: 44px; min-height: 36px; padding: 2px 8px; border: 1px solid var(--ink-soft); background: transparent; color: var(--ink-soft); border-radius: 0; cursor: pointer; }
-  .lobby-pick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--slip); }
-  #start[data-pick] { padding-top: calc(56px + var(--sa-top)); }
-  /* ?dev on one of the three: a small tab at the left edge, and behind it the chips and the four rows ?dev adds, so that the rest of the screen
-     is just what the players have */
-  .lobby-dev { position: absolute; z-index: 4; left: 0; top: 36%; min-width: 36px; min-height: 76px; padding: 8px 6px; border: 1px solid var(--ink-soft); border-left: 0; border-radius: 0; background: var(--slip); color: var(--ink-soft); font: inherit; font-size: 13px; text-align: center; writing-mode: vertical-rl; cursor: pointer; }
-  .lobby-devbox { position: absolute; z-index: 4; left: 44px; top: 36%; box-sizing: border-box; max-width: calc(100% - 58px); display: grid; justify-items: start; gap: 4px; padding: 8px 12px; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 6px 6px 0 rgba(29, 26, 23, .18); }
-  .lobby-devbox > * { min-height: 44px; }
-  .lobby-devbox .lobby-pick { position: static; transform: none; flex-wrap: wrap; padding: 0; border: 0; }
-  .lobby-devbox .lobby-pick button { min-height: 44px; }
+  .lobby-out, .mode-pic, #lobbyBar { display: none; }
+  #app[data-lobby] { --lb-g: 10px; --lb-bar: 60px; --lb-seal: 28px; --lb-foot: 0px; --lb-shade: rgba(29, 26, 23, .18); --lb-rule: rgba(29, 26, 23, .24); --lb-lip: #000; --lb-drop: 4px; }
+  #app[data-lobby][data-bar] { --lb-foot: calc(var(--lb-bar) + var(--lb-kit, 0px) + 3px); }
+  #app[data-kit] { --lb-kit: 50px; }
+  @media (min-height: 800px) { #app[data-lobby] { --lb-g: 12px; --lb-bar: 66px; --lb-seal: 30px; } }
+  @media (max-height: 619px) { #app[data-lobby] { --lb-g: 6px; --lb-bar: 56px; --lb-seal: 26px; } }
+  @media (max-height: 500px) { #app[data-lobby] { --lb-g: 4px; --lb-bar: 52px; --lb-seal: 24px; } }
 
-  /* the screen itself: no paper over the grove, a column from the top bar down to the doors, and all the height left over his (#lobbyStage).
-     The slip is no box here (display: contents): what it held is laid out in the column, each by its order. --lb-r: his own r at its largest,
-     and --lb-room: how high he is with his shadow and a little air, 3.4 of it. Both are LOBBY_MAN's figures (aug/lobby.js), and change with them */
-  #start[data-lobby] { --lb-r: min(16vmin, 84px); --lb-room: calc(3.4 * var(--lb-r)); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: var(--lb-gap, 10px); background: none; overflow-x: hidden; overflow-y: auto;
-    padding: calc(10px + var(--sa-top)) max(14px, var(--sa-right)) calc(10px + var(--sa-bottom)) max(14px, var(--sa-left)); }
-  #start[data-lobby][data-pick] { padding-top: calc(56px + var(--sa-top)); }
-  #start[data-lobby][data-kit] { padding-bottom: calc(50px + var(--sa-bottom)); } /* (the 시안 page alone: its 평가 남기기 button stands there) */
+  /* the first screen: a column, no paper over the grove. The slip is no box here (display: contents): what it held stands in the column, each by its order */
+  #start[data-lobby] { display: flex; flex-direction: column; align-items: center; background: none; overflow: hidden auto;
+    padding: calc(10px + var(--lb-under, 0px) + var(--sa-top)) max(14px, var(--sa-right)) calc(var(--lb-foot) + var(--sa-bottom)) max(14px, var(--sa-left)); }
   #start[data-lobby] > .slip { display: contents; }
   #start[data-lobby] > .slip::after { display: none; }
   #start[data-lobby] > .slip > * { box-sizing: border-box; width: min(440px, 100%); flex: none; margin: 0; }
+  #start[data-lobby] #storyNew, #start[data-lobby] #stageLvl, #start[data-lobby] .purse { display: none; }
   #start[data-lobby] .who { order: 1; }
-  #start[data-lobby] .title { order: 2; }
-  #start[data-lobby] .lead { order: 3; }
-  #start[data-lobby] #lobbyStage { order: 4; flex: 1 1 0; min-height: 112px; }
-  #start[data-lobby] .modes { order: 5; }
-  #start[data-lobby] #bossAgain { order: 6; }
-  #start[data-lobby] .purse { order: 7; }
-  #start[data-lobby] #storyNew, #start[data-lobby] #stageLvl { display: none; }
-
-  /* the top row: his name (이름 바꾸기 beside it) on the left, his 엽전 on the right */
-  #start[data-lobby] .who { display: flex; align-items: center; gap: 8px; min-height: 36px; }
-  #start[data-lobby] .who .link { margin-left: 0; min-height: 36px; padding: 0 4px; }
-  #start[data-lobby] .who .coins { margin-left: auto; }
-  #start[data-lobby] .title { text-align: center; font-size: clamp(50px, 15vw, 72px); }
-  #start[data-lobby] .title small { margin-top: 8px; font-size: 14px; }
-  #start[data-lobby] .lead { text-align: center; font-size: 13px; line-height: 1.4; }
-  /* where he stands (the canvas draws him under this: lobbyPlace), and his name at its foot. All of it is one button: 캐릭터 */
-  .lobby-stage { position: relative; display: block; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-  .lobby-stage:focus-visible { outline: 3px solid var(--seal); outline-offset: -3px; }
-  .lobby-who { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border: 1.5px solid var(--ink); background: var(--slip); white-space: nowrap; }
-  .lobby-who b { font-family: var(--font-mark); font-weight: 900; font-size: 15px; letter-spacing: .04em; }
-  .lobby-who small { font-size: 13px; color: var(--ink-soft); }
-  #start[data-lobby] .link { justify-self: auto; text-align: center; }
-  #start[data-lobby] #bossAgain { width: auto; min-height: 44px; padding: 0 16px; }
-  /* the doors: five in a row (four where there is no 명부: lobbyDoor), each the seal of its own slip over its name */
-  #start[data-lobby] .purse { grid-template-columns: repeat(5, 1fr); gap: 6px; align-items: stretch; }
-  #start[data-lobby] .purse:has(> #lobbyRankOpen[hidden]) { grid-template-columns: repeat(4, 1fr); }
-  #start[data-lobby] .purse .shop-open { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 58px; padding: 6px 2px 5px; font-size: 13px; letter-spacing: .02em; background: var(--slip); }
-  #start[data-lobby] .purse .shop-open::before { content: var(--lb-mark, ""); display: grid; place-items: center; width: 28px; height: 28px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 4px;
-    font-family: var(--font-mark); font-weight: 900; font-size: 17px; line-height: 1; }
-  #shopOpen { --lb-mark: "衣"; } #trainOpen { --lb-mark: "修"; } #castOpen { --lb-mark: "俠"; } #codexOpen { --lb-mark: "譜"; } #lobbyRankOpen { --lb-mark: "榜"; }
-
-  /* the 명부, on a slip of its own as 상점 and the rest are; where there is none to show, one line says why. As on 수련 the rows alone move, and
-     its name, the tabs, 토스 랭킹 and 돌아가기 stand where they are (제작자 11-06: "돌아가기가 스크롤해서 내려야지만 보여지는데"). 토스 랭킹 stays small and
-     on the left, clear of 돌아가기 (12-01: it was pressed by mistake). --slip-y: the slip's padding and border, which a max-height does not count */
-  #lobbyRank .slip { --slip-y: 45px; }
-  #lobbyRank .rank h2 { margin: 0 0 10px; font-family: var(--font-brush); font-weight: 400; font-size: 46px; line-height: .9; letter-spacing: 0; }
-  #lobbyRank .rank__tabs { gap: 8px; margin: 0 0 8px; }
-  #lobbyRank .rank__tabs button { min-height: 44px; padding: 4px 16px; font-size: 14px; }
-  #lobbyRank #rankStart:not([hidden]) ~ #lobbyRankNone { display: none; }
-  #lobbyRank #tossRank { justify-self: start; min-height: 44px; }
-  @media (max-height: 700px) { /* a short phone: as the shop does */
-    #lobbyRank.screen { padding-block: calc(10px + var(--sa-top)) calc(10px + var(--sa-bottom)); }
-    #lobbyRank .slip { --slip-y: 31px; padding: 14px; gap: 8px; }
-    #lobbyRank .rank h2 { font-size: 36px; }
-  }
-  @media (min-height: 481px) {
-    #lobbyRank.screen { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
-    #lobbyRank .slip { max-height: calc(100% - var(--slip-y)); display: flex; flex-direction: column; }
-    #lobbyRank .slip > *, #lobbyRank .rank > * { flex: none; }
-    #lobbyRank .slip > .rank:not([hidden]) { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
-    #lobbyRank .rank > ol { flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(29, 26, 23, .45) transparent; }
-    #lobbyRank #tossRank { align-self: flex-start; }
-  }
-  /* aug/lobby1.css b1aec963 */
-  /* ---- 첫 화면 1, 로비 (12-29 오후 a 시안; from 2.0.3, 12-30, the one the game opens on), the game lobby: the first screen of a phone's action game, drawn in this game's ink. The grove fills the
-     screen and he stands large in the middle of it; the thumb finds one big red button; the five doors are one bar of paper along the foot
-     of the screen. From the top: his name (all of that chip is 이름 바꾸기) and his 엽전; the title, its 竹 seal after the last stroke; he, and
-     his name on a brushed line under his feet; 일반 모드; 스테이지 모드 and 주간 모드 side by side; 보스전, a link; the doors.
-     Laid on aug/lobby.css (its order kept, and after it in the page): every rule begins #start[data-lobby="1"]. Not seen in a browser. The
-     widths are worked out from the fonts' own (a 한글 letter is .91 em in Gowun Dodum, .97 in Noto Serif KR, .58 in Nanum Brush Script), and
-     every line of words that counts toward a height has a line-height of its own, so a font that has not come yet moves nothing.
-     How high each block is goes by the height the column really has (@container: the screen less the frame's padding, so less the 시안 page's
-     row of chips at the top and its 평가 남기기 at the foot), not by the phone's. At 320 × 568 with the chips (512 for the column), 보스전 shown
-     and two lines on 주간: his name 44, the title 38, the modes 156, 보스전 44, the doors 58.5, three gaps of 6: 154 are left for him and his
-     name (r 35). With 평가 남기기 under it as well (462): 134 (r 29). In the game itself, no chips: 200 (r 49, all but his full size there, 51).
-     Three lines on 주간 (a long name on a narrow phone) take 16 more, and still nothing scrolls */
-  #start[data-lobby="1"] { container: lobby1 / size; --lb-gap: 0px; --lb1-tag: 30px; --lb1-shade: rgba(29, 26, 23, .18); --lb1-rule: rgba(29, 26, 23, .24); padding-bottom: 0; }
-  #start[data-lobby="1"] > .slip { --lb1-g: 10px; --lb1-edge: 6px; --lb1-f: clamp(50px, min(19vw, 9.2cqh), 80px); --lb1-fix: 383px; --lb1-boss: 44px; } /* (the gap between two blocks, and the edge under 일반 모드: the slip is no box here, but what stands on it takes these from it. --lb1-f, --lb1-fix, --lb1-boss: the story's line, below) */
-  #start[data-lobby="1"] > .slip:has(> #bossAgain[hidden]) { --lb1-boss: var(--lb1-g); } /* (no 보스전 yet: a gap stands where it would) */
-  #start[data-lobby="1"] .title, #start[data-lobby="1"] #lobbyStage, #start[data-lobby="1"] .modes { margin-top: var(--lb1-g); }
-  /* the story's one line (제작자, 11-04: "청죽문이 불탄 어느밤, 살아남은 제자는 너 하나 이것만 해주고"), under the title. It is there on every phone
-     where it costs him nothing, and nowhere else: --lb1-spare is the column's height less all that stands in it with him at his full size
-     and this line under the title (--lb1-fix: every block and gap that is the same on any phone, this line's own 24 among them; --lb1-boss:
-     보스전, or the gap in its place; .82 of --lb1-f: the title's letters, the same figure as its font-size; --lb-room: he). Where that is
-     under nothing the line has no height and no gap; where it is over, 19 px and 6 (times 100: from the one to the other within a
-     fifth of a pixel). Worked out for two lines of words on 주간 모드; a third takes 16 px of his room and the line stays.
-     One line always (257 px of the 292 a 320 px phone has), in full ink with paper round the letters: no slip lies under it here */
-  #start[data-lobby="1"] .lead { --lb1-spare: calc(100cqh - var(--lb1-fix) - var(--lb1-boss) - var(--sa-bottom) - .82 * var(--lb1-f) - var(--lb-room));
-    order: 2; max-height: clamp(0px, calc(var(--lb1-spare) * 100), 19px); margin-top: clamp(0px, calc(var(--lb1-spare) * 100), 6px); overflow: hidden; white-space: nowrap; text-wrap: nowrap;
-    color: var(--ink); text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
-  #start[data-lobby="1"] > .slip::before { content: ""; order: 3; flex: 3 0 0px; } /* (three parts in five of any height left over, between the title's block and him: see the title) */
+  #start[data-lobby] .title { order: 2; margin-top: var(--lb-g); }
+  #start[data-lobby] .lead { order: 3; margin-top: 6px; }
+  #start[data-lobby] .modes { order: 4; margin-top: var(--lb-g); }
+  #start[data-lobby] #bossAgain { order: 5; }
 
   /* the top row, two chips of paper. His name's is a card of two lines and all of it is the button 이름 바꾸기 (44 px high: the words alone were
      17), the name laid over it, and 劍客 (the 검객 that stood before the name) down a strip of ink at its head. Ten letters and 9,999,999 엽전
      stand side by side at 320 px (286 of the 292); past that the name is cut short with three dots */
-  #start[data-lobby="1"] .who { display: grid; grid-template: minmax(23px, auto) minmax(21px, auto) / 22px minmax(0, auto) minmax(8px, 1fr) auto; gap: 0; min-height: 44px; isolation: isolate; } /* (rows that may grow: some phones have their letters set larger, and the page's go with them) */
-  #start[data-lobby="1"] .who > span:first-child { grid-area: 1 / 1 / 3 / 2; align-self: stretch; z-index: 1; display: grid; place-content: center; background: var(--ink); color: var(--slip); font-size: 0; pointer-events: none; }
-  #start[data-lobby="1"] .who > span:first-child::before { content: "劍客"; width: 1em; font: 900 13px/1.2 var(--font-mark); text-align: center; word-break: break-all; }
-  #start[data-lobby="1"] .who b { grid-area: 1 / 2 / 2 / 3; align-self: end; z-index: 1; min-width: 0; padding: 0 10px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 20px; letter-spacing: .02em; pointer-events: none; }
-  #start[data-lobby="1"] #nickEdit { grid-area: 1 / 1 / 3 / 3; place-self: stretch; z-index: 0; display: flex; align-items: flex-end; min-height: 44px; padding: 0 10px 4px 28.5px; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 3px 3px 0 var(--lb1-shade); line-height: 16px; text-align: left; white-space: nowrap; }
-  #start[data-lobby="1"] #nickEdit:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--lb1-shade); }
-  #start[data-lobby="1"] .who:has(#nickEdit:active) > span:first-child, #start[data-lobby="1"] .who:has(#nickEdit:active) > b { transform: translate(2px, 2px); } /* (what lies on the card goes down with it) */
-  #start[data-lobby="1"] .who .coins { grid-area: 1 / 4 / 3 / 5; align-self: center; box-sizing: border-box; min-height: 32px; margin: 0; padding: 0 10px 0 8px; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 3px 3px 0 var(--lb1-shade); color: var(--ink); font-size: 15px; white-space: nowrap; }
+  #start[data-lobby] .who { display: grid; grid-template: minmax(23px, auto) minmax(21px, auto) / 22px minmax(0, auto) minmax(8px, 1fr) auto; gap: 0; min-height: 44px; padding-right: var(--lb-corner, 0px); isolation: isolate; } /* (rows that may grow: some phones have their letters set larger, and the page's go with them) */
+  #start[data-lobby] .who > span:first-child { grid-area: 1 / 1 / 3 / 2; align-self: stretch; z-index: 1; display: grid; place-content: center; background: var(--ink); color: var(--slip); font-size: 0; pointer-events: none; }
+  #start[data-lobby] .who > span:first-child::before { content: "劍客"; width: 1em; font: 900 13px/1.2 var(--font-mark); text-align: center; word-break: break-all; }
+  #start[data-lobby] .who b { grid-area: 1 / 2 / 2 / 3; align-self: end; z-index: 1; min-width: 0; padding: 0 10px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 20px; letter-spacing: .02em; pointer-events: none; }
+  #start[data-lobby] #nickEdit { grid-area: 1 / 1 / 3 / 3; place-self: stretch; z-index: 0; display: flex; align-items: flex-end; min-height: 44px; margin: 0; padding: 0 10px 4px 28.5px; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 3px 3px 0 var(--lb-shade); line-height: 16px; text-align: left; white-space: nowrap; }
+  #start[data-lobby] #nickEdit:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--lb-shade); }
+  #start[data-lobby] .who:has(#nickEdit:active) > span:first-child, #start[data-lobby] .who:has(#nickEdit:active) > b { transform: translate(2px, 2px); } /* (what lies on the card goes down with it) */
+  #start[data-lobby] .who .coins { grid-area: 1 / 4 / 3 / 5; align-self: center; }
+  #app[data-lobby] .who .coins, #app[data-lobby] .shop-purse { box-sizing: border-box; min-height: 32px; margin: 0; padding: 0 10px 0 8px; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 3px 3px 0 var(--lb-shade); color: var(--ink); font-size: 15px; white-space: nowrap; }
 
-  /* the title: as large as on the slip where the screen is high enough, the seal after its last stroke (hung outside the box, so the brush letters keep the middle of the
-     screen) and 강호 피하기 under it. Under its block (the story's line is its last, where there is one) an empty one takes three parts in five
-     of any height left over, his two: on a tall phone he stands a little below the middle, nearer the button */
-  #start[data-lobby="1"] .title { position: relative; width: auto; max-width: 100%; font-size: var(--lb1-f); white-space: nowrap; }
-  #start[data-lobby="1"] .title::after { content: "竹"; position: absolute; left: calc(100% + 8px); top: .55em; display: grid; place-items: center; box-sizing: border-box; width: 1.4em; height: 1.4em; border: 2.5px solid var(--seal); border-radius: 5px; color: var(--seal); font: 900 .4em/1 var(--font-mark); transform: rotate(-8deg); }
-  #start[data-lobby="1"] .title small { margin-top: 8px; padding-left: .5em; font-size: 14px; line-height: 1; } /* (padding: the last letter's spacing, given back on the left) */
+  /* the title, the seal after its last stroke (hung outside the box, so the brush letters keep the middle of the screen), 강호 피하기 under it, and
+     the story's one line (제작자, 11-04: "청죽문이 불탄 어느밤, 살아남은 제자는 너 하나 이것만 해주고") */
+  #start[data-lobby] .title { position: relative; width: auto; max-width: 100%; font-size: clamp(50px, min(19vw, 10vh), 80px); text-align: center; white-space: nowrap; }
+  #start[data-lobby] .title::after { content: "竹"; position: absolute; left: calc(100% + 8px); top: .55em; display: grid; place-items: center; box-sizing: border-box; width: 1.4em; height: 1.4em; border: 2.5px solid var(--seal); border-radius: 5px; color: var(--seal); font: 900 .4em/1 var(--font-mark); transform: rotate(-8deg); }
+  #start[data-lobby] .title small { margin-top: 8px; padding-left: .5em; font-size: 14px; line-height: 1; } /* (padding: the last letter's spacing, given back on the left) */
+  #start[data-lobby] .lead { text-align: center; font-size: 13px; line-height: 19px; white-space: nowrap; text-wrap: nowrap; color: var(--ink); text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
 
-  /* where he stands. lobbyPlace() gives him the room from the top of this box down to 4 px over his name, and he is never larger than --lb-r
-     (16% of the screen's shorter side, 84 px at most). So his name is put where that room ends (--lb-room), and not at the foot of a box
-     that may be higher than he is: it stays right under his shadow on any phone, and what height is over lies below it. On a short phone
-     the box is lower than that and his name is at its foot, as the frame has it. A brushed line runs behind his name, the ground he stands
-     on. Nothing else is painted in here: it would be painted over him */
-  #start[data-lobby="1"] #lobbyStage { --lb1-top: min(calc(var(--lb-room) + 4px), calc(100% - var(--lb1-tag))); flex: 2 1 calc(var(--lb-room) + var(--lb1-tag) + 4px); }
-  #start[data-lobby="1"] #lobbyStage::before { content: ""; position: absolute; left: 50%; top: calc(var(--lb1-top) + var(--lb1-tag) / 2 - 2px); width: min(300px, 96%); height: 4px; border-radius: 50%; background: rgba(29, 26, 23, .6); box-shadow: 14px 5px 0 -1px rgba(29, 26, 23, .2); transform: translateX(-50%); pointer-events: none; }
-  #start[data-lobby="1"] .lobby-who { top: var(--lb1-top); bottom: auto; align-items: stretch; gap: 7px; box-sizing: border-box; min-height: var(--lb1-tag); padding: 0 11px 0 12px; line-height: calc(var(--lb1-tag) - 3px); box-shadow: 3px 3px 0 var(--lb1-shade); }
-  #start[data-lobby="1"] .lobby-who small { padding-left: 7px; border-left: 1px solid rgba(29, 26, 23, .28); }
-  #start[data-lobby="1"] .lobby-who::after { content: ""; align-self: center; flex: none; width: 5px; height: 5px; border-top: 1.5px solid var(--ink-soft); border-right: 1.5px solid var(--ink-soft); transform: rotate(45deg); } /* (a small arrow head: a tap goes somewhere) */
-  #start[data-lobby="1"] #lobbyStage:active .lobby-who { transform: translate(-50%, 2px); box-shadow: 1px 1px 0 var(--lb1-shade); }
+  /* the modes: three pictures with their names at the foot, 일반 모드 the whole of the first row (제작자, 12-29: "맨 위칸 일자로 쓰면 좋겠어, 그리고 그 아레
+     스테이지모드 , 주간 모드"), and all the height that is left is theirs. A thin line runs inside each rim; under each a darker edge, that it sinks into
+     when pressed. The picture is a canvas under the words (aug/scene.js), as large as the button */
+  #start[data-lobby] .modes { flex: 1 1 0; min-height: 176px; max-height: 660px; grid-template: minmax(84px, 1.16fr) minmax(74px, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 14px 10px; padding-bottom: 4px; }
+  #start[data-lobby] .mode { --lb-hair: rgba(247, 240, 222, .34); position: relative; isolation: isolate; overflow: hidden; place-content: end start; justify-items: start; gap: 2px; min-height: 0; padding: 0 10px 11px 13px; border: 2px solid var(--ink); background: var(--ink); color: #fffaf0; text-align: left; box-shadow: 0 var(--lb-drop) 0 var(--lb-lip); animation: none; }
+  #start[data-lobby] .mode-pic { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
+  #start[data-lobby] .mode::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--lb-hair); pointer-events: none; }
+  #start[data-lobby] .mode:active { transform: translateY(calc(var(--lb-drop) - 1px)); box-shadow: 0 1px 0 var(--lb-lip); }
+  #start[data-lobby] .mode b { font-size: 19px; line-height: 1.2; letter-spacing: .03em; }
+  #start[data-lobby] .mode small { font-size: 13px; line-height: 1.3; opacity: 1; color: rgba(255, 250, 240, .88); }
+  #start[data-lobby] .mode--main { --lb-lip: #6d160b; --lb-drop: 6px; --lb-hair: rgba(255, 226, 170, .5); border-color: #7c1b0f; background: var(--seal); padding: 0 16px 14px 18px; gap: 4px; }
+  #start[data-lobby] .mode--main b { font-size: clamp(28px, 8.9vw, 40px); line-height: 1.1; letter-spacing: .03em; text-shadow: 0 2px 0 rgba(98, 18, 9, .75); }
+  #start[data-lobby] .mode--main small { font-size: 15px; }
+  #start[data-lobby] .mode--raid { --lb-lip: #5b3e0f; --lb-hair: rgba(255, 220, 140, .55); border-color: #6b4a12; background: #2a1c09; color: #ffe9b0; }
+  #start[data-lobby] .mode--raid small { color: rgba(255, 233, 176, .92); }
 
-  /* the modes. 일반 모드 is the button: seal red from edge to edge, a hair of gold inside its rim, 江 and 湖 cut into it on either side of the
-     words (they breathe, slowly), and under it a darker edge that it sinks into when pressed. The other two are ink, lower, half as wide; 주간
-     keeps its gold and its sheen. --lb1-in: the lines inside a rim; --lb1-lip and --lb1-drop: the edge under a button and how high it is;
-     --lb1-rest: what is left of it while the button is down. The row gap holds 일반's edge, the foot of the box the other two's */
-  #start[data-lobby="1"] .modes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--lb1-edge) + 8px) 8px; padding-bottom: 4px; }
-  #start[data-lobby="1"] .mode { --lb1-in: inset 0 0 0 3px var(--ink), inset 0 0 0 4px rgba(247, 240, 222, .24); --lb1-lip: #000; --lb1-drop: 4px; --lb1-rest: 1px; min-height: 62px; padding: 6px 4px; box-shadow: var(--lb1-in), 0 var(--lb1-drop) 0 var(--lb1-lip); }
-  #start[data-lobby="1"] .mode:active { transform: translateY(calc(var(--lb1-drop) - var(--lb1-rest))); box-shadow: var(--lb1-in), 0 var(--lb1-rest) 0 var(--lb1-lip); }
-  #start[data-lobby="1"] .mode b { font-size: 17px; line-height: 1.2; letter-spacing: .04em; }
-  #start[data-lobby="1"] .mode small { line-height: 1.25; }
-  #start[data-lobby="1"] .mode--raid { --lb1-in: inset 0 0 0 3px var(--ink), inset 0 0 0 4px rgba(201, 162, 74, .6); --lb1-lip: #6b4a12; }
-  #start[data-lobby="1"] .mode--main { --lb1-in: inset 0 0 0 3px var(--seal), inset 0 0 0 4px rgba(243, 223, 164, .55); --lb1-lip: #7c1b0f; --lb1-drop: var(--lb1-edge); --lb1-rest: 2px; position: relative; min-height: 76px; padding: 6px 54px; gap: 3px; border-color: var(--lb1-lip); }
-  #start[data-lobby="1"] .mode--main b { margin-right: -.12em; font-size: 26px; line-height: 1.15; letter-spacing: .12em; }
-  #start[data-lobby="1"] .mode--main::before, #start[data-lobby="1"] .mode--main::after { position: absolute; top: 50%; margin-top: -20px; font: 900 40px/1 var(--font-mark); color: #9a2516; pointer-events: none; animation: lobby1Breath 4.8s ease-in-out infinite; }
-  #start[data-lobby="1"] .mode--main::before { content: "江"; left: 12px; }
-  #start[data-lobby="1"] .mode--main::after { content: "湖"; right: 12px; }
-  @keyframes lobby1Breath { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+  /* 보스전: a line of small words between the modes and the doors, an arrow head after it */
+  #start[data-lobby] #bossAgain { display: flex; align-items: center; gap: 7px; width: auto; min-height: 44px; padding: 0 16px; }
+  #start[data-lobby] #bossAgain::after { content: ""; flex: none; width: 5px; height: 5px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
+  #start[data-lobby] #bossAgain:active { color: var(--ink); transform: translate(1px, 1px); }
+  #start[data-lobby] .slip:has(> #bossAgain[hidden]) .modes { margin-bottom: 12px; } /* (no 보스전 yet: a gap stands where it would) */
 
-  /* 보스전: a line of small words between the modes and the doors, an arrow head after it. Its 44 px to press reach just to the button over it
-     and the bar under it, and stand in place of the gap between those two */
-  #start[data-lobby="1"] #bossAgain { display: flex; align-items: center; gap: 7px; }
-  #start[data-lobby="1"] #bossAgain::after { content: ""; flex: none; width: 5px; height: 5px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
-  #start[data-lobby="1"] #bossAgain:active { color: var(--ink); transform: translate(1px, 1px); }
-
-  /* the doors: one bar of paper across the foot of the screen (out to its edges, and down over the safe area), a double rule of ink along its
-     top, and the five in it with no boxes of their own, a short line between two. Each mark is a seal cut in ink and stamped by hand, none
-     quite straight; the red dot of something new sits on its corner, a rim of paper round it. (overflow: a door pressed down at the very
-     foot of the screen would make the screen two pixels longer, and a PC would show a scroll bar for as long as it is held) */
-  #start[data-lobby="1"] .purse { align-self: stretch; width: auto; margin: var(--lb1-g) calc(-1 * max(14px, var(--sa-right))) 0 calc(-1 * max(14px, var(--sa-left))); padding: 0 max(6px, var(--sa-right)) var(--sa-bottom) max(6px, var(--sa-left));
-    grid-template-columns: repeat(5, minmax(0, 88px)); justify-content: center; gap: 0; overflow: hidden; border-top: 2.5px solid var(--ink); background: var(--slip); box-shadow: inset 0 3px 0 var(--slip), inset 0 4px 0 rgba(29, 26, 23, .5); }
-  #start[data-lobby="1"] .purse:has(> #lobbyRankOpen[hidden]) { grid-template-columns: repeat(4, minmax(0, 110px)); } /* (Google Play's copy: no 명부) */
-  #start[data-lobby="1"] #bossAgain:not([hidden]) ~ .purse { margin-top: 0; }
-  #start[data-lobby="1"] .purse .shop-open { min-height: 60px; padding: 7px 2px 6px; border: 0; background: none; line-height: 1.2; white-space: nowrap; }
-  #start[data-lobby="1"] .purse .shop-open + .shop-open { background: linear-gradient(var(--lb1-rule), var(--lb1-rule)) 0 50% / 1px 26px no-repeat; }
-  #start[data-lobby="1"] .purse .shop-open::before { border: 0; border-radius: 5px; background: var(--ink); color: var(--slip); font-size: 16px; transform: rotate(-2.5deg); }
-  #start[data-lobby="1"] .purse .shop-open:nth-child(even)::before { transform: rotate(2deg); }
-  #start[data-lobby="1"] .purse .shop-open:active { transform: translateY(2px); background-color: rgba(29, 26, 23, .09); }
-  #start[data-lobby="1"] .purse .shop-open:focus-visible { outline-offset: -3px; } /* (inside the bar: outside it the screen's edge would cut it) */
-  #start[data-lobby="1"] .purse .shop-open.has-new::after { top: 4px; right: auto; left: calc(50% + 9px); width: 9px; height: 9px; box-shadow: 0 0 0 2px var(--slip); }
-  /* the 시안 page: its own 평가 남기기 stands in the 50 px the frame leaves under the bar. The bar's paper goes on down under it to the foot of
-     the screen, a thin line between, so the bar is the foot of the screen there as it is in the game (two shadows of paper, one below the
-     other: the bar is higher than 50 px and than any safe area, so there is no gap in them) */
-  #start[data-lobby="1"][data-kit] .purse { padding-bottom: 0; border-bottom: 1px solid var(--lb1-rule);
-    box-shadow: inset 0 3px 0 var(--slip), inset 0 4px 0 rgba(29, 26, 23, .5), 0 50px 0 var(--slip), 0 calc(50px + var(--sa-bottom)) 0 var(--slip); }
-
-  /* a low column (a small phone; a phone's height less a browser's bars, or the 시안 page's two rows): the title on one line, the seal between
-     its two halves; the gaps 6; every block a little lower, so that he is not the one who pays */
-  @container lobby1 (max-height: 660px) {
-    #start[data-lobby="1"] > .slip { --lb1-g: 6px; --lb1-edge: 5px; --lb1-f: clamp(46px, 14vw, 58px); --lb1-fix: 337px; }
-    #start[data-lobby="1"] .title { display: grid; grid-auto-flow: column; justify-content: center; align-content: start; align-items: center; column-gap: 8px; }
-    #start[data-lobby="1"] .title::after { position: static; order: 1; }
-    #start[data-lobby="1"] .title small { order: 2; margin: 0 -.3em 0 0; padding: 0; font-size: 13px; letter-spacing: .3em; }
-    #start[data-lobby="1"] .mode { min-height: 58px; padding: 5px 4px; }
-    #start[data-lobby="1"] .mode b { font-size: 16px; }
-    #start[data-lobby="1"] .mode--main { min-height: 72px; padding: 5px 54px; }
-    #start[data-lobby="1"] .mode--main b { font-size: 25px; }
-    #start[data-lobby="1"] .purse .shop-open { min-height: 56px; padding: 6px 2px 5px; gap: 2px; }
-    #start[data-lobby="1"] .purse .shop-open::before { width: 26px; height: 26px; font-size: 15px; }
-    #start[data-lobby="1"] .purse .shop-open.has-new::after { top: 3px; left: calc(50% + 8px); }
+  @media (max-height: 659px) { #start[data-lobby] .lead { display: none; } }
+  @media (max-height: 619px) { /* a low phone, or a phone's height less a browser's bars: the title on one line, the seal between its two halves */
+    #start[data-lobby] .title { display: grid; grid-auto-flow: column; justify-content: center; align-items: center; column-gap: 8px; font-size: clamp(42px, 14vw, 56px); }
+    #start[data-lobby] .title::after { position: static; order: 1; }
+    #start[data-lobby] .title small { order: 2; margin: 0 -.3em 0 0; padding: 0; font-size: 13px; letter-spacing: .3em; }
+    #start[data-lobby] .modes { gap: 11px 8px; }
+    #start[data-lobby] .mode { padding: 0 8px 8px 10px; }
+    #start[data-lobby] .mode b { font-size: 17px; }
+    #start[data-lobby] .mode--main { --lb-drop: 5px; padding: 0 12px 10px 14px; gap: 2px; }
+    #start[data-lobby] .mode--main b { font-size: clamp(27px, 8.4vw, 34px); }
+    #start[data-lobby] .mode--main small { font-size: 14px; }
   }
-  /* the lowest (320 × 568 with both of the 시안 page's rows): the gaps 4, 일반 모드 66, and 보스전's 44 px lie 4 over the edge of the buttons above
-     it and 4 over the bar's rule */
-  @container lobby1 (max-height: 500px) {
-    #start[data-lobby="1"] > .slip { --lb1-g: 4px; --lb1-edge: 4px; --lb1-f: 42px; }
-    #start[data-lobby="1"] .mode { min-height: 54px; padding: 4px; }
-    #start[data-lobby="1"] .mode--main { min-height: 66px; padding: 4px 54px; }
-    #start[data-lobby="1"] .mode--main b { font-size: 24px; }
-    #start[data-lobby="1"] #bossAgain { position: relative; z-index: 1; margin: -4px 0; } /* (over the bar, which is laid after it: all 44 px take the thumb) */
-    #start[data-lobby="1"] .purse .shop-open { min-height: 52px; padding: 5px 2px; }
-    #start[data-lobby="1"] .purse .shop-open::before { width: 24px; height: 24px; font-size: 14px; }
-    #start[data-lobby="1"] .purse .shop-open.has-new::after { top: 2px; left: calc(50% + 7px); }
+  @media (max-width: 339px) { /* 320 px: the two chips' letters 14 px and their padding less, so the longest name and the most 엽전 still stand whole */
+    #start[data-lobby] .who b { padding: 0 8px 0 6px; font-size: 14px; letter-spacing: 0; }
+    #start[data-lobby] #nickEdit { padding-right: 8px; padding-left: 26.5px; }
+    #start[data-lobby] .who .coins { gap: 5px; padding: 0 8px 0 6px; font-size: 14px; }
   }
-  /* a high one: more air between the blocks, and the buttons and the doors higher under the thumb */
-  @container lobby1 (min-height: 780px) {
-    #start[data-lobby="1"] > .slip { --lb1-g: 12px; --lb1-fix: 404px; }
-    #start[data-lobby="1"] .mode { min-height: 66px; padding: 7px 4px; }
-    #start[data-lobby="1"] .mode b { font-size: 18px; }
-    #start[data-lobby="1"] .mode--main { min-height: 82px; padding: 6px 54px; }
-    #start[data-lobby="1"] .mode--main b { font-size: 28px; }
-    #start[data-lobby="1"] .purse .shop-open { min-height: 66px; padding: 8px 2px 7px; gap: 4px; }
-    #start[data-lobby="1"] .purse .shop-open::before { width: 30px; height: 30px; font-size: 17px; }
-    #start[data-lobby="1"] .purse .shop-open.has-new::after { top: 5px; left: calc(50% + 10px); }
+
+  /* the doors: one bar of paper across the foot of the screen (out to its edges, and down over the phone's own strip), a double rule of ink along its
+     top, a short line between two. Each mark is a seal cut in ink and stamped by hand, none quite straight; the lit one is stamped in red, on paper a
+     shade darker; the red dot of something new sits on its corner, a rim of paper round it */
+  #app[data-lobby] #lobbyBar { position: absolute; z-index: 5; left: 0; right: 0; bottom: var(--lb-kit, 0px); display: grid; grid-template-columns: repeat(5, minmax(0, 88px)); justify-content: center; overflow: hidden;
+    padding: 0 max(6px, var(--sa-right)) var(--sa-bottom) max(6px, var(--sa-left)); border-top: 2.5px solid var(--ink); background: var(--slip); box-shadow: inset 0 3px 0 var(--slip), inset 0 4px 0 rgba(29, 26, 23, .5), 0 var(--lb-kit, 0px) 0 var(--slip); }
+  #app[data-lobby] #lobbyBar:has(> #lobbyRankOpen[hidden]) { grid-template-columns: repeat(4, minmax(0, 110px)); } /* (Google Play's copy: no 명부) */
+  #lobbyBar .shop-open { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-width: 0; min-height: var(--lb-bar); padding: 5px 2px 3px; border: 0; background: none; font-size: 13px; line-height: 1.2; letter-spacing: .02em; white-space: nowrap; }
+  #lobbyBar .shop-open + .shop-open { background: linear-gradient(var(--lb-rule), var(--lb-rule)) 0 50% / 1px 26px no-repeat; }
+  #lobbyBar .shop-open::before { content: var(--lb-mark, ""); display: grid; place-items: center; box-sizing: border-box; width: var(--lb-seal); height: var(--lb-seal); border-radius: 5px; background: var(--ink); color: var(--slip); font: 900 16px/1 var(--font-mark); transform: rotate(-2.5deg); }
+  #lobbyBar .shop-open:nth-child(even)::before { transform: rotate(2deg); }
+  #lobbyBar .shop-open:active { transform: translateY(2px); background-color: rgba(29, 26, 23, .09); }
+  #lobbyBar .shop-open:focus-visible { outline-offset: -3px; }
+  #lobbyBar .shop-open.has-new::after { position: absolute; top: calc(50% - 27px); left: calc(50% + 9px); width: 9px; height: 9px; margin: 0; box-shadow: 0 0 0 2px var(--slip); }
+  #lobbyBar .shop-open[aria-current] { background-color: rgba(29, 26, 23, .08); box-shadow: inset 0 4px 0 var(--seal); font-weight: 900; }
+  #lobbyBar .shop-open[aria-current]::before { background: var(--seal); }
+  #shopOpen { --lb-mark: "衣"; } #trainOpen { --lb-mark: "修"; } #castOpen { --lb-mark: "俠"; } #codexOpen { --lb-mark: "譜"; } #lobbyRankOpen { --lb-mark: "榜"; }
+  @media (min-width: 520px) { /* a window wider than a phone: the bar is no wider than what stands over it, its sides inked and the slips' hard shadow beside it */
+    #app[data-lobby] #lobbyBar { left: 50%; right: auto; width: 468px; box-sizing: border-box; margin-left: -234px; border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); box-shadow: inset 0 3px 0 var(--slip), inset 0 4px 0 rgba(29, 26, 23, .5), 6px 6px 0 var(--lb-shade); }
+    #app[data-kit] #lobbyBar { border-bottom: 1.5px solid var(--ink); }
   }
-  /* a narrow phone (320 px): the two chips' letters 14 px and their padding less, so the longest name and the most 엽전 still stand whole;
-     江 and 湖 smaller, nearer the rim */
-  @media (max-width: 339px) {
-    #start[data-lobby="1"] .who b { padding: 0 8px 0 6px; font-size: 14px; letter-spacing: 0; }
-    #start[data-lobby="1"] #nickEdit { padding-right: 8px; padding-left: 26.5px; }
-    #start[data-lobby="1"] .who .coins { gap: 5px; padding: 0 8px 0 6px; font-size: 14px; }
-    #start[data-lobby="1"] .mode--main { padding-left: 48px; padding-right: 48px; }
-    #start[data-lobby="1"] .mode--main::before, #start[data-lobby="1"] .mode--main::after { margin-top: -18px; font-size: 36px; }
-    #start[data-lobby="1"] .mode--main::before { left: 9px; }
-    #start[data-lobby="1"] .mode--main::after { right: 9px; }
+
+  /* ?dev: a small tab at the left edge, and behind it the four rows ?dev adds, so that the rest of the screen is just what the players have */
+  .lobby-dev { position: absolute; z-index: 4; left: 0; top: 36%; min-width: 36px; min-height: 76px; padding: 8px 6px; border: 1px solid var(--ink-soft); border-left: 0; border-radius: 0; background: var(--slip); color: var(--ink-soft); font: inherit; font-size: 13px; text-align: center; writing-mode: vertical-rl; cursor: pointer; }
+  .lobby-devbox { position: absolute; z-index: 4; left: 44px; top: 36%; box-sizing: border-box; max-width: calc(100% - 58px); display: grid; justify-items: start; gap: 4px; padding: 8px 12px; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 6px 6px 0 var(--lb-shade); }
+  .lobby-devbox > * { min-height: 44px; }
+  /* aug/rooms.css 0f59c798 */
+  /* ---- the screens behind the doors, 상점 수련 캐릭터 도감 명부, and 보스전 (2.0.4, 12-30; aug/lobby.js gives each .lobby-room): one frame for all six.
+     At the top left, where his name is on the first screen, the screen's own name on a card of the same make with an arrow at its head: all of it
+     is the way out, and it never scrolls away (제작자, 11-06: "돌아가기가 스크롤해서 내려야지만 보여지는데"). Across from it the 엽전, where it always is.
+     Then the tabs, and under them paper that takes what height is left down to the doors: it scrolls inside, and nothing else moves. The rows of the
+     frame: the top, the tabs, the tabs under them, the paper, and what stands beneath it. (The old 돌아가기 at the foot is still what the card presses) */
+  #app[data-lobby] .lobby-room { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch center; overflow: hidden; background: color-mix(in srgb, var(--paper) 42%, transparent);
+    padding: calc(10px + var(--lb-under, 0px) + var(--sa-top)) max(14px, var(--sa-right)) calc(var(--lb-foot) + var(--lb-g) + var(--sa-bottom)) max(14px, var(--sa-left)); }
+  #app[data-lobby] .lobby-room > .slip { --slip-x: 12px; box-sizing: border-box; display: grid; grid-template: 44px auto auto minmax(0, 1fr) auto / minmax(0, auto) minmax(8px, 1fr) auto; gap: 0; width: min(440px, 100%); height: 100%; max-height: none; padding: 0; border: 0; background: none; box-shadow: none; }
+  #app[data-lobby] .lobby-room > .slip::after, #app[data-lobby] .lobby-room > .slip > .btn[id$="Close"] { display: none; }
+  #app[data-lobby] .lobby-room > .slip > * { grid-column: 1 / -1; min-width: 0; margin: 0; }
+
+  /* the top row */
+  #app[data-lobby] .lobby-room > .slip > .lobby-out { position: relative; display: block; grid-area: 1 / 1 / 2 / 2; place-self: stretch; padding: 0; border: 1.5px solid var(--ink); border-radius: 0; background: linear-gradient(90deg, var(--ink) 30px, var(--slip) 30px); box-shadow: 3px 3px 0 var(--lb-shade); cursor: pointer; }
+  .lobby-out::before { content: ""; position: absolute; left: 12px; top: 50%; box-sizing: border-box; width: 11px; height: 11px; margin-top: -5.5px; border-left: 2.5px solid var(--slip); border-bottom: 2.5px solid var(--slip); transform: rotate(45deg); }
+  #app[data-lobby] .lobby-room > .slip > .lobby-out:active, #app[data-lobby] .lobby-room > .slip > .lobby-out:active + .lobby-name { transform: translate(2px, 2px); }
+  #app[data-lobby] .lobby-room > .slip > .lobby-out:active { box-shadow: 1px 1px 0 var(--lb-shade); }
+  .lobby-out:focus-visible { outline: 3px solid var(--seal); outline-offset: 2px; }
+  #app[data-lobby] .lobby-room > .slip > .lobby-name { grid-area: 1 / 1 / 2 / 2; z-index: 1; align-self: center; padding: 0 14px 0 42px; font: 400 clamp(28px, 8.6vw, 35px)/1 var(--font-brush); white-space: nowrap; pointer-events: none; }
+  #app[data-lobby] .lobby-room > .slip > .shop-purse, #app[data-lobby] .lobby-room > .slip > .codex-count { grid-area: 1 / 3 / 2 / 4; align-self: center; margin-right: var(--lb-corner, 0px); }
+  #app[data-lobby] .codex-count { gap: 4px; padding: 5px 10px 6px; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 3px 3px 0 var(--lb-shade); font-size: 14px; line-height: 1.2; white-space: nowrap; }
+  #app[data-lobby] .codex-count .train-gauge { height: 6px; }
+
+  /* the tabs: chips of paper, the chosen one inked. A second row of them (상점: the clothes' grades) is one strip, its chosen one lit as a door is */
+  #app[data-lobby] .lobby-room .shop-tabs, #app[data-lobby] .lobby-room .rank__tabs { display: flex; gap: 6px; }
+  #app[data-lobby] .lobby-room > .slip > .shop-tabs { grid-row: 2; margin-top: calc(var(--lb-g) + 2px); }
+  #app[data-lobby] .lobby-room .shop-tabs button, #app[data-lobby] .lobby-room .rank__tabs button { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 4px 2px; border: 1.5px solid var(--ink); background: var(--slip); color: var(--ink); font: 900 14px/1.15 var(--font-mark); letter-spacing: 0; white-space: nowrap; box-shadow: 0 2px 0 rgba(29, 26, 23, .3); }
+  #app[data-lobby] .lobby-room .shop-tabs button[aria-selected="true"], #app[data-lobby] .lobby-room .rank__tabs button.is-on { background: var(--ink); color: var(--slip); box-shadow: 0 2px 0 #000; }
+  #app[data-lobby] .lobby-room > .slip > .shop-tabs--sub { grid-row: 3; gap: 0; margin-top: 8px; border: 1.5px solid var(--ink); background: var(--slip); }
+  #app[data-lobby] .lobby-room .shop-tabs--sub button { flex: 1 1 0; min-height: 41px; border: 0; background: none; box-shadow: none; font-size: 13px; }
+  #app[data-lobby] .lobby-room .shop-tabs--sub button + button { background: linear-gradient(var(--lb-rule), var(--lb-rule)) 0 50% / 1px 20px no-repeat; }
+  #app[data-lobby] .lobby-room .shop-tabs--sub button[aria-selected="true"] { background-color: rgba(29, 26, 23, .08); color: var(--ink); box-shadow: inset 0 -3px 0 var(--seal); }
+  #app[data-lobby] .lobby-room .shop-tabs--sub button small, #app[data-lobby] .lobby-room .shop-tabs--sub button[aria-selected="true"] small { font-size: 12px; color: var(--ink-soft); }
+
+  /* the paper: a list on one sheet of it, as high as what is on it and no higher than there is room for */
+  #app[data-lobby] .lobby-room .train-list, #app[data-lobby] .lobby-room .boss-list, #app[data-lobby] .lobby-room .rank, #app[data-lobby] #lobbyRankNone { box-sizing: border-box; grid-row: 4; align-self: start; min-height: 0; max-height: calc(100% - var(--lb-g) - 2px); margin: calc(var(--lb-g) + 2px) 0 0; padding: 0 var(--slip-x); border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 3px 3px 0 var(--lb-shade); }
+  #app[data-lobby] .lobby-room .train-list, #app[data-lobby] .lobby-room .boss-list, #app[data-lobby] .lobby-room .rank ol { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 45%, transparent) transparent; }
+  #app[data-lobby] .lobby-room .train-sec { position: sticky; top: 0; z-index: 2; }
+  #app[data-lobby] .lobby-room > .slip > .shop-note { grid-row: 5; margin-top: 8px; color: var(--ink); text-align: center; text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
+
+  /* what is bought or put on: every button with an edge under it, that it sinks into when pressed. Ink a shade off black, for the edge to be seen */
+  #app[data-lobby] .lobby-room .train-buy, #app[data-lobby] .lobby-room .skin button, #app[data-lobby] .lobby-room .boss-list button { background: var(--lb-face); box-shadow: 0 3px 0 #000; }
+  #app[data-lobby] .lobby-room .train-buy:active, #app[data-lobby] .lobby-room .skin button:active, #app[data-lobby] .lobby-room .boss-list button:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+  #app[data-lobby] .lobby-room .train-buy.is-short, #app[data-lobby] .lobby-room .skin button.is-short { background: transparent; box-shadow: none; }
+  #app[data-lobby] .lobby-room .train-buy.is-ask { background: #f0c85a; box-shadow: 0 3px 0 #8a6420; }
+  #app[data-lobby] .lobby-room .skin button:disabled { background: transparent; box-shadow: none; }
+
+  /* 상점: the clothes and the things on cards that share the paper's height among them, two or three rows (shopPer). He stands on each before the disc
+     of light he has on the first screen, as large as the card leaves room for */
+  #app[data-lobby] .lobby-room .shop-grid { grid-row: 4; min-height: 0 !important; margin-top: calc(var(--lb-g) + 2px); padding-bottom: 3px; grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-content: stretch; }
+  @media (min-height: 820px) { #app[data-lobby] .lobby-room .shop-grid { grid-template-rows: repeat(3, minmax(0, 1fr)); } }
+  #app[data-lobby] .lobby-room .skin { --rim: transparent; position: relative; grid-template: minmax(0, 1fr) auto auto auto / minmax(0, 1fr); gap: 3px; min-height: 0; padding: 7px 10px 10px; background: var(--slip); box-shadow: inset 0 0 0 1.5px var(--rim), 3px 3px 0 var(--lb-shade); }
+  #app[data-lobby] .lobby-room .skin--myth { --rim: #e8c66a; } #app[data-lobby] .lobby-room .skin--week { --rim: #c9a24a; }
+  #app[data-lobby] .lobby-room .skin.is-on { background: #ebdfc0; }
+  #app[data-lobby] .lobby-room .skin > canvas { width: auto; height: 100%; max-width: 100%; max-height: 92px; align-self: center; border-radius: 50%; background: radial-gradient(circle at 50% 52%, #fffaf0 0, #f0dcaf 64%, transparent 66%); }
+  #app[data-lobby] .lobby-room .skin b { font-size: 15px; line-height: 1.25; letter-spacing: .02em; white-space: nowrap; }
+  #app[data-lobby] .lobby-room .skin__desc { font-size: 13px; line-height: 1.25; }
+  #app[data-lobby] .lobby-room .skin button { position: relative; min-height: 34px; margin-top: 3px; padding: 4px; font: 900 14px/1.2 var(--font-mark); }
+  #app[data-lobby] .lobby-room .skin button:not(:disabled)::before { content: ""; position: absolute; inset: -6px -10px -10px; } /* (as high to the finger as a button should be) */
+  #app[data-lobby] .lobby-room .skin button.is-earn { font: 400 13px/1.25 var(--font-body); }
+  #app[data-lobby] .lobby-room .skin--wide { grid-template: auto auto / minmax(0, 1fr) minmax(96px, auto); align-content: center; }
+  /* its pages: an arrow at either end, the number between them, and what has just been bought over the number */
+  #app[data-lobby] #shop > .slip { grid-template-rows: 44px auto auto minmax(0, 1fr) 54px; } /* (the row stands there on a tab of one page too, so the cards keep their size) */
+  #app[data-lobby] .lobby-room .shop-pager { grid-row: 5; margin-top: 10px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; color: var(--ink); font: 900 14px/1.2 var(--font-mark); text-align: center; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper); }
+  #app[data-lobby] .lobby-room .shop-pager[hidden] { display: none; }
+  #app[data-lobby] .lobby-room .shop-pager button { box-sizing: border-box; width: 44px; height: 42px; padding: 0 0 3px; background: var(--slip); box-shadow: 0 2px 0 rgba(29, 26, 23, .5); }
+  #app[data-lobby] .lobby-room .shop-pager button:active { transform: translateY(2px); box-shadow: none; }
+  #app[data-lobby] .lobby-room .shop-pager button:disabled { background: transparent; box-shadow: none; }
+  #app[data-lobby] .lobby-room #shopNote { z-index: 1; justify-self: center; align-self: start; max-width: calc(100% - 104px); margin-top: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; line-height: 20px; pointer-events: none; }
+  #app[data-lobby] .lobby-room .slip:has(> #shopNote:not(:empty)) #shopPageNo { align-self: end; padding-bottom: 2px; }
+  @supports not selector(:has(a)) { #app[data-lobby] .lobby-room #shopPageNo { align-self: end; padding-bottom: 2px; } }
+
+  /* 캐릭터: the same disc behind each of them */
+  #app[data-lobby] .lobby-room .cast-pic { border-radius: 50%; background: radial-gradient(circle at 50% 52%, #fffaf0 0, #f0dcaf 64%, transparent 66%); }
+  #app[data-lobby] .lobby-room .cast-row { row-gap: 6px; } #app[data-lobby] .lobby-room .cast-row.is-on { background: #ebdfc0; }
+
+  /* 명부: two tabs on the sheet itself, then the ten, the first three with a seal for their number, his own line on a darker ground. The one under a
+     result is the same, set closer */
+  #app[data-lobby] #rankOver .rank__tabs { gap: 6px; margin: 0 0 4px; } #app[data-lobby] #rankOver .rank__tabs button { flex: 1; min-height: 36px; border: 1.5px solid var(--ink); color: var(--ink); font: 900 13px/1.15 var(--font-mark); } #app[data-lobby] #rankOver .rank__tabs button.is-on { color: var(--slip); }
+  #app[data-lobby] #rankOver li { align-items: center; padding-inline: 4px; } #app[data-lobby] #rankOver li.is-me { background: rgba(200, 50, 31, .1); }
+  #app[data-lobby] #rankOver li span:first-child { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 4px; font-size: 13px; }
+  #app[data-lobby] #rankOver li:nth-child(-n+3) span:first-child { background: var(--ink); color: var(--slip); } #app[data-lobby] #rankOver li:first-child span:first-child { background: #b8902e; color: #fffaf0; }
+  #app[data-lobby] .lobby-room .rank { display: flex; flex-direction: column; padding: 12px 12px 10px; }
+  #app[data-lobby] .lobby-room .rank > * { flex: none; } #app[data-lobby] .lobby-room .rank h2 { display: none; }
+  #app[data-lobby] .lobby-room .rank__tabs { margin: 0 0 6px; }
+  #app[data-lobby] .lobby-room .rank ol { flex: 0 1 auto; min-height: 0; gap: 0; }
+  #app[data-lobby] .lobby-room .rank li { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 42px; box-sizing: border-box; padding: 4px 6px 4px 4px; font-size: 16px; }
+  #app[data-lobby] .lobby-room .rank li span:first-child { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; font-size: 14px; }
+  #app[data-lobby] .lobby-room .rank li:nth-child(-n+3) span:first-child { background: var(--ink); color: var(--slip); } #app[data-lobby] .lobby-room .rank li:first-child span:first-child { background: #b8902e; color: #fffaf0; }
+  #app[data-lobby] .lobby-room .rank li.is-me { background: rgba(200, 50, 31, .1); }
+  #app[data-lobby] .lobby-room .rank__note { margin: 8px 2px 0; line-height: 1.45; word-break: keep-all; text-wrap: pretty; } #app[data-lobby] .lobby-room .rank__note:empty { display: none; }
+  #app[data-lobby] #rankStart:not([hidden]) ~ #lobbyRankNone { display: none; }
+  #app[data-lobby] .lobby-room > .slip > #lobbyRankNone { grid-row: 4; margin-top: calc(var(--lb-g) + 2px); padding: 28px 12px; color: var(--ink-soft); font-size: 14px; text-shadow: none; }
+  #app[data-lobby] .lobby-room > .slip > #tossRank { grid-row: 5; min-height: 46px; margin: 12px 0 4px; background: var(--slip); font-weight: 900; box-shadow: 0 4px 0 rgba(29, 26, 23, .5); }
+  #app[data-lobby] .lobby-room > .slip > #tossRank:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 26, 23, .5); }
+
+  /* 보스전: how the last one went over the list, on a gilt slip; the bosses in rows of one sheet */
+  #app[data-lobby] .lobby-room > .slip > #bossNote { grid-row: 2; margin-top: calc(var(--lb-g) + 2px); padding: 9px 12px; border: 1.5px solid var(--ink); background: #fbf0cb; box-shadow: 3px 3px 0 var(--lb-shade); font-size: 14px; line-height: 1.4; text-align: left; text-shadow: none; }
+  #app[data-lobby] .lobby-room .boss-list { gap: 0; }
+  #app[data-lobby] .lobby-room .boss-list li { min-height: 60px; box-sizing: border-box; align-content: center; padding: 6px 0; border: 0; border-bottom: 1px dotted color-mix(in srgb, var(--ink) 45%, transparent); }
+  #app[data-lobby] .lobby-room .boss-list li:last-child { border-bottom: 0; }
+  #app[data-lobby] .lobby-room .boss-list small { font-size: 13px; }
+  #app[data-lobby] .lobby-room .boss-list button { min-width: 72px; min-height: 42px; padding: 4px 10px; font: 900 14px/1.2 var(--font-mark); }
+
+  /* the result, 잠시 멈춤, the 이름 slip and the shop's question stay slips of paper over what is behind them; their buttons are the lobby's.
+     다시 and 처음으로 are alike in size, whatever else is there (제작자, 12-01: "버튼 크기가 달라서 실수로 게속 토스랭킹이나 공유를 실수로 누르는데") */
+  #app[data-lobby] { --lb-face: #2b2723; }
+  #app[data-lobby] #over, #app[data-lobby] #pauseScreen, #app[data-lobby] #nickScreen { padding-inline: max(9px, var(--sa-left)) max(9px, var(--sa-right)); }
+  #app[data-lobby] #over > .slip, #app[data-lobby] #pauseScreen > .slip, #app[data-lobby] #nickScreen > .slip { box-sizing: border-box; width: min(440px, 100%); padding-inline: 18px; --slip-x: 18px; } /* (all of the slip in sight, its rim and its shadow with it: at 390 px it ran 5 px past the screen on either side) */
+  #app[data-lobby] .btn { --edge: #000; background: var(--lb-face); box-shadow: 0 4px 0 var(--edge); }
+  #app[data-lobby] .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+  #app[data-lobby] .btn--ghost { --edge: #b5a686; background: #fffaf0; color: var(--ink); }
+  #app[data-lobby] .btn--revive { --edge: #6d160b; background: var(--seal); border-color: #7c1b0f; }
+  #app[data-lobby] .btn--double { --edge: #4d3a14; background: #8a6c34; border-color: #5b4519; }
+  #app[data-lobby] .btn:disabled { transform: none; box-shadow: 0 4px 0 rgba(29, 26, 23, .3); }
+  #app[data-lobby] .shop-ask__box { padding-bottom: 20px; box-shadow: 6px 6px 0 var(--lb-shade); }
+
+  @media (max-height: 699px) { #app[data-lobby] .lobby-room .skin { padding: 5px 8px 8px; } #app[data-lobby] .lobby-room .train-row { min-height: 56px; } }
+  @media (max-height: 619px) { /* a low phone: on a card he stands beside the words, not over them */
+    #app[data-lobby] .lobby-room .skin:not(.skin--wide) { grid-template: auto auto auto / 42px minmax(0, 1fr); align-content: center; gap: 2px 6px; padding: 4px 7px 7px 5px; }
+    #app[data-lobby] .lobby-room .skin:not(.skin--wide) > canvas { grid-area: 1 / 1 / 4 / 2; width: 42px; height: 42px; }
+    #app[data-lobby] .lobby-room .skin:not(.skin--wide) > :not(canvas) { grid-column: 2; }
+    #app[data-lobby] .lobby-room .skin:not(.skin--wide) > b { font-size: 14px; } #app[data-lobby] .lobby-room .skin__desc { line-height: 1.15; }
+    #app[data-lobby] .lobby-room .skin:not(.skin--wide) > button { min-height: 32px; margin-top: 2px; padding-inline: 0; font-size: 13px; letter-spacing: -.03em; }
+    #app[data-lobby] .lobby-room .shop-grid { gap: 7px; } #app[data-lobby] .lobby-room > .slip > .shop-tabs--sub { margin-top: 6px; }
+    #app[data-lobby] .lobby-room .rank li { min-height: 36px; }
   }
-  /* a window wider than a phone: the bar is the column's own, 14 px wider to either side as it is on a phone, its sides inked too and the
-     slip's hard shadow beside it. On the 시안 page it is a whole slip, closed at its foot, over 평가 남기기 */
-  @media (min-width: 520px) {
-    #start[data-lobby="1"] .purse { align-self: center; width: min(468px, 100%); margin: var(--lb1-g) 0 0; padding: 0 12.5px var(--sa-bottom); border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink);
-      box-shadow: inset 0 3px 0 var(--slip), inset 0 4px 0 rgba(29, 26, 23, .5), 6px 6px 0 var(--lb1-shade); }
-    #start[data-lobby="1"][data-kit] .purse { padding-bottom: 0; border-bottom: 1.5px solid var(--ink); box-shadow: inset 0 3px 0 var(--slip), inset 0 4px 0 rgba(29, 26, 23, .5), 6px 6px 0 var(--lb1-shade); }
+  @media (max-height: 460px) { /* lower than any phone held up: all of it moves as one */
+    #app[data-lobby] .lobby-room { overflow: hidden auto; } #app[data-lobby] .lobby-room > .slip { height: auto; grid-template-rows: 44px auto auto auto auto; align-self: start; }
+    #app[data-lobby] .lobby-room .train-list, #app[data-lobby] .lobby-room .boss-list, #app[data-lobby] .lobby-room .rank { max-height: none; } #app[data-lobby] .lobby-room .shop-grid { grid-template-rows: none; }
   }
-  @media (prefers-reduced-motion: reduce) { #start[data-lobby="1"] .mode--main::before, #start[data-lobby="1"] .mode--main::after { animation: none; } }
-  /* aug/lobby2.css a5cdd90e */
-  /* ---- 첫 화면 2, 두루마리 (12-29 오후, a 시안 not taken up yet), the paper kept: the menu as it was, by the same hand, on one screen. Two slips of the old paper (the ink
-     rim, the hard shadow) and he stands free in the grove between them. The upper: the title, its 竹 seal in the corner, the story line,
-     then his name (all of that block is 이름 바꾸기) and his 엽전. The lower: 일반 모드 in seal red across the top, 스테이지 모드 and 주간 모드
-     under it, 보스전, and the five doors, each a square of ink line, the mark of its own slip over its name.
-     Laid on aug/lobby.css, but as a grid and not its column: the two slips are #start's own ::before and ::after, each lying under the rows
-     of what it holds (.slip is no box here, so nothing else could be one sheet with one rim and one shadow). Rows: 1 the title, 2 the
-     story line, 3 his name, 4 air, 5 he, 6 air, 7 the modes, 8 보스전, 9 the doors.
-     Not seen in a browser. Widths from the fonts' own (a 한글 letter: .91 em of Gowun Dodum, .97 of Noto Serif KR; 죽림비살 is 2.3 em of
-     Nanum Brush Script), and every line that counts toward a height has a line-height of its own.
-     Two forms, by the height the screen really has inside the frame's padding (@container: less the 시안 page's chips and its 평가 button,
-     where they are). The tall one (over 680 px): upper 175, lower 267 with 보스전 and two lines on 주간, air 16. The short one: the story
-     line gone, 강호 피하기 beside the title, every block lower: upper 100, lower 237, air 16: 353. So on a 320 × 568 phone (548 inside the
-     padding) he and his name have 195, and 109 on the 시안 page there (462) */
-  #start[data-lobby="2"] { container: lobby2 / size; --lb2-tag: 30px; --lb2-shade: rgba(29, 26, 23, .18); --lb2-rule: rgba(29, 26, 23, .24);
-    display: grid; grid-template-columns: min(440px, 100%); justify-content: center; place-items: stretch; gap: 0; grid-auto-rows: auto; /* (place-items: .screen centres what it holds, and a slip with nothing in it would be no wider than its rim) */
-    grid-template-rows: auto auto auto minmax(8px, 1fr) minmax(100px, calc(var(--lb-room) + var(--lb2-tag) + 4px)) minmax(8px, 1fr) auto auto auto; }
-  #start[data-lobby="2"]::before, #start[data-lobby="2"]::after { content: ""; grid-column: 1; box-sizing: border-box; border: 1.5px solid var(--ink); background: var(--slip); box-shadow: 6px 6px 0 var(--lb2-shade); }
-  #start[data-lobby="2"]::before { grid-row: 1 / 4; }
-  #start[data-lobby="2"]::after { grid-row: 7 / 10; }
-  /* what a short screen changes (at the foot). The slip is no box here, but what stood on it takes these from it */
-  #start[data-lobby="2"] > .slip { --lb2-lead: block; --lb2-td: block; --lb2-tf: clamp(56px, 17vw, 76px); --lb2-tpad: 14px; --lb2-seal: 46px; --lb2-sm: 8px; --lb2-sf: 14px; --lb2-sls: .5em;
-    --lb2-w1: 24px; --lb2-w2: 20px; --lb2-wt: 6px; --lb2-wb: 8px; --lb2-pad: 12px; --lb2-main: 72px; --lb2-mode: 62px; --lb2-mgap: 8px; --lb2-boss: 40px; --lb2-door: 56px; }
-  #start[data-lobby="2"] > .slip > * { grid-column: 1; }
-
-  /* the upper slip. The title as it was (the brush hand, from the left), the seal in the corner where the slip's own stood */
-  #start[data-lobby="2"] .title { grid-row: 1; position: relative; display: var(--lb2-td); align-items: baseline; gap: 10px; padding: var(--lb2-tpad) calc(var(--lb2-seal) + 22px) 0 16px; font-size: var(--lb2-tf); text-align: left; white-space: nowrap; }
-  #start[data-lobby="2"] .title small { flex: none; margin-top: var(--lb2-sm); font-size: var(--lb2-sf); line-height: 1; letter-spacing: var(--lb2-sls); }
-  #start[data-lobby="2"] .title::after { content: "竹"; position: absolute; top: calc(var(--lb2-tpad) - 2px); right: 12px; display: grid; place-items: center; box-sizing: border-box; width: var(--lb2-seal); height: var(--lb2-seal);
-    border: 2.5px solid var(--seal); border-radius: 6px; color: var(--seal); font: 900 calc(var(--lb2-seal) * .48)/1 var(--font-mark); letter-spacing: 0; transform: rotate(-8deg); }
-  #start[data-lobby="2"] .lead { grid-row: 2; display: var(--lb2-lead); padding: 8px 16px 0; text-align: left; line-height: 1.45; }
-  /* his name and his 엽전, a hair of ink over them. Two lines on the left: 검객 and the name, 이름 바꾸기 under them; the button is the whole
-     of that block (44 px high: the words alone were 17), the name laid over it. The name gives way first: cut short with three dots */
-  #start[data-lobby="2"] .who { grid-row: 3; display: grid; grid-template: var(--lb2-w1) var(--lb2-w2) / auto minmax(0, auto) minmax(10px, 1fr) auto; gap: 0; align-items: center; min-height: 0; padding: var(--lb2-wt) 12px var(--lb2-wb) 16px;
-    background: linear-gradient(var(--lb2-rule), var(--lb2-rule)) 16px 0 / calc(100% - 32px) 1px no-repeat; }
-  #start[data-lobby="2"] .who > span:first-child { grid-area: 1 / 1 / 2 / 2; align-self: baseline; z-index: 1; padding-right: 8px; line-height: var(--lb2-w1); pointer-events: none; }
-  #start[data-lobby="2"] .who b { grid-area: 1 / 2 / 2 / 3; align-self: baseline; z-index: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--lb2-w1); pointer-events: none; }
-  #start[data-lobby="2"] #nickEdit { grid-area: 1 / 1 / 3 / 3; z-index: 0; align-self: stretch; display: flex; align-items: flex-end; justify-content: flex-start; min-width: 0; min-height: 44px; margin: calc((var(--lb2-w1) + var(--lb2-w2) - 44px) / 2) 0; padding: 0 0 2px;
-    line-height: 16px; text-align: left; white-space: nowrap; }
-  #start[data-lobby="2"] #nickEdit:active { color: var(--ink); transform: translate(1px, 1px); }
-  #start[data-lobby="2"] .who .coins { grid-area: 1 / 4 / 3 / 5; align-self: center; margin: 0; white-space: nowrap; }
-
-  /* he, between the two. His room is never more than he fills (--lb-room, his name's tag and 4 px), the air over and under it takes
-     the rest alike; his name is right under his shadow (lobbyPlace() gives him the room from the top of this box down to 4 px over it) */
-  #start[data-lobby="2"] #lobbyStage { grid-row: 5; min-height: 100px; }
-  #start[data-lobby="2"] .lobby-who { top: min(calc(var(--lb-room) + 4px), calc(100% - var(--lb2-tag))); bottom: auto; align-items: center; box-sizing: border-box; min-height: var(--lb2-tag); padding: 0 12px; line-height: 1; box-shadow: 3px 3px 0 var(--lb2-shade); }
-  #start[data-lobby="2"] #lobbyStage:active .lobby-who { transform: translate(calc(-50% + 2px), 2px); box-shadow: 1px 1px 0 var(--lb2-shade); }
-
-  /* the lower slip: the three as they were (flat blocks, 일반 모드 the whole of the first row), a little lower */
-  #start[data-lobby="2"] .modes { grid-row: 7; gap: var(--lb2-mgap); padding: var(--lb2-pad) var(--lb2-pad) 0; }
-  #start[data-lobby="2"] .mode { min-height: var(--lb2-mode); padding: 6px 4px; }
-  #start[data-lobby="2"] .mode b { font-size: 17px; line-height: 1.2; }
-  #start[data-lobby="2"] .mode small { line-height: 1.25; }
-  #start[data-lobby="2"] .mode--main { min-height: var(--lb2-main); }
-  #start[data-lobby="2"] .mode--main b { font-size: 24px; }
-  /* 보스전: the small words it was, in the middle between the modes and the doors; 44 px to press, a little of that over its neighbours' air */
-  #start[data-lobby="2"] #bossAgain { grid-row: 8; z-index: 1; justify-self: center; margin: calc((var(--lb2-boss) - 44px) / 2) 0; }
-  #start[data-lobby="2"] #bossAgain:active { color: var(--ink); transform: translate(1px, 1px); }
-  /* the doors: five squares of ink line as the four were, the mark bare over the name (the square is the button's own) */
-  #start[data-lobby="2"] .purse { grid-row: 9; padding: 10px var(--lb2-pad) var(--lb2-pad); }
-  #start[data-lobby="2"] #bossAgain:not([hidden]) ~ .purse { padding-top: 0; }
-  #start[data-lobby="2"] .purse .shop-open { min-height: var(--lb2-door); padding: 5px 2px 4px; gap: 2px; background: none; line-height: 1.2; white-space: nowrap; }
-  #start[data-lobby="2"] .purse .shop-open::before { width: auto; height: auto; border: 0; border-radius: 0; font-size: 21px; }
-  #start[data-lobby="2"] .purse .shop-open.has-new::after { top: 4px; right: 4px; width: 8px; height: 8px; }
-
-  /* a narrow phone (320 px): the name 16 px, so ten letters stand beside the 엽전 more often */
-  @media (max-width: 339px) { #start[data-lobby="2"] .who b { font-size: 16px; letter-spacing: 0; } }
-  /* the short form: 680 px or less inside the padding (a phone 700 high; on the 시안 page, one 786 high) */
-  @container lobby2 (max-height: 680px) {
-    #start[data-lobby="2"] > .slip { --lb2-lead: none; --lb2-td: flex; --lb2-tf: 48px; --lb2-tpad: 10px; --lb2-seal: 38px; --lb2-sm: 0px; --lb2-sf: 13px; --lb2-sls: .2em;
-      --lb2-w1: 22px; --lb2-w2: 18px; --lb2-wt: 4px; --lb2-wb: 6px; --lb2-pad: 8px; --lb2-main: 60px; --lb2-mode: 58px; --lb2-mgap: 6px; --lb2-boss: 36px; --lb2-door: 52px; }
-  }
-  /* aug/lobby3.css 95e85567 */
-  /* ---- 첫 화면 3, 현판 (12-29 오후, a 시안 not taken up yet), the name board: the first page of a 무협 film's poster. 죽림비살 is written down the right side of
-     the screen in the brush hand, one letter under another, as large as the screen is high; 강호 피하기 runs down beside it, small, and
-     the 竹 seal is stamped at its foot. He stands at the lower left, on the ground just over the boards. The three modes hang under them
-     as boards of lacquer, a hair of gold inside the rim and two gold nails: 일반 모드 red and the largest, the other two black. The five
-     doors are round seals stamped along the foot of the screen. The top row is quiet: his name, 이름 바꾸기, his 엽전, no boxes. On a tall
-     screen the story line runs down the upper left, two lines, small.
-     Laid on aug/lobby.css, but as a grid and not its column. Columns: his, and the title's (as wide as the title is: .9 of its letter and
-     27 px for the small line). Rows: 1 the top, 2 he and the title, 3 the boards, 4 보스전, 5 the seals.
-     Not seen in a browser. Nanum Brush Script has no vertical metrics of its own, so the title is not turned (writing-mode): its box is
-     .9 em wide and no two of its letters are under 1.03 em together, so each stands on a line of its own, .78 em high (죽 림 비 살 are
-     .52 .51 .54 .73 em wide; from the top of 죽 to the foot of 살 is 3.14 em). 강호 피하기 and the story line are turned: their fonts
-     have the metrics (a letter is 1 em down).
-     The title's letter (--lb3-f) is worked out from the height the screen really has inside the frame's padding (100cqh: #start is the
-     container, so the 시안 page's chips and its 평가 button are already out of it), since the row it stands in takes what the others leave.
-     --lb3-k0 is all the others: the top 40, the boards 8 + 68 + 8 + 66 with two lines on 주간, 보스전 34, the seals 12 + 64, and 6 over.
-     The title is 3.64 letters and 4 px high; the letter is a 3.8th of the row, and no more than a third of the width (his column keeps
-     three parts in five of it), nor than 150 px. At 320 × 568 (548 inside): the row 242, the letter 64,
-     he at his largest (r 51); on the 시안 page there (462): the row 156, the letter 41, his r 36, and nothing scrolls */
-  #start[data-lobby="3"] { container: lobby3 / size; --lb3-tag: 30px; --lb3-gold: #c9a24a; --lb3-shade: rgba(29, 26, 23, .2); --lb3-mist: 0 0 3px var(--paper), 0 0 7px var(--paper);
-    padding-left: max(14px, var(--sa-left), calc(50% - 220px)); padding-right: max(14px, var(--sa-right), calc(50% - 220px)); /* (no wider than the 440 px of the others, in the middle of a wide window) */
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; place-items: stretch; grid-template-rows: auto minmax(150px, 1fr) auto auto auto; grid-auto-rows: auto; }
-  /* what goes by the screen's height (at the foot). The slip is no box here, but what stood on it takes these from it */
-  #start[data-lobby="3"] > .slip { --lb3-k0: 306px; --lb3-main: 68px; --lb3-stamp: 42px; --lb3-door: 64px; --lb3-lead: none;
-    --lb3-mid: calc(100cqh - var(--lb3-k0)); --lb3-f: clamp(40px, min(33cqw, calc(var(--lb3-mid) / 3.8)), 150px); --lb3-seal: clamp(22px, calc(var(--lb3-f) * .42), 46px); }
-  #start[data-lobby="3"] > .slip > * { grid-column: 1 / -1; }
-
-  /* the top row, words on the grove and no boxes (a mist of paper behind the letters, for the stalks at the screen's edges): his name
-     (cut short with three dots where there is no room), 이름 바꾸기, and his 엽전 at the right. 검객, which stood before the name, is gone */
-  #start[data-lobby="3"] .who { grid-row: 1; gap: 6px; min-height: 40px; text-shadow: var(--lb3-mist); }
-  #start[data-lobby="3"] .who > span:first-child { display: none; }
-  #start[data-lobby="3"] .who b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; line-height: 1.4; }
-  #start[data-lobby="3"] .who .link { flex: none; min-height: 44px; margin: -2px 0; padding: 0 6px; white-space: nowrap; }
-  #start[data-lobby="3"] .who .link:active { color: var(--ink); transform: translate(1px, 1px); }
-  #start[data-lobby="3"] .who .coins { flex: none; }
-
-  /* the title, down the right side. A grid of its own: the small line on the left (turned), the four letters on the right (a box .9 em
-     wide: one letter to a line), the seal under them */
-  #start[data-lobby="3"] .title { grid-row: 2; grid-column: 2; align-self: start; justify-self: end; display: grid; grid-template-columns: auto .9em; column-gap: 6px; align-items: start; width: auto; margin-top: 4px;
-    font-size: var(--lb3-f); line-height: .78; text-align: center; white-space: normal; word-break: break-all; text-wrap: wrap; text-shadow: var(--lb3-mist); }
-  #start[data-lobby="3"] .title small { grid-column: 1; grid-row: 1 / span 2; writing-mode: vertical-rl; margin: calc(var(--lb3-f) * .2) 0 0; font-size: 14px; line-height: 1.5; letter-spacing: .2em; white-space: nowrap; word-break: normal; }
-  #start[data-lobby="3"] .title::after { content: "竹"; grid-column: 2; grid-row: 2; justify-self: center; display: grid; place-items: center; box-sizing: border-box; width: var(--lb3-seal); height: var(--lb3-seal); margin-top: calc(var(--lb3-f) * .1);
-    border: 2.5px solid var(--seal); border-radius: 5px; color: var(--seal); font: 900 calc(var(--lb3-seal) * .5)/1 var(--font-mark); letter-spacing: 0; text-shadow: none; transform: rotate(-8deg); }
-  /* the story line, on a tall screen alone (--lb3-lead, at the foot): down the upper left, two lines of 13 letters, the first on the right */
-  #start[data-lobby="3"] .lead { display: var(--lb3-lead); grid-row: 2; grid-column: 1; align-self: start; justify-self: start; width: auto; height: 13.6em; margin: 8px 0 0 4px; writing-mode: vertical-rl; text-orientation: upright;
-    font-size: 13px; line-height: 1.7; text-align: start; text-shadow: var(--lb3-mist); pointer-events: none; }
-
-  /* he, at the foot of his column: his box is no higher than he fills (--lb-room, his name's board and 4 px) nor than the row
-     (--lb3-mid), so he stands on the ground over the boards and the grove is open over his head. His name is a small board of its own */
-  #start[data-lobby="3"] #lobbyStage { grid-row: 2; grid-column: 1; align-self: end; height: min(calc(var(--lb-room) + var(--lb3-tag) + 4px), var(--lb3-mid)); }
-  #start[data-lobby="3"] .lobby-who { align-items: center; box-sizing: border-box; min-height: var(--lb3-tag); padding: 0 12px; line-height: 1; background: var(--ink); color: var(--slip); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .75), 3px 3px 0 var(--lb3-shade); }
-  #start[data-lobby="3"] .lobby-who small { color: #e4cf96; }
-  #start[data-lobby="3"] #lobbyStage:active .lobby-who { transform: translate(calc(-50% + 2px), 2px); box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .75), 1px 1px 0 var(--lb3-shade); }
-
-  /* the boards. --lb3-in: the lines inside a rim (the lacquer's own colour out to the edge, then the hair of gold); two nails at the
-     top corners; the hard shadow of a thing that hangs before the grove */
-  #start[data-lobby="3"] .modes { grid-row: 3; margin-top: 8px; gap: 8px 6px; }
-  #start[data-lobby="3"] .mode { --lb3-in: inset 0 0 0 3px var(--ink), inset 0 0 0 4px rgba(201, 162, 74, .8); --lb3-nail: var(--lb3-gold); position: relative; min-height: 60px; padding: 6px; box-shadow: var(--lb3-in), 4px 4px 0 var(--lb3-shade); }
-  #start[data-lobby="3"] .mode:active { box-shadow: var(--lb3-in), 2px 2px 0 var(--lb3-shade); }
-  #start[data-lobby="3"] .mode::before, #start[data-lobby="3"] .mode::after { content: ""; position: absolute; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--lb3-nail); pointer-events: none; }
-  #start[data-lobby="3"] .mode::before { left: 10px; }
-  #start[data-lobby="3"] .mode::after { right: 10px; }
-  #start[data-lobby="3"] .mode b { font-size: 16px; line-height: 1.2; }
-  #start[data-lobby="3"] .mode small { line-height: 1.25; }
-  #start[data-lobby="3"] .mode--main { --lb3-in: inset 0 0 0 3px var(--seal), inset 0 0 0 4px rgba(243, 223, 164, .8); --lb3-nail: #f3dfa4; min-height: var(--lb3-main); color: #fbf0cf; }
-  #start[data-lobby="3"] .mode--main b { margin-right: -.22em; font-size: 26px; letter-spacing: .22em; }
-  #start[data-lobby="3"] .mode--raid { --lb3-in: inset 0 0 0 3px #1d1a17, inset 0 0 0 4px rgba(201, 162, 74, .8); }
-  /* 보스전: small words between the boards and the seals, 44 px to press */
-  #start[data-lobby="3"] #bossAgain { grid-row: 4; justify-self: center; margin: -1px 0 -9px; text-shadow: var(--lb3-mist); }
-  #start[data-lobby="3"] #bossAgain:active { color: var(--ink); transform: translate(1px, 1px); }
-
-  /* the doors: five round seals in red (the mark of each one's own slip), none stamped quite straight, the name under each. What is new
-     is the red dot on the seal's shoulder, a rim of paper round it */
-  #start[data-lobby="3"] .purse { grid-row: 5; margin-top: 12px; gap: 0; }
-  #start[data-lobby="3"] .purse .shop-open { min-height: var(--lb3-door); padding: 1px 0; gap: 4px; border: 0; background: none; line-height: 1.2; white-space: nowrap; text-shadow: var(--lb3-mist); }
-  #start[data-lobby="3"] .purse .shop-open::before { width: var(--lb3-stamp); height: var(--lb3-stamp); border: 2px solid var(--seal); border-radius: 50%; background: var(--slip); color: var(--seal); font-size: calc(var(--lb3-stamp) / 2); text-shadow: none;
-    box-shadow: 3px 3px 0 var(--lb3-shade); transform: rotate(-6deg); }
-  #start[data-lobby="3"] .purse .shop-open:nth-child(even)::before { transform: rotate(5deg); }
-  #start[data-lobby="3"] .purse .shop-open:active { transform: none; }
-  #start[data-lobby="3"] .purse .shop-open:active::before { transform: translate(2px, 2px) rotate(-6deg); box-shadow: 1px 1px 0 var(--lb3-shade); }
-  #start[data-lobby="3"] .purse .shop-open:nth-child(even):active::before { transform: translate(2px, 2px) rotate(5deg); }
-  #start[data-lobby="3"] .purse .shop-open.has-new::after { top: 1px; right: auto; left: calc(50% + var(--lb3-stamp) / 2 - 11px); width: 10px; height: 10px; box-shadow: 0 0 0 2px var(--slip); }
-
-  /* a narrow phone (320 px): the name and 일반 모드's letters a little smaller */
-  @media (max-width: 339px) {
-    #start[data-lobby="3"] .who b { font-size: 15px; letter-spacing: 0; }
-    #start[data-lobby="3"] .mode--main b { font-size: 24px; }
-  }
-  /* a tall screen (760 px or more inside the padding): the red board and the seals larger under the thumb, 14 px more among the others */
-  @container lobby3 (min-height: 760px) { #start[data-lobby="3"] > .slip { --lb3-k0: 320px; --lb3-main: 76px; --lb3-stamp: 46px; --lb3-door: 68px; } }
-  /* the story line: where the row is 474 px high or more (he at his largest and the two lines over his head, clear of his hat) */
-  @container lobby3 (min-height: 794px) { #start[data-lobby="3"] > .slip { --lb3-lead: block; } }
   /* aug/style.css 3b9d3914 */
   /* 수련, 캐릭터, 도감 (#train #cast #codex): the shop's slip, a ruled list on it. The list alone moves; the page's name, the 엽전 and 돌아가기 stand
      where they are (제작자 11-06, of the shop: "돌아가기가 스크롤해야 보인다"), but on a screen too low for that, where all of it moves as one. What is
@@ -14192,7 +14029,8 @@ sdk.initializeAsync()
     // the light (화려한 연출), and the ring of ink a blow throws it from, go under you: no flare, spark, column or blade's
     // edge ever hides you. The ink, the shards and a boss's own fall stay over
     if (!deep) for (const p of G.parts) if (lightPart(p)) drawLight(p);
-    if (G.mode === "play" || G.mode === "dying" || G.mode === "menu") drawPlayer(time);
+    if (G.mode === "menu" && LOBBY.on) { HERO.init = false; augSafe(() => sceneStep(time)); } // (12-30, the first screen: he stands in 일반 모드's picture, aug/scene.js, and not on the field)
+    else if (G.mode === "play" || G.mode === "dying" || G.mode === "menu") drawPlayer(time);
     if (G.aug && G.mode === "play") heroDot();
     for (const p of G.parts) {
       const a = 1 - p.t / p.life;
@@ -16845,8 +16683,7 @@ sdk.initializeAsync()
   const HERO = { t: 0, px: 0, py: 0, vx: 0, vy: 0, hx: 0, hy: -1, lean: 0, face: 1, faceS: 1, dodgeT: 0, nx: 0, ny: 0, dir: 1, spinT: 0,
     blinkT: 3, ghostT: 0, moteT: 0, acc: 0, ghosts: [], motes: [], chains: [[], []], pose: null, swish: null, init: false,
     back: 0 }; // 0 facing out of the screen, 1 turned away (to face a boss above)
-  const LOBBY_HERO = { k: 1 }; // (12-29 오후, the first screen: aug/lobby.js stands him large in the middle of the menu, so many times the size he is in a run. 1 anywhere else)
-  const heroR = () => S * 0.024 * HERO_SCALE * (G.aug ? G.aug.girth : 1) * (G.mode === "menu" ? LOBBY_HERO.k : 1);
+  const heroR = () => S * 0.024 * HERO_SCALE * (G.aug ? G.aug.girth : 1);
   // ---- 꾸미기 (11-25 제작자: "상점에 옷만 있는데 이거 말고도 좀 더 외형적 변화로 팔만한게 뭐 없을까? 잔상효과라던가 뭐
   // 간발로 피할떄 모션이라던가 망토라던가"): four slots beside the clothes, each one thing worn or none, bought with 엽전 alone
   // (never money). Saved as the clothes are: "gears" what you have, "gearOn" what each slot wears. All of it is drawing:
@@ -17072,7 +16909,6 @@ sdk.initializeAsync()
     if (h.swish && (h.swish.t += dt) > 0.28) h.swish = null;
     // the headband's two tails: a short chain, dragged, swinging, settling
     const hs = 1 / 120, L = [r * 0.38, r * 0.46], grav = r * 55, cs = Math.cos(rot), sn = Math.sin(rot);
-    const still = G.mode === "menu" && LOBBY_HERO.k > 1 ? h.faceS * r * 95 : 0; // (12-30: standing large on the first screen, a steady wind from before him, weaker toward their ends and running down them in waves. Hanging straight down, the ends came out under the robe as two thin legs)
     h.acc = Math.min(h.acc + dt, 0.1);
     while (h.acc >= hs) {
       h.acc -= hs;
@@ -17081,7 +16917,7 @@ sdk.initializeAsync()
         const axp = x + (lx * cs - ly * sn) * sx, ayp = y + (lx * sn + ly * cs) * sy;
         ch[0].x = axp; ch[0].y = ayp;
         for (let i = 1; i < ch.length; i++) {
-          const p = ch[i], vx = (p.x - p.px) * 0.9, vy = (p.y - p.py) * 0.9, wind = Math.sin(time * 2.6 + i * 0.7 + c * 1.3) * r * 9 - still * (1.3 - i * 0.22 + 0.34 * Math.sin(time * 2.3 - i * 1.25 + c * 0.8));
+          const p = ch[i], vx = (p.x - p.px) * 0.9, vy = (p.y - p.py) * 0.9, wind = Math.sin(time * 2.6 + i * 0.7 + c * 1.3) * r * 9;
           p.px = p.x; p.py = p.y; p.x += vx + wind * hs * hs; p.y += vy + grav * hs * hs;
         }
         for (let it = 0; it < 3; it++) for (let i = 1; i < ch.length; i++) {
@@ -17233,10 +17069,10 @@ sdk.initializeAsync()
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "#fffdf4"; ctx.strokeStyle = "#1d1a17"; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.arc(P.x, P.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
   }
-  // (12-30) the headband's two tails on the first screen, where he is so large that the links of their chains would show as bones: each is one
+  // (12-30) the headband's two tails in the first screen's picture, where he is so large that the links of their chains would show as bones: each is one
   // strip of cloth along its chain (a smooth line through the links), narrowing, its end cut aslant, a thin line of ink round it as the rest of him has
-  function heroTails(r) {
-    for (const ch of HERO.chains) {
+  function heroTails(r, chains, g) { // chains: the two, each its links from the knot to the end
+    for (const ch of chains) {
       const last = ch.length - 1, at = (i) => ch[clamp(i, 0, last)], pts = [];
       for (let i = 0; i < last; i++) for (let j = 0; j < 6; j++) {
         const t = j / 6, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), go = (k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
@@ -17247,8 +17083,8 @@ sdk.initializeAsync()
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d, w = r * (0.105 - 0.025 * (i / n)) * s, on = i === n && s > 0 ? r * 0.13 : 0;
         return [x - uy * w + ux * on, y + ux * w + uy * on];
       });
-      ctx.beginPath(); for (const [x, y] of [...edgeOf(1), ...edgeOf(-1).reverse()]) ctx.lineTo(x, y); ctx.closePath();
-      ctx.lineJoin = "round"; ctx.lineWidth = r * 0.09; ctx.strokeStyle = "#1d1a17"; ctx.stroke(); ctx.fillStyle = SKIN.band; ctx.fill();
+      g.beginPath(); for (const [x, y] of [...edgeOf(1), ...edgeOf(-1).reverse()]) g.lineTo(x, y); g.closePath();
+      g.lineJoin = "round"; g.lineWidth = r * 0.09; g.strokeStyle = "#1d1a17"; g.stroke(); g.fillStyle = SKIN.band; g.fill();
     }
   }
   function drawPlayer(time) {
@@ -17294,8 +17130,7 @@ sdk.initializeAsync()
     const cape = gearOf("cape"); // (망토, if one is worn: under the headband's tails and the figure)
     if (cape) { const tn = 0.3 + 0.7 * Math.abs(Math.cos(HERO.back * Math.PI)); ctx.save(); ctx.translate(po.x, po.y); ctx.rotate(po.rot); ctx.scale(po.sx * tn, po.sy); heroCape(ctx, r, cape, HERO.capeX || 0, HERO.capeY || 0, HERO.capeF || 0); ctx.restore(); }
     ctx.lineCap = "round"; ctx.strokeStyle = sk.band;
-    if (G.mode === "menu" && LOBBY_HERO.k > 1) heroTails(r);
-    else for (const ch of HERO.chains) for (let i = 1; i < ch.length; i++) { ctx.lineWidth = r * (0.2 - i * 0.025); ctx.beginPath(); ctx.moveTo(ch[i - 1].x, ch[i - 1].y); ctx.lineTo(ch[i].x, ch[i].y); ctx.stroke(); }
+    for (const ch of HERO.chains) for (let i = 1; i < ch.length; i++) { ctx.lineWidth = r * (0.2 - i * 0.025); ctx.beginPath(); ctx.moveTo(ch[i - 1].x, ch[i - 1].y); ctx.lineTo(ch[i].x, ch[i].y); ctx.stroke(); }
     // turning round: narrowing to the edge-on middle of the turn, then widening again the other way round
     const turn = 0.3 + 0.7 * Math.abs(Math.cos(HERO.back * Math.PI));
     ctx.translate(po.x, po.y); ctx.rotate(po.rot); ctx.scale(po.sx * turn, po.sy);
@@ -20057,7 +19892,7 @@ sdk.initializeAsync()
       blade(r, s, c, sk) { augCastArtBlade(c, r, s, sk, 0.7, 0.3, -1.52, 0.86, 0.18, 0.62); },
     },
   };
-  // ---- aug/codex.js cc66ae2d
+  // ---- aug/codex.js 29c9dc3e
   // ------------------------------------------------------------------ 도감 (12-29): every 조합, every 최종 진화 and every 비급 there is, a tab to each of
   // the three 갈래 (제작자: "여기서도 초반 중반 후반형이 아니라 비급별 큰 카테고리 나눈거랑 동일하게 나워줬으면하고"). Which three a 조합 or a 최종 진화 is
   // made of is told from the first; its name and what it does only once he has found it ("도감에서 조합법은 나오고 무엇인지는 안보여지게서
@@ -20091,7 +19926,7 @@ sdk.initializeAsync()
   }
   function codexRender() { // the tab he is on, its list built anew: its 조합, its 최종 진화, its 비급
     const list = $("codexList"); if (!list) return; const all = document.createDocumentFragment(), L = codexAll(), has = codexHas(), news = codexNews(), found = (K) => K.filter((o) => has.has(o.id)).length, n = found(L), best = Number(store.get("bestArt", "0")) || 0;
-    $("codexCount").textContent = `찾은 조합 ${n} / ${L.length}`; $("codexGauge").style.setProperty("--k", (n / Math.max(1, L.length)).toFixed(3)); codexTabs(news); // (all three tabs together)
+    $("codexCount").textContent = `조합 ${n} / ${L.length}`; $("codexGauge").style.setProperty("--k", (n / Math.max(1, L.length)).toFixed(3)); codexTabs(news); // (all three tabs together)
     const shut = (id) => { const b = AUG_BOOK[id] || {}; return !augOwned(id) ? `엽전 ${fmt(b.buy)}` : b.best > best ? `최고 ${fmt(b.best)}점` : ""; }; // what opens a 비급 that he cannot be laid yet
     const from = (AUG_REALM[(AUG_N.evo || {}).at - 1] || [0, 0, 10000])[2]; // (the points of the 경지 a 최종 진화 waits for: augEvoReady)
     for (const [of, name, hint] of [["set", "조합", "비급 셋을 함께 보유"], ["evo", "최종 진화", `${fmt(from)}점부터, 한 판에 하나`]]) {
@@ -21856,98 +21691,52 @@ sdk.initializeAsync()
     ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = px * 0.13; ctx.strokeStyle = "#f7f0de"; ctx.strokeText(p.name, x0 + hw, 0); ctx.fillStyle = AUG_FX.ink; ctx.fillText(p.name, x0 + hw, 0);
     if (p.han) { ctx.font = `900 ${hp}px "Noto Serif KR", serif`; ctx.lineWidth = hp * 0.3; ctx.strokeText(p.han, x0, px * 0.04); ctx.fillStyle = AUG_FX.text; ctx.fillText(p.han, x0, px * 0.04); }
   });
-  // ---- aug/lobby.js 8d9be494
-  // ------------------------------------------------------------------ 첫 화면 (12-29 오후 three to pick from; 12-30, 2.0.3: 로비 is the one that opens)
-  // (제작자: "지금 초기 화면 UI 좀 마음에 안드는데 어떻게 못할까?") The menu was one long slip of paper over the middle of the screen: the
-  // title, a line of the story, his name, three modes, four small buttons, his 엽전 and ten rows of the 명부, more than a phone is high,
-  // and he himself behind it. Three other first screens (aug/lobby1.css, lobby2.css, lobby3.css) on one frame, this: nothing over the
-  // middle of the grove, where he stands large (LOBBY_HERO, src/index.html's heroR: drawPlayer's own man, in his clothes and their
-  // lights); his name and his 엽전 in a row at the top; the modes; and at the bottom the four doors and a fifth, 명부, whose list has a
-  // slip of its own (#lobbyRank). No button is made twice: the menu's own are laid out anew by CSS alone (#start[data-lobby="1"] and so
-  // on, where .slip is display: contents), and three things change hands as one of them is put on or taken off: the 엽전 (into the top
-  // row), and 토스 랭킹 and the 명부 (into #lobbyRank).
-  // Which one: LOBBY_FIRST, 로비. Asked which of the three, the creator answered "알아서 골라 줘", and 로비 was my pick, not theirs: the
-  // other two and the old menu stay in the page till they have seen it and said. To go to them: the row of chips on the 시안 page, ?lobby=1,
-  // 2 or 3 (0: the old one), or with ?dev the tab 개발 at the left edge, which holds what ?dev adds, so that all the rest of the screen is
-  // what the players get. An engine that cannot lay them out (no container queries: before Chrome 105 and Safari 16) keeps the old menu.
-  // The screens have not been seen in a browser; he has, in a still drawn with the game's own code (12-30): the figures of LOBBY_MAN
-  const LOBBY_OK = !!(window.CSS && CSS.supports && CSS.supports("container-type", "size"));
-  const LOBBY_KINDS = ["1", "2", "3"], LOBBY_FIRST = "1", LOBBY_NAMES = { "": "예전", 1: "로비", 2: "두루마리", 3: "현판" }; // (the names are on the row of chips alone)
-  // how he stands there, in his own r. room: from over the tallest 캐릭터's head (1.72 above the middle of him; the sword's pommel 1.58) to under
-  // his shadow (1.37 below; a 망토's hem 1.74); foot: his middle is so far over the end of that room; wide, most: no larger than this part of
-  // the screen's shorter side, nor than so many px. lobby.css has room, wide and most again (--lb-room, --lb-r): the two change together
-  const LOBBY_MAN = { room: 3.4, foot: 1.6, wide: 0.16, most: 84 };
-  const LOBBY = { kind: "", pick: false, made: false, purse: null, slip: null, dev: null };
-  const LOBBY_ART = {}; // a screen's own ornaments, if it has any: LOBBY_ART["2"] = (start) => { … } in aug/lobby2.js, called once, the first time it is put on
+  // ---- aug/lobby.js d5d3c73a
+  // ------------------------------------------------------------------ 로비 (12-29 오후 a 시안 of three; the first screen from 2.0.3; from 2.0.4, 12-30, the look of every screen outside a run)
+  // (제작자, 12-29: "지금 초기 화면 UI 좀 마음에 안드는데 어떻게 못할까?"; 12-30: "1번으로 UI 수정해볼래?", the first of the three being 로비.) The menu was one
+  // long slip of paper, more than a phone is high. Now: his name and his 엽전 in a row at the top, the title, the three modes as three
+  // pictures that take all the height there is (aug/scene.js), and along the foot of the screen one bar of doors, 상점 수련 캐릭터 도감 명부.
+  // The bar stays where it is on every one of the five, the open one lit, so one goes from any of them to any other with one tap; the way
+  // out of each is at the top, where his name is on the first screen, and never scrolls away (11-06: "돌아가기가 스크롤해서 내려야지만 보여지는데").
+  // Nothing is made twice: the doors, the 엽전 and 토스 랭킹 are the menu's own, moved, and each screen is what it was, laid out anew by
+  // aug/lobby.css and aug/rooms.css alone (#app[data-lobby]). An engine that cannot do that keeps the old menu and the old slips
+  const LOBBY_OK = !!(window.CSS && CSS.supports && CSS.supports("inset", "0") && CSS.supports("width", "min(1px, 2px)"));
+  const LOBBY_ROOMS = ["shop", "train", "cast", "codex", "lobbyRank"]; // the screens behind the doors: a door's id is its screen's and "Open", its way out the screen's and "Close"
+  const LOBBY = { on: false, bar: null };
   function lobbyEl(tag, cls, text, into) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (tag === "button") e.type = "button"; if (into) into.append(e); return e; }
-  // what the three need that the old menu has not, made once and out of sight on the old one (.lobby-only): where he stands and his
-  // name under him (a tap: 캐릭터), the fifth door, and the slip the 명부 is read on
+  function lobbyRoom() { return [...LOBBY_ROOMS, "boss"].find((id) => $(id) && !$(id).hidden) || ""; } // (보스전 is one of them too, without a door: its link is on the first screen)
   function lobbyMake() {
-    if (LOBBY.made) return true;
-    const st = $("start"), slip = st && st.querySelector(".slip"), purse = slip && slip.querySelector(".purse"), modes = slip && slip.querySelector(".modes"), who = slip && slip.querySelector(".who");
-    const coin = $("coins") && $("coins").closest(".coins"), rank = $("rankStart"), toss = $("tossRank");
-    if (!purse || !modes || !who || !coin || !rank || !toss || !$("castOpen")) return false;
-    const stage = lobbyEl("button", "lobby-stage lobby-only"); stage.id = "lobbyStage"; stage.setAttribute("aria-label", "캐릭터 바꾸기");
-    const tag = lobbyEl("span", "lobby-who", "", stage); tag.id = "lobbyWho"; lobbyEl("b", "", "", tag); lobbyEl("small", "", "", tag); slip.insertBefore(stage, modes);
-    const go = lobbyEl("button", "shop-open lobby-only", "명부"); go.id = "lobbyRankOpen"; purse.insertBefore(go, toss);
-    const scr = lobbyEl("div", "screen"); scr.id = "lobbyRank"; scr.hidden = true; const sl = lobbyEl("section", "slip", "", scr); sl.dataset.seal = "榜";
-    // (what stands there while the list itself does not: its first answer has not come. Where the line is out the list says so itself)
-    lobbyEl("p", "shop-note", API_BASE !== null ? "명부 불러오는 중" : window.Playtest ? "시안 페이지에는 명부 없음" : "명부 없음", sl).id = "lobbyRankNone"; const out = lobbyEl("button", "btn btn--ghost", "돌아가기", sl); out.id = "lobbyRankClose"; st.after(scr);
-    stage.addEventListener("click", () => { augSnd("tap"); $("castOpen").click(); });
-    go.addEventListener("click", () => { augSnd("tap"); refresh(); st.hidden = true; scr.hidden = false; const ol = rank.querySelector("ol"); if (ol) ol.scrollTop = 0; out.focus({ preventScroll: true }); }); // (refresh: the 명부's own, asked again as it is opened)
-    out.addEventListener("click", lobbyBack);
-    if (window.ResizeObserver) { const ro = new ResizeObserver(() => lobbyPlace()); for (const el of slip.children) ro.observe(el); } // (his own room, and every block beside it: where one of them grows (a line of words that comes late, 보스전 shown) his room may be moved and be no other size)
-    LOBBY.purse = purse; LOBBY.slip = slip; LOBBY.made = true; return true;
+    const st = $("start"), who = st && st.querySelector(".who"), coin = $("coins") && $("coins").closest(".coins"), rank = $("rankStart"), toss = $("tossRank");
+    if (!who || !coin || !rank || !toss || ![...LOBBY_ROOMS.slice(0, 4), "boss"].every((id) => $(id) && $(id + "Close"))) return false;
+    // the 명부, a screen of its own. (what stands there while the list itself does not: its first answer has not come. Where the line is out the list says so itself)
+    const scr = lobbyEl("div", "screen"), sl = lobbyEl("section", "slip", "", scr); scr.id = "lobbyRank"; scr.hidden = true; sl.dataset.seal = "榜"; lobbyEl("h2", "shop-title", "명부", sl); sl.append(rank);
+    lobbyEl("p", "shop-note", API_BASE !== null ? "명부 불러오는 중" : window.Playtest ? "시안 페이지에는 명부 없음" : "명부 없음", sl).id = "lobbyRankNone"; sl.append(toss); lobbyEl("button", "btn btn--ghost", "돌아가기", sl).id = "lobbyRankClose"; st.after(scr);
+    $("lobbyRankClose").addEventListener("click", lobbyBack);
+    // the bar: a door pressed with another screen open closes that one first (its own way out, so whatever it does on leaving is done); the lit one pressed again goes back to the first screen
+    const bar = (LOBBY.bar = lobbyEl("nav", "", "", app)), go = lobbyEl("button", "shop-open", "명부"); bar.id = "lobbyBar"; bar.setAttribute("aria-label", "메뉴"); go.id = "lobbyRankOpen";
+    for (const id of LOBBY_ROOMS) bar.append($(id + "Open") || go);
+    bar.addEventListener("click", (e) => { const b = e.target.closest("button"), now = lobbyRoom(); if (!b) return; augSnd("tap"); if (!now) return; $(now + "Close").click(); if (b.id === now + "Open") e.stopPropagation(); }, true);
+    go.addEventListener("click", () => { refresh(); st.hidden = true; scr.hidden = false; const ol = rank.querySelector("ol"); if (ol) ol.scrollTop = 0; }); // (refresh: the 명부's own, asked again as it is opened)
+    who.append(coin); // (his 엽전, into the top row)
+    for (const id of [...LOBBY_ROOMS, "boss"]) { const h = $(id).querySelector("h1, h2"), b = lobbyEl("button", "lobby-out"); if (!h) continue; $(id).classList.add("lobby-room"); b.setAttribute("aria-label", "돌아가기"); h.classList.add("lobby-name"); h.before(b); b.addEventListener("click", () => { augSnd("tap"); $(id + "Close").click(); }); }
+    sceneMake(["goNormal", "goStage", "goWeekly"]);
+    return true;
   }
   function lobbyBack() { const scr = $("lobbyRank"); if (!scr || scr.hidden) return false; scr.hidden = true; $("start").hidden = false; return true; } // (돌아가기, and the back key: src/index.html's back())
   function lobbyDoor() { const go = $("lobbyRankOpen"); if (go) go.hidden = API_BASE === null && typeof platform().openRanking !== "function" && !window.Playtest; } // (the fifth door only where something stands behind it: Google Play's copy has neither a 명부 nor 토스 랭킹. The 시안 page has none either, and keeps five to be looked at)
-  function lobbyWho() { const t = $("lobbyWho"), c = t && augSafe(augCastRow); if (!c) return; t.firstChild.textContent = c.name; t.lastChild.textContent = c.of; } // (who he is now, and of which house)
-  // where he stands and how large: his shadow just over his name in #lobbyStage, and he as large as the room over that lets him be
-  // (LOBBY_MAN). Asked whenever the screen is laid out anew. Anywhere but on one of the three, and under any other slip, he is the
-  // size he is in a run and where he always stood
-  function lobbyPlace() {
-    const st = $("start"), box = $("lobbyStage"), was = LOBBY_HERO.k;
-    if (!(LOBBY.kind && box && st && !st.hidden && G.mode === "menu")) { if (was !== 1) { LOBBY_HERO.k = 1; HERO.init = false; if (G.mode === "menu") { P.x = W / 2; P.y = H * 0.58; } } return; }
-    const a = app.getBoundingClientRect(), b = box.getBoundingClientRect(), t = $("lobbyWho").getBoundingClientRect(), base = S * 0.024 * HERO_SCALE;
-    const room = Math.max(40, (t.height > 0 && t.top > b.top + 40 ? t.top - 4 : b.bottom) - b.top); if (!(base > 0) || !(b.width > 0)) return;
-    const r = clamp(room / LOBBY_MAN.room, S * 0.045, Math.min(S * LOBBY_MAN.wide, LOBBY_MAN.most));
-    LOBBY_HERO.k = r / base; P.x = b.left - a.left + b.width / 2; P.y = b.top - a.top + room - r * LOBBY_MAN.foot; HERO.px = P.x; HERO.py = P.y; // (P is no hit point here, so nothing holds it inside the screen; px, py: moved by the page and not by his own feet)
-    if (Math.abs(was - LOBBY_HERO.k) > 0.01) { HERO.init = false; HERO.dodgeT = HERO.spinT = 0; HERO.swish = null; HERO.lean = HERO.back = 0; } // (his headband's tails and his clothes' lights begin anew at this size, and the last run's dodge is over)
+  function lobbyBar() { // which door is lit, and whether the bar is there at all: not in a run nor on its result, nor on the 수련 opened from one, which leads back to it
+    const now = lobbyRoom(), on = now ? !(now === "train" && trainFrom === "over") : !$("start").hidden; LOBBY.bar.hidden = !on; app.toggleAttribute("data-bar", on);
+    for (const id of LOBBY_ROOMS) { const b = $(id + "Open"); if (id === now) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
   }
-  // one of them put on ("": the old menu back). keep: picked by hand, and so the one the 시안 page and ?dev open on next time
-  function lobbySet(kind, keep) {
-    const st = $("start"); if (!st) return; if (kind && !(LOBBY_KINDS.includes(kind) && lobbyMake())) kind = "";
-    LOBBY.kind = kind; if (keep) store.set("lobbyPick", kind || "0");
-    if (LOBBY.made) {
-      const coin = $("coins").closest(".coins"), rank = $("rankStart"), toss = $("tossRank"), sl = $("lobbyRank").querySelector(".slip");
-      if (kind) { st.dataset.lobby = kind; LOBBY.slip.querySelector(".who").append(coin); sl.prepend(rank); sl.insertBefore(toss, $("lobbyRankClose")); }
-      else { delete st.dataset.lobby; LOBBY.purse.append(toss, coin); LOBBY.slip.append(rank); }
-      const art = kind && LOBBY_ART[kind]; if (art && !art.done) { art.done = true; augSafe(() => art(st)); }
-    }
-    const bar = $("lobbyPick"), dev = LOBBY.dev, rows = ["devOpen", "devPatOpen", "stageInvRow", "stagePickRow"].map($); // (?dev: its four rows and the chips behind the tab, or where the old menu has them)
-    if (dev && kind) dev.append(bar, ...rows); else { if (bar) st.append(bar); if (dev) for (const el of rows) LOBBY.slip.insertBefore(el, LOBBY.purse); }
-    if (bar && !(dev && kind)) st.dataset.pick = "1"; else delete st.dataset.pick;
-    for (const b of document.querySelectorAll("#lobbyPick button")) b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
-    lobbyDoor(); lobbyWho(); lobbyPlace(); requestAnimationFrame(lobbyPlace);
-  }
-  function lobbyChips() { // (the 시안 page, ?lobby and ?dev alone: the three and the old one, to go from one to another with a thumb)
-    const st = $("start"), bar = lobbyEl("div", "lobby-pick", "", st); bar.id = "lobbyPick"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "첫 화면 시안"); lobbyEl("span", "", "첫 화면", bar);
-    for (const k of ["", ...LOBBY_KINDS]) { const b = lobbyEl("button", "", LOBBY_NAMES[k] || k, bar); b.dataset.kind = k; b.addEventListener("click", () => { augSnd("tap"); lobbySet(k, true); }); }
-    if (!DEV) return;
-    const tab = lobbyEl("button", "lobby-dev lobby-only", "개발", st), box = lobbyEl("div", "lobby-devbox lobby-only", "", st); tab.id = "lobbyDev"; box.id = "lobbyDevBox"; box.hidden = true; tab.setAttribute("aria-expanded", "false");
-    tab.addEventListener("click", () => { box.hidden = !box.hidden; tab.setAttribute("aria-expanded", String(!box.hidden)); }); LOBBY.dev = box;
+  function lobbyDev() { // (?dev: its four rows behind a tab at the left edge, so that all the rest of the screen is what the players get)
+    const st = $("start"), tab = lobbyEl("button", "lobby-dev", "개발", st), box = lobbyEl("div", "lobby-devbox", "", st); tab.id = "lobbyDev"; box.id = "lobbyDevBox"; box.hidden = true; tab.setAttribute("aria-expanded", "false");
+    box.append(...["devOpen", "devPatOpen", "stageInvRow", "stagePickRow"].map($)); tab.addEventListener("click", () => { box.hidden = !box.hidden; tab.setAttribute("aria-expanded", String(!box.hidden)); });
   }
   function lobbyBoot() {
-    const st = $("start"); if (!st) return; const q = new URLSearchParams(location.search).get("lobby"), proto = !!window.Playtest;
-    LOBBY.pick = proto || q !== null || DEV;
-    let kind = LOBBY_OK ? LOBBY_FIRST : ""; if (LOBBY.pick) kind = q !== null ? q : store.get("lobbyPick", kind); if (kind === "0") kind = ""; // ("lobbyPick": a new key with 2.0.3, so that what was left on a chip of the first 시안 page ("lobby") does not hide the screen now first)
-    if (LOBBY.pick && lobbyMake()) lobbyChips(); if (proto) st.dataset.kit = "1"; // (the 시안 page: its own 평가 남기기 stands at the foot of the screen, over where the doors would be. Room is left for it)
-    new MutationObserver(() => { lobbyWho(); lobbyPlace(); }).observe(st, { attributes: true, attributeFilter: ["hidden"] }); // (back from a run or another slip, or gone under one)
-    addEventListener("resize", () => { lobbyPlace(); requestAnimationFrame(lobbyPlace); }); st.addEventListener("scroll", lobbyPlace, { passive: true }); // (at once: resize() has just stood him where he always stood, and that frame would be drawn)
-    if (window.ResizeObserver) new ResizeObserver(() => lobbyPlace()).observe(app); // (made after the game's own, and so heard after it: resize() stands him where he always stood, and this puts him back)
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(lobbyPlace, () => {});
+    const st = $("start"); if (!st || !LOBBY_OK || !lobbyMake()) return; LOBBY.on = true; app.dataset.lobby = st.dataset.lobby = "1"; if (window.Playtest) app.dataset.kit = "1"; // (the 시안 page: its own 평가 남기기 stands at the foot of the screen, over where the doors would be. Room is left for it)
+    if (DEV) lobbyDev(); lobbyDoor(); lobbyBar();
+    const seen = new MutationObserver(lobbyBar); for (const id of ["start", ...LOBBY_ROOMS, "boss"]) seen.observe($(id), { attributes: true, attributeFilter: ["hidden"] }); // (heard after the tap that did it and before anything is painted)
     for (const ev of ["juklim:platform", "juklim:growth"]) addEventListener(ev, lobbyDoor); // (a store's frame says what it has after the page is up)
-    lobbySet(kind, false);
   }
   // once the whole page has been read (what stands below this in it is not there yet), and before anything is painted: a timer let the old
   // menu be seen first. Till data-ready is there lobby.css keeps the menu out of sight, for the script itself takes a while to read
@@ -22421,6 +22210,98 @@ sdk.initializeAsync()
     vital: AUG_SCENE.blades, breath: AUG_SCENE.mist, edge: AUG_SCENE.blades, coin: AUG_SCENE.coins, combo: AUG_SCENE.sweeps, dust: AUG_SCENE.motes, late: AUG_SCENE.mist, leap: AUG_SCENE.peaks, merge: AUG_SCENE.streams, trance: AUG_SCENE.mist, twice: AUG_SCENE.blades,
     giant: AUG_SCENE.hill, vow: AUG_SCENE.night, ambush: AUG_SCENE.spears, swift: AUG_SCENE.gusts, seclude: AUG_SCENE.cave, jar: AUG_SCENE.coins, roll: AUG_SCENE.none };
   const AUG_SCROLL_TINT = { clone: AUG_BLUE, sword: GOLD, flower: AUG_PETAL, bolt: AUG_LIT, ink: "#8d99a3", wind: "#8fb0c0", spark: AUG_LIT, arc: AUG_LIT, skim: AUG_LIT, vow: AUG_LIT, slash: "#7fa3bd", ice: "#9fc3d6", surge: "#8fb0c0" }; // (its own colour, in its painting; gold where none is said. A root's is its wash too)
+  // ---- aug/scene.js 6ef0f391
+  // ------------------------------------------------------------------ 첫 화면의 그림 셋 (12-30, 2.0.4)
+  // (제작자, of the room between the title and the modes, where he stood large over his name: "지금 이 영역이 좀 불필요해보이는데 어떻게 안되나")
+  // That room went to the three buttons, and each shows what is behind it. 일반 모드: he, as he is dressed now, kunai coming and he out of
+  // their way. 스테이지 모드: who waits at the end of the world he has come to, an outline till he has met him. 주간 모드: this week's
+  // master, woken. One shape for all three: a disc of light, who stands before it, bamboo to either side, and the words at the foot
+  // (theirs is the button's own text, over this). The last two are painted once, and again when there is someone else to show; the
+  // first is painted by the frame loop (draw), as long as the first screen is up.
+  const SCENE = { pics: null, key: "", bg: null, due: 0, still: false };
+  const SCENE_LOOP = 6.4, SCENE_THROWS = [{ t: 1.2, a: 0.5, s: -1, n: 1 }, { t: 3.1, a: 0.74, s: 1, n: 2 }, { t: 4.9, a: 0.3, s: -1, n: 3 }]; // when each comes by him, which way it flies, to which side he goes, how many abreast
+  function sceneSpot(w, h) { // where the disc stands and how large: to the right on a wide button, over the words on a tall one
+    if (w / h >= 1.3) { const r = Math.min(h * 0.4, w * 0.23); return { x: w - Math.max(r + 9, w * 0.235), y: h * 0.46, r }; }
+    const top = h - Math.min(66, h * 0.36), r = Math.min(w * 0.37, top * 0.45); return { x: w / 2, y: top * 0.53, r };
+  }
+  function sceneLeaf(g, x, y, a, l, w) { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.34, -w, l, 0); g.quadraticCurveTo(l * 0.34, w, 0, 0); g.fill(); g.restore(); }
+  function sceneStalk(g, x, h, w, lean, tone, seed) { // a bamboo from the foot of the picture out over its head: its joints, and leaves at some of them
+    const n = (i) => hash01(seed * 61 + i * 1.37), seg = w * (6.4 + 2 * n(1)); g.save(); g.translate(x, h + seg * n(2)); g.rotate(lean); g.fillStyle = tone;
+    for (let y = 0, i = 0; y < h * 1.3; y += seg, i++) {
+      g.fillRect(-w / 2, -y - seg + w * 0.14, w, seg - w * 0.28); g.fillRect(-w * 0.66, -y - w * 0.09, w * 1.32, w * 0.18);
+      if (n(i + 3) < 0.6) for (let k = 0; k < 3; k++) sceneLeaf(g, 0, -y, (n(i * 5.1 + 9) < 0.5 ? 0.35 : Math.PI - 0.35) + (n(i * 7.3 + k) - 0.5) * 1.5, w * (4 + 2.6 * n(i * 3.7 + k)), w * 0.6);
+    }
+    g.restore();
+  }
+  function sceneDisc(g, k, a, b) { // the light behind him, its edge as a brush leaves it, not quite round
+    const q = g.createRadialGradient(k.x, k.y, k.r * 0.2, k.x, k.y, k.r); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.beginPath();
+    for (let i = 0; i < 72; i++) { const u = (i / 72) * TAU, r = k.r * (0.985 + 0.018 * Math.sin(u * 3 + 1) + 0.014 * hash01(i + 5)); g.lineTo(k.x + Math.cos(u) * r, k.y + Math.sin(u) * r); } g.closePath(); g.fill();
+  }
+  function sceneHill(g, w, h, y, up, tone, seed) { g.fillStyle = tone; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 6; x += 6) g.lineTo(x, y - up * (0.5 + 0.5 * Math.sin(x * 0.021 + seed)) - up * 0.35 * Math.sin(x * 0.057 + seed * 2.3)); g.lineTo(w, h); g.closePath(); g.fill(); }
+  function sceneShade(g, w, h, col, from, a) { const q = g.createLinearGradient(0, h * from, 0, h); q.addColorStop(0, `rgba(${col},0)`); q.addColorStop(0.62, `rgba(${col},${a})`); q.addColorStop(1, `rgba(${col},${a})`); g.fillStyle = q; g.fillRect(0, h * from, w, h); } // (so that the words read)
+  function sceneSheet(w, h, paint) { const c = document.createElement("canvas"); c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); const g = c.getContext("2d"); g.scale(DPR, DPR); g.lineCap = g.lineJoin = "round"; paint(g); return c; }
+  function sceneGround(w, h, tones, seed) { // all of a picture but who is in it. tones: the button's own from its head to its foot, the disc's two, the hills', the bamboo's, what the words lie on
+    return sceneSheet(w, h, (g) => {
+      const k = sceneSpot(w, h), wide = w / h >= 1.3, q = g.createLinearGradient(w * 0.8, 0, w * 0.2, h), s = Math.min(w, h * 1.3) * 0.03; tones.sky.forEach((c, i) => q.addColorStop(i / (tones.sky.length - 1), c)); g.fillStyle = q; g.fillRect(0, 0, w, h);
+      sceneStalk(g, k.x - k.r * 0.72, h, s * 0.8, 0.05, tones.far, seed + 1); sceneStalk(g, k.x + k.r * 0.9, h, s * 0.8, -0.06, tones.far, seed + 2);
+      sceneDisc(g, k, ...tones.disc); sceneHill(g, w, h, k.y + k.r * 0.86, k.r * 0.2, tones.hill, seed);
+      if (wide) { sceneStalk(g, w * 0.965, h, s * 1.25, -0.05, tones.near, seed + 3); sceneStalk(g, k.x - k.r * 1.5, h, s * 1.05, 0.07, tones.near, seed + 4); }
+      else { sceneStalk(g, w * 0.05, h, s * 1.3, 0.05, tones.near, seed + 3); sceneStalk(g, w * 0.96, h, s * 1.3, -0.04, tones.near, seed + 4); }
+      if (!wide) sceneShade(g, w, h, tones.foot, 0.45, 0.9);
+    });
+  }
+  const SCENE_RED = { sky: ["#d9442e", "#c8321f", "#97230f"], disc: ["#fdf6e4", "#efd9ab"], hill: "#7f1c10", far: "rgba(126,26,14,0.5)", near: "rgba(98,18,9,0.72)", foot: "98,18,9" };
+  const SCENE_INK = { sky: ["#4a4741", "#2a2723", "#14120f"], disc: ["#f7f1e0", "#cfc7b1"], hill: "#191714", far: "rgba(20,18,15,0.5)", near: "rgba(10,9,8,0.82)", foot: "20,18,15" };
+  const SCENE_GILT = { sky: ["#8a6420", "#4a3410", "#1d140a"], disc: ["#fff0bd", "#dba93f"], hill: "#241809", far: "rgba(36,24,8,0.55)", near: "rgba(22,14,4,0.82)", foot: "29,20,9" };
+
+  // a boss in a picture. The game's own hand for them (bossFigure) knows one canvas, the field's: he is drawn there, at its corner, lifted
+  // off, and the field put back, all of it before the next frame is shown. how: dark, an outline alone; woken, in his 종전 look
+  function sceneFoe(g, w, h, def, how) {
+    const pw = Math.round(w * DPR), ph = Math.round(h * DPR), k = sceneSpot(w, h), u = k.r * 0.46, was = sceneSheet(w, h, () => {}), him = sceneSheet(w, h, () => {}); if (pw > cv.width || ph > cv.height) return;
+    was.getContext("2d").setTransform(1, 0, 0, 1, 0, 0); was.getContext("2d").drawImage(cv, 0, 0);
+    const pose = { sx: 1, sy: 1, lean: 0, crouch: 0, arm: 0, slump: 0 };
+    for (const last of how.woken ? [1, 0] : [0]) {
+      let ok = true; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, w, h);
+      try { bossFigure(def, k.x, k.y - u * 0.12, u, 0.6, { side: 1, last, pose, close: !how.woken }); ctx.restore(); } catch { ctxHome(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ok = false; }
+      if (ok) { const t = him.getContext("2d"); t.setTransform(1, 0, 0, 1, 0, 0); t.drawImage(cv, 0, 0); if (how.dark) { t.globalCompositeOperation = "source-in"; t.fillStyle = "#1d1a17"; t.fillRect(0, 0, pw, ph); } break; }
+    }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pw, ph); ctx.drawImage(was, 0, 0); ctx.restore();
+    if (def.look === "veil" && !how.dark) { // (무영 is his outline and the scenery through it: on the disc's light he was hardly there. The grey of a shadow in it, and his lines twice)
+      const t = was.getContext("2d"); t.globalCompositeOperation = "copy"; t.drawImage(him, 0, 0); t.globalCompositeOperation = "source-in"; t.fillStyle = "#6f675b"; t.fillRect(0, 0, pw, ph); for (let i = 0; i < 4; i++) g.drawImage(was, 0, 0, w, h); g.drawImage(him, 0, 0, w, h);
+    }
+    g.drawImage(him, 0, 0, w, h);
+  }
+  function sceneSmall(c, w, h, tones, def, how, seed) { // one of the two that stand still
+    const bg = sceneGround(w, h, tones, seed), wide = w / h >= 1.3; c.width = bg.width; c.height = bg.height; const g = c.getContext("2d"); g.scale(DPR, DPR); g.drawImage(bg, 0, 0, w, h); if (def) sceneFoe(g, w, h, def, how); sceneShade(g, w, h, tones.foot, wide ? 0.4 : 0.52, wide ? 0.72 : 0.86);
+  }
+
+  // he, and what is thrown at him: a step aside as each comes by, a little of him left where he was, and back
+  function sceneHero(g, w, h, time) {
+    const k = sceneSpot(w, h), r = k.r * 0.5, x0 = k.x, y0 = k.y + r * 0.2, t = reduced ? 0 : time % SCENE_LOOP, sk = SKIN, at = (t) => {
+      let x = 0, y = 0, q = 0; for (const c of SCENE_THROWS) { const e = t - c.t, b = e < -0.24 || e > 0.8 ? 0 : e < -0.03 ? 1 - (1 - (e + 0.24) / 0.21) ** 2 : e < 0.12 ? 1 : (1 - (e - 0.12) / 0.68) ** 2; if (b > 0) { x -= Math.sin(c.a) * c.s * b * r * 1.3; y += Math.cos(c.a) * c.s * b * r * 0.42; q += c.s * b * 0.3; } } return [x, y, q]; };
+    const [dx, dy, lean] = at(t), hop = reduced ? 0 : Math.sin(time * 3.1) * r * 0.035, ghost = (gearOf("trail") || sk).ghost;
+    g.fillStyle = "rgba(29,26,23,0.3)"; g.beginPath(); g.ellipse(x0 + dx, y0 + r * 1.14, r * 0.95, r * 0.17, 0, 0, TAU); g.fill();
+    for (const [back, a] of [[0.13, 0.1], [0.065, 0.2]]) { const [gx, gy, gq] = at(t - back), far = Math.hypot(gx - dx, gy - dy); if (far > r * 0.1) { g.save(); g.translate(x0 + gx, y0 + gy); g.rotate(gq); g.fillStyle = `rgba(${ghost},${a})`; heroCap(r, g); g.fill(); heroBody(r, 0, g); g.fill(); g.restore(); } }
+    if (!reduced) for (const c of SCENE_THROWS) { const run = (t - c.t) * w * 1.35, ux = Math.cos(c.a), uy = Math.sin(c.a);
+      for (let i = 0; i < c.n; i++) { const off = -c.s * i * r * 0.62, lag = i * r * 0.5, x = x0 + ux * (run - lag) - uy * off, y = y0 - r * 0.1 + uy * (run - lag) + ux * off; if (x < -r * 4 || x > w + r * 4 || y < -r * 4 || y > h + r * 4) continue;
+        const q = g.createLinearGradient(x, y, x - ux * r * 3.2, y - uy * r * 3.2); q.addColorStop(0, "rgba(253,246,228,0.75)"); q.addColorStop(1, "rgba(253,246,228,0)"); g.fillStyle = q; g.beginPath(); g.moveTo(x - uy * r * 0.1, y + ux * r * 0.1); g.lineTo(x - ux * r * 3.2, y - uy * r * 3.2); g.lineTo(x + uy * r * 0.1, y - ux * r * 0.1); g.closePath(); g.fill();
+        augMarkKunai(g, x, y, c.a + Math.PI / 2, r * 0.36, true); } }
+    g.save(); g.translate(x0 + dx, y0 + dy + hop); if (sk.aura) heroAura(g, 0, 0, r * 0.8, { ...sk, flicker: false }, time); g.rotate(lean);
+    const cape = gearOf("cape"); if (cape) heroCape(g, r, cape, 0.42 - dx / r * 0.2, 0.04, reduced ? 0 : Math.sin(time * 5) * 0.05);
+    const wave = (c) => Array.from({ length: 5 }, (_, i) => ({ x: r * (0.3 + (c ? -0.07 : 0.07) + i * 0.4) - dx * i * 0.09, y: r * (-0.34 + i * (0.1 + c * 0.1)) + (reduced ? 0 : Math.sin(time * 4.4 - i * 0.95 + c * 0.9) * r * 0.075 * i) - dy * i * 0.08 }));
+    heroTails(r, [wave(0), wave(1)], g); heroFigure(g, r, sk, -1, -0.8, -0.3, !reduced && time % 3.9 < 0.12 ? 0.15 : 1, 0); g.restore();
+  }
+  function sceneStep(time) { // from the frame loop, while the first screen is up. Twice a second: is a button another size, or someone else in its picture?
+    if (!SCENE.pics || $("start").hidden) return; const [main, foe, week] = SCENE.pics, w = main.clientWidth, h = main.clientHeight; if (w < 40 || h < 30) return;
+    if (time >= SCENE.due || time < SCENE.due - 2) {
+      SCENE.due = time + 0.5; const i = stageDef(stageTop()).world.boss, wk = curWeek(), key = [DPR, ...SCENE.pics.flatMap((c) => [c.clientWidth, c.clientHeight]), i, bossMet(i), wk].join();
+      if (key !== SCENE.key) { SCENE.key = key; SCENE.still = false; SCENE.bg = sceneGround(w, h, SCENE_RED, 3); main.width = SCENE.bg.width; main.height = SCENE.bg.height;
+        augSafe(() => sceneSmall(foe, foe.clientWidth, foe.clientHeight, SCENE_INK, BOSS_SET[i], { dark: !bossMet(i) }, 11)); augSafe(() => sceneSmall(week, week.clientWidth, week.clientHeight, SCENE_GILT, wkDef(wk), { woken: true }, 23)); }
+    }
+    if (reduced && SCENE.still) return; SCENE.still = true;
+    const g = main.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(SCENE.bg, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.lineCap = g.lineJoin = "round"; sceneHero(g, w, h, time);
+  }
+  function sceneMake(ids) { SCENE.pics = ids.map((id) => { const c = document.createElement("canvas"); c.className = "mode-pic"; c.setAttribute("aria-hidden", "true"); $(id).prepend(c); return c; }); }
   // ---- aug/sound.js b80ae582
   // ---- 증강(비급) sounds: made on the spot like sfx, from the same instruments, into sfxBus. Nothing runs at load.
   // The names with _ are what this adds; like rasp and gong they take a start time and a bus.
